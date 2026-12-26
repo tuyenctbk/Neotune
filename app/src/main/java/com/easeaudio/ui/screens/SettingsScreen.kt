@@ -55,6 +55,8 @@ fun SettingsScreen(
     onToggleNightAudioMode: () -> Unit = {},
     todayListeningMinutes: Int = 0,
     currentStreakDays: Int = 1,
+    last7DaysListening: List<com.easeaudio.data.DailyListeningEntry> = emptyList(),
+    onOpenListeningInsights: () -> Unit = {},
     onOpenAppearance: () -> Unit,
     onOpenOnboarding: () -> Unit = {},
     onOpenBlockedDialog: () -> Unit,
@@ -107,10 +109,16 @@ fun SettingsScreen(
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
 
-                // Daily Listening Habits & Streak Banner (100% on-device)
+                // Daily Listening Habits & 7-Day Insights Banner (100% on-device)
                 item {
+                    val weeklySummary = remember(last7DaysListening) {
+                        com.easeaudio.data.ListeningInsightsLogic.summarize7Days(last7DaysListening)
+                    }
                     Card(
-                        modifier = Modifier.fillMaxWidth(),
+                        onClick = onOpenListeningInsights,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("card_listening_insights"),
                         shape = RoundedCornerShape(20.dp),
                         colors = CardDefaults.cardColors(
                             containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.7f)
@@ -150,7 +158,7 @@ fun SettingsScreen(
                                     color = Color(0xFFFF7043).copy(alpha = 0.15f)
                                 ) {
                                     Text(
-                                        text = "🔥 $currentStreakDays ${stringResource(R.string.listening_stats_streak)}",
+                                        text = "$currentStreakDays ${stringResource(R.string.listening_stats_streak)}",
                                         style = MaterialTheme.typography.labelMedium,
                                         fontWeight = FontWeight.Bold,
                                         color = Color(0xFFFF7043),
@@ -164,8 +172,8 @@ fun SettingsScreen(
 
                             Row(
                                 modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.spacedBy(16.dp),
-                                verticalAlignment = Alignment.CenterVertically
+                                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                                verticalAlignment = Alignment.Bottom
                             ) {
                                 Column(
                                     modifier = Modifier.weight(1f)
@@ -191,13 +199,77 @@ fun SettingsScreen(
                                     )
                                 }
 
+                                // Mini 7-day sparkline bars
+                                if (last7DaysListening.isNotEmpty()) {
+                                    Row(
+                                        modifier = Modifier
+                                            .weight(1.25f)
+                                            .height(42.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                        verticalAlignment = Alignment.Bottom
+                                    ) {
+                                        last7DaysListening.forEach { day ->
+                                            val frac = com.easeaudio.data.ListeningInsightsLogic.computeBarFraction(
+                                                day.minutes,
+                                                weeklySummary.maxMinutes
+                                            )
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .fillMaxHeight(),
+                                                contentAlignment = Alignment.BottomCenter
+                                            ) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .fillMaxHeight(if (day.minutes > 0) frac else 0.12f)
+                                                        .clip(RoundedCornerShape(4.dp))
+                                                        .background(
+                                                            when {
+                                                                day.isToday && day.minutes > 0 -> MaterialTheme.colorScheme.primary
+                                                                day.minutes > 0 -> MaterialTheme.colorScheme.primary.copy(alpha = 0.45f)
+                                                                else -> MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.2f)
+                                                            }
+                                                        )
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(10.dp))
+
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
                                 Text(
                                     text = stringResource(R.string.listening_stats_desc),
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                    textAlign = TextAlign.End,
-                                    modifier = Modifier.weight(1.3f)
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.weight(1f)
                                 )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.view_insights_action),
+                                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Icon(
+                                        imageVector = Icons.Filled.BarChart,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
                             }
                         }
                     }

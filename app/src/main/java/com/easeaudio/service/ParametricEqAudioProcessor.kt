@@ -120,17 +120,40 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         BiquadFilter(FilterType.HIGH_SHELF, 9000.0, 0.707, 0.0)  // Band 4: Air & Treble
     )
 
+    private val userBandGains = DoubleArray(5) { 0.0 }
+    private var voiceBoostEnabled: Boolean = false
     private var currentPreset: String = "Balanced"
     private var isEnabled: Boolean = true
 
+    private val voiceBoostOffsets = doubleArrayOf(-3.5, 1.0, 3.5, 4.0, 1.0)
+
     @Synchronized
-    fun getBandGains(): List<Float> = filters.map { it.gainDb.toFloat() }
+    fun getBandGains(): List<Float> = userBandGains.map { it.toFloat() }
+
+    @Synchronized
+    fun setVoiceBoostEnabled(enabled: Boolean) {
+        if (voiceBoostEnabled == enabled) return
+        voiceBoostEnabled = enabled
+        applyEffectiveGains()
+        recomputeCoefficients()
+    }
+
+    @Synchronized
+    fun isVoiceBoostEnabled(): Boolean = voiceBoostEnabled
+
+    private fun applyEffectiveGains() {
+        for (i in filters.indices) {
+            val offset = if (voiceBoostEnabled) voiceBoostOffsets[i] else 0.0
+            filters[i].gainDb = (userBandGains[i] + offset).coerceIn(-12.0, 12.0)
+        }
+    }
 
     @Synchronized
     fun setBandGain(bandIndex: Int, gainDb: Float) {
         if (bandIndex !in filters.indices) return
         currentPreset = "Custom"
-        filters[bandIndex].gainDb = gainDb.toDouble().coerceIn(-12.0, 12.0)
+        userBandGains[bandIndex] = gainDb.toDouble().coerceIn(-12.0, 12.0)
+        applyEffectiveGains()
         recomputeCoefficients()
     }
 
@@ -138,8 +161,9 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
     fun setCustomBands(gainsDb: List<Float>) {
         currentPreset = "Custom"
         for (i in filters.indices) {
-            filters[i].gainDb = gainsDb.getOrElse(i) { 0f }.toDouble().coerceIn(-12.0, 12.0)
+            userBandGains[i] = gainsDb.getOrElse(i) { 0f }.toDouble().coerceIn(-12.0, 12.0)
         }
+        applyEffectiveGains()
         recomputeCoefficients()
     }
 
@@ -148,55 +172,56 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         currentPreset = presetName
         when (presetName) {
             "Rock" -> {
-                filters[0].gainDb = 4.5
-                filters[1].gainDb = -2.5
-                filters[2].gainDb = 1.0
-                filters[3].gainDb = 3.5
-                filters[4].gainDb = 5.0
+                userBandGains[0] = 4.5
+                userBandGains[1] = -2.5
+                userBandGains[2] = 1.0
+                userBandGains[3] = 3.5
+                userBandGains[4] = 5.0
             }
             "Jazz" -> {
-                filters[0].gainDb = 3.5
-                filters[1].gainDb = 1.5
-                filters[2].gainDb = 2.0
-                filters[3].gainDb = 1.5
-                filters[4].gainDb = 2.5
+                userBandGains[0] = 3.5
+                userBandGains[1] = 1.5
+                userBandGains[2] = 2.0
+                userBandGains[3] = 1.5
+                userBandGains[4] = 2.5
             }
             "Acoustic" -> {
-                filters[0].gainDb = 1.5
-                filters[1].gainDb = -1.0
-                filters[2].gainDb = 2.5
-                filters[3].gainDb = 4.0
-                filters[4].gainDb = 4.5
+                userBandGains[0] = 1.5
+                userBandGains[1] = -1.0
+                userBandGains[2] = 2.5
+                userBandGains[3] = 4.0
+                userBandGains[4] = 4.5
             }
             "Bass Boost" -> {
-                filters[0].gainDb = 6.5
-                filters[1].gainDb = 3.0
-                filters[2].gainDb = 0.0
-                filters[3].gainDb = 0.0
-                filters[4].gainDb = -1.0
+                userBandGains[0] = 6.5
+                userBandGains[1] = 3.0
+                userBandGains[2] = 0.0
+                userBandGains[3] = 0.0
+                userBandGains[4] = -1.0
             }
             "Chill Lounge" -> {
-                filters[0].gainDb = 3.0
-                filters[1].gainDb = -1.5
-                filters[2].gainDb = 0.0
-                filters[3].gainDb = 2.0
-                filters[4].gainDb = 3.0
+                userBandGains[0] = 3.0
+                userBandGains[1] = -1.5
+                userBandGains[2] = 0.0
+                userBandGains[3] = 2.0
+                userBandGains[4] = 3.0
             }
             "Vocal Focus", "Speech" -> {
-                filters[0].gainDb = -3.0
-                filters[1].gainDb = 1.0
-                filters[2].gainDb = 4.0
-                filters[3].gainDb = 3.5
-                filters[4].gainDb = 1.0
+                userBandGains[0] = -3.0
+                userBandGains[1] = 1.0
+                userBandGains[2] = 4.0
+                userBandGains[3] = 3.5
+                userBandGains[4] = 1.0
             }
             else -> { // Balanced / Flat
-                filters[0].gainDb = 0.0
-                filters[1].gainDb = 0.0
-                filters[2].gainDb = 0.0
-                filters[3].gainDb = 0.0
-                filters[4].gainDb = 0.0
+                userBandGains[0] = 0.0
+                userBandGains[1] = 0.0
+                userBandGains[2] = 0.0
+                userBandGains[3] = 0.0
+                userBandGains[4] = 0.0
             }
         }
+        applyEffectiveGains()
         recomputeCoefficients()
     }
 
@@ -227,6 +252,7 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         if (inputAudioFormat.encoding != C.ENCODING_PCM_16BIT) {
             return AudioProcessor.AudioFormat.NOT_SET
         }
+        applyEffectiveGains()
         recomputeCoefficients()
         resetFilterStates()
         return inputAudioFormat
@@ -239,7 +265,7 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         val buffer = replaceOutputBuffer(remaining)
         val channelCount = inputAudioFormat.channelCount.coerceAtLeast(1)
 
-        // If EQ is disabled or balanced (0 dB on all bands), fast copy
+        // If EQ is disabled or effective gains are all 0 dB, fast copy
         val isAllZero = filters.all { it.gainDb == 0.0 }
         if (!isEnabled || isAllZero) {
             buffer.put(inputBuffer)

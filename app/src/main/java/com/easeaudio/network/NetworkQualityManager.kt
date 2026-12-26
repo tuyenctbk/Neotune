@@ -7,6 +7,7 @@ import android.net.NetworkCapabilities
 import android.net.NetworkRequest
 import android.os.Build
 import android.util.Log
+import com.easeaudio.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -27,7 +28,7 @@ data class NetworkStatus(
     val isWifi: Boolean = true,
     val isMetered: Boolean = false,
     val qualityLevel: QualityLevel = QualityLevel.BEST_QUALITY_HD,
-    val label: String = "Wi-Fi (HD Quality)",
+    val label: String = "",
     val minBufferMs: Int = 10000,
     val maxBufferMs: Int = 30000
 )
@@ -107,7 +108,7 @@ class NetworkQualityManager(private val context: Context) {
                     isWifi = false,
                     isMetered = true,
                     qualityLevel = QualityLevel.SAVER_SMOOTH,
-                    label = "Offline / Low Signal",
+                    label = context.getString(R.string.network_offline_signal),
                     minBufferMs = 30000,
                     maxBufferMs = 90000
                 )
@@ -122,7 +123,7 @@ class NetworkQualityManager(private val context: Context) {
                 isWifi -> {
                     Quadruple(
                         QualityLevel.BEST_QUALITY_HD,
-                        "Wi-Fi (HD Audio)",
+                        context.getString(R.string.network_wifi_hd),
                         8000,
                         25000
                     )
@@ -133,7 +134,7 @@ class NetworkQualityManager(private val context: Context) {
                 linkDownstreamKbps > 5000 -> {
                     Quadruple(
                         QualityLevel.BEST_QUALITY_HD,
-                        "Fast 5G/4G (HD)",
+                        context.getString(R.string.network_fast_cellular),
                         12000,
                         35000
                     )
@@ -141,7 +142,7 @@ class NetworkQualityManager(private val context: Context) {
                 linkDownstreamKbps in 1000..5000 -> {
                     Quadruple(
                         QualityLevel.BALANCED_ADAPTIVE,
-                        "Cellular (Smooth Buffer)",
+                        context.getString(R.string.network_cellular_balanced),
                         20000,
                         50000
                     )
@@ -150,7 +151,7 @@ class NetworkQualityManager(private val context: Context) {
                     // Slow metered connection
                     Quadruple(
                         QualityLevel.BALANCED_ADAPTIVE,
-                        "Cellular (Smooth Buffer)",
+                        context.getString(R.string.network_cellular_balanced),
                         20000,
                         50000
                     )
@@ -158,7 +159,7 @@ class NetworkQualityManager(private val context: Context) {
                 else -> {
                     Quadruple(
                         QualityLevel.SAVER_SMOOTH,
-                        "Weak Connection (Max Buffer)",
+                        context.getString(R.string.network_weak_signal),
                         30000,
                         90000
                     )
@@ -175,7 +176,7 @@ class NetworkQualityManager(private val context: Context) {
                 maxBufferMs = maxBuf
             )
         } catch (e: Exception) {
-            NetworkStatus()
+            NetworkStatus(label = context.getString(R.string.network_wifi_hd))
         }
     }
 

@@ -351,17 +351,7 @@ fun MiniPlayer(
                             onToggleFavorite()
                         },
                         modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(36.dp)
-                            .scale(favScale)
                             .onFocusChanged { isFavFocused = it.isFocused }
-                            .clip(CircleShape)
-                            .background(if (isFavFocused) FavoriteHeartColor.copy(alpha = 0.25f) else Color.Transparent)
-                            .border(
-                                width = if (isFavFocused) 2.dp else 0.dp,
-                                color = if (isFavFocused) FavoriteHeartColor else Color.Transparent,
-                                shape = CircleShape
-                            )
                             .onKeyEvent { keyEvent ->
                                 if (keyEvent.type == KeyEventType.KeyUp) {
                                     when (keyEvent.key) {
@@ -376,12 +366,26 @@ fun MiniPlayer(
                             }
                             .testTag("mini_player_favorite")
                     ) {
-                        Icon(
-                            imageVector = if (station.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                            contentDescription = stringResource(R.string.favorites),
-                            tint = if (isFavFocused) FavoriteHeartColor else (if (station.isFavorite) FavoriteHeartColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)),
-                            modifier = Modifier.size(20.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .scale(favScale)
+                                .clip(CircleShape)
+                                .background(if (isFavFocused) FavoriteHeartColor.copy(alpha = 0.25f) else Color.Transparent)
+                                .border(
+                                    width = if (isFavFocused) 2.dp else 0.dp,
+                                    color = if (isFavFocused) FavoriteHeartColor else Color.Transparent,
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = if (station.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                contentDescription = stringResource(R.string.favorites),
+                                tint = if (isFavFocused) FavoriteHeartColor else (if (station.isFavorite) FavoriteHeartColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)),
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
                     }
 
                     // Expand to Fullscreen Button
@@ -397,17 +401,7 @@ fun MiniPlayer(
                             onOpenFullPlayer()
                         },
                         modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(36.dp)
-                            .scale(expandScale)
                             .onFocusChanged { isExpandFocused = it.isFocused }
-                            .clip(CircleShape)
-                            .background(if (isExpandFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent)
-                            .border(
-                                width = if (isExpandFocused) 2.dp else 0.dp,
-                                color = if (isExpandFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
-                                shape = CircleShape
-                            )
                             .onKeyEvent { keyEvent ->
                                 if (keyEvent.type == KeyEventType.KeyUp) {
                                     when (keyEvent.key) {
@@ -422,15 +416,27 @@ fun MiniPlayer(
                             }
                             .testTag("mini_player_expand_fullscreen")
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.OpenInFull,
-                            contentDescription = stringResource(R.string.fullscreen_player),
-                            tint = if (isExpandFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(36.dp)
+                                .scale(expandScale)
+                                .clip(CircleShape)
+                                .background(if (isExpandFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f) else Color.Transparent)
+                                .border(
+                                    width = if (isExpandFocused) 2.dp else 0.dp,
+                                    color = if (isExpandFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.OpenInFull,
+                                contentDescription = stringResource(R.string.fullscreen_player),
+                                tint = if (isExpandFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
-
-                    Spacer(modifier = Modifier.width(4.dp))
 
                     // Play/Pause Button
                     var isPlayFocused by remember { mutableStateOf(false) }
@@ -448,17 +454,7 @@ fun MiniPlayer(
                             onTogglePlay()
                         },
                         modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(42.dp)
-                            .scale(playScale)
                             .onFocusChanged { isPlayFocused = it.isFocused }
-                            .clip(CircleShape)
-                            .background(playBtnContainerColor)
-                            .border(
-                                width = if (isPlayFocused) 2.5.dp else 0.dp,
-                                color = if (isPlayFocused) Color.White else Color.Transparent,
-                                shape = CircleShape
-                            )
                             .onKeyEvent { keyEvent ->
                                 if (keyEvent.type == KeyEventType.KeyUp) {
                                     when (keyEvent.key) {
@@ -473,30 +469,44 @@ fun MiniPlayer(
                             }
                             .testTag("mini_player_play_pause")
                     ) {
-                        AnimatedContent(
-                            targetState = if (isLoading) 0 else if (isPlaying) 1 else 2,
-                            transitionSpec = {
-                                (scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.7f) + fadeIn(tween(150))) togetherWith
-                                    (scaleOut(tween(120), targetScale = 0.7f) + fadeOut(tween(120)))
-                            },
-                            label = "miniPlayerPlayIconAnim"
-                        ) { playState ->
-                            when (playState) {
-                                0 -> CircularProgressIndicator(
-                                    modifier = Modifier.size(20.dp),
-                                    color = playBtnContentColor,
-                                    strokeWidth = 2.dp
-                                )
-                                1 -> Icon(
-                                    imageVector = Icons.Filled.Pause,
-                                    contentDescription = stringResource(R.string.pause),
-                                    tint = playBtnContentColor
-                                )
-                                else -> Icon(
-                                    imageVector = Icons.Filled.PlayArrow,
-                                    contentDescription = stringResource(R.string.play),
-                                    tint = playBtnContentColor
-                                )
+                        Box(
+                            modifier = Modifier
+                                .size(42.dp)
+                                .scale(playScale)
+                                .clip(CircleShape)
+                                .background(playBtnContainerColor)
+                                .border(
+                                    width = if (isPlayFocused) 2.5.dp else 0.dp,
+                                    color = if (isPlayFocused) Color.White else Color.Transparent,
+                                    shape = CircleShape
+                                ),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            AnimatedContent(
+                                targetState = if (isLoading) 0 else if (isPlaying) 1 else 2,
+                                transitionSpec = {
+                                    (scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.7f) + fadeIn(tween(150))) togetherWith
+                                        (scaleOut(tween(120), targetScale = 0.7f) + fadeOut(tween(120)))
+                                },
+                                label = "miniPlayerPlayIconAnim"
+                            ) { playState ->
+                                when (playState) {
+                                    0 -> CircularProgressIndicator(
+                                        modifier = Modifier.size(20.dp),
+                                        color = playBtnContentColor,
+                                        strokeWidth = 2.dp
+                                    )
+                                    1 -> Icon(
+                                        imageVector = Icons.Filled.Pause,
+                                        contentDescription = stringResource(R.string.pause),
+                                        tint = playBtnContentColor
+                                    )
+                                    else -> Icon(
+                                        imageVector = Icons.Filled.PlayArrow,
+                                        contentDescription = stringResource(R.string.play),
+                                        tint = playBtnContentColor
+                                    )
+                                }
                             }
                         }
                     }

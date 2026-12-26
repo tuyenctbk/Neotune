@@ -130,7 +130,7 @@ class NeoTuneAppWidgetProvider : AppWidgetProvider() {
                     val displayTrack = if (!trackTitle.isNullOrBlank() && trackTitle != "Live Audio Stream") {
                         trackTitle
                     } else {
-                        "${station.genre.ifBlank { "Live Radio" }} • ${station.country.ifBlank { "Online" }}"
+                        "${station.genre.ifBlank { context.getString(R.string.live_radio) }} • ${station.country.ifBlank { context.getString(R.string.online_status) }}"
                     }
                     views.setTextViewText(R.id.widget_track_title, displayTrack)
                 } else {
@@ -141,7 +141,11 @@ class NeoTuneAppWidgetProvider : AppWidgetProvider() {
                 // 2. Status Badge
                 views.setTextViewText(
                     R.id.widget_status_badge,
-                    if (isPlaying) "LIVE" else if (station != null) "PAUSED" else "READY"
+                    when {
+                        isPlaying -> context.getString(R.string.live_badge)
+                        station != null -> context.getString(R.string.widget_status_paused)
+                        else -> context.getString(R.string.widget_status_ready)
+                    }
                 )
 
                 // 3. Play / Pause Button icon & accessibility content descriptions

@@ -2,6 +2,7 @@ package com.easeaudio.firebase
 
 import android.content.Context
 import android.util.Log
+import com.easeaudio.R
 import com.google.firebase.FirebaseApp
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
@@ -17,7 +18,7 @@ data class AppRemoteConfig(
     val minBufferMsCellular: Long = 20000L,
     val maxBufferMsCellular: Long = 60000L,
     val showNetworkQualityBadge: Boolean = true,
-    val configSource: String = "Default Local Config",
+    val configSource: String = "",
     val latestVersionCode: Int = 1,
     val minRequiredVersionCode: Int = 1,
     val latestVersionName: String = "1.0.0",
@@ -28,7 +29,9 @@ class FirebaseConfigManager(private val context: Context) {
 
     private val TAG = "FirebaseConfigManager"
 
-    private val _configState = MutableStateFlow(AppRemoteConfig())
+    private val _configState = MutableStateFlow(
+        AppRemoteConfig(configSource = context.getString(R.string.config_source_local_default))
+    )
     val configState: StateFlow<AppRemoteConfig> = _configState.asStateFlow()
 
     private var remoteConfig: FirebaseRemoteConfig? = null
@@ -71,10 +74,14 @@ class FirebaseConfigManager(private val context: Context) {
                             if (task.isSuccessful) {
                                 val updated = task.result
                                 Log.d(TAG, "Remote config fetched successfully, updated: $updated")
-                                applyRemoteValues(instance, if (updated) "Firebase Remote Config (Active)" else "Firebase Local Defaults")
+                                applyRemoteValues(
+                                    instance,
+                                    if (updated) context.getString(R.string.config_source_remote_active)
+                                    else context.getString(R.string.config_source_firebase_default)
+                                )
                             } else {
                                 Log.d(TAG, "Fetch offline or default, using local defaults")
-                                applyRemoteValues(instance, "Local Defaults (Firebase Offline)")
+                                applyRemoteValues(instance, context.getString(R.string.config_source_offline_default))
                             }
                         }
                 } else {

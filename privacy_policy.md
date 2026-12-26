@@ -1,63 +1,59 @@
 # Privacy Policy
 
-**Effective Date: July 29, 2026**
+**Effective Date: December 26, 2026**
 
-Neotune ("we," "our," or "us") operates the NeoTune mobile application (the "Service"). This Privacy Policy informs you of our policies regarding the collection, use, and disclosure of personal data when you use our Service and the choices you have associated with that data.
+NeoTune ("we," "our," or "us") operates the NeoTune mobile and Android TV application (the "Service"). This Privacy Policy explains what information is processed when you use NeoTune, how it is used, and the choices available to you.
 
-## 1. Data Collection and Use
+## 1. Local Data Stored on Your Device
 
-We use different types of information for various purposes to provide and improve our Service to you.
+NeoTune does not require an account. Your personal library and preferences remain locally on your device (Room database, SharedPreferences, and app-private storage) and are not uploaded to NeoTune servers:
 
-### Types of Data Collected
+- **Favorite Stations & Listen Later Queue:** Radio channels and podcast episodes you bookmark.
+- **Listening History & 7-Day Insights:** Recently played stations, play counts, and daily listening duration used solely for on-device statistics.
+- **Podcast Progress & Offline Downloads:** Playback timestamps, finished episode markers, per-show speed memory, and episodes you choose to download.
+- **Custom Streams & Feeds:** Custom radio stream URLs and podcast RSS feeds you manually add.
+- **Audio & App Preferences:** Equalizer presets, Skip Silence, Voice Boost, Night Mode, Volume Safety Lock, theme choice, Sleep Timer, Wake-Up Alarm schedules, and content filter keywords.
+- **Saved Recordings & Backups:** Audio recordings and JSON v3 backup files exported directly to locations you choose.
 
-#### Personal Data
-While using our Service, we may ask you to provide us with certain personally identifiable information that can be used to contact or identify you. Personally identifiable information may include, but is not limited to:
-- Cookies and Usage Data
+## 2. Advertising & Tracking
 
-#### Usage Data
-We may also collect information on how the Service is accessed and used ("Usage Data"). This Usage Data may include information such as your device's Internet Protocol address (e.g. IP address), browser type, browser version, the pages of our Service that you visit, the time and date of your visit, the time spent on those pages, unique device identifiers and other diagnostic data.
+**NeoTune is 100% ad-free.** We do not integrate Google AdMob or any advertising network, we remove the `AD_ID` permission from our Android manifest, and we do not sell or trade personal data.
 
-#### Local Data
-The Service stores certain data locally on your device to enhance your experience:
-- **Favorite Stations:** A list of radio stations you have marked as favorites.
-- **Recent Stations:** A history of stations you have recently listened to.
-- **Custom Streams:** Any custom radio stream URLs you have manually added to the app.
+## 3. Third-Party Service Providers
 
-This data remains on your device and is not uploaded to our servers.
+### Analytics, Stability & Remote Config (Google Firebase)
+- **Firebase Analytics:** Aggregated usage events to help improve the app.
+- **Firebase Crashlytics:** Crash logs and diagnostic stack traces to fix bugs.
+- **Firebase Performance Monitoring:** Startup and network latency diagnostics.
+- **Firebase Remote Config:** Playback buffer defaults and optional update notices.
 
-## 2. Third-Party Service Providers
+See the [Firebase Privacy and Security documentation](https://firebase.google.com/support/privacy) for details.
 
-We employ third-party companies and individuals to facilitate our Service ("Service Providers"), to provide the Service on our behalf, to perform Service-related services, or to assist us in analyzing how our Service is used.
+### Content & Directory Providers
+- **Radio Browser API:** Retrieves community-maintained live radio station directories from [Radio Browser](https://www.radio-browser.info/).
+- **Apple iTunes Search API:** Searches public podcast shows and retrieves RSS feed URLs and artwork.
+- **SomaFM API:** Retrieves live commercial-free radio channel metadata and stream URLs.
+- **Direct Broadcasters & Podcast Hosts:** Playing a stream or episode connects your device directly to that broadcaster's server under its own privacy policy.
 
-These third parties have access to your Personal Data only to perform these tasks on our behalf and are obligated not to disclose or use it for any other purpose.
+## 4. Device Permissions
 
-### Advertising
-We use third-party Service Providers to show advertisements to you to help support and maintain our Service.
-- **Google AdMob:** For more information on how Google uses your data, please visit the [Google Privacy & Terms](https://policies.google.com/technologies/ads) page.
+- **Internet & Network State:** Required to stream live audio and optimize buffer health.
+- **Notifications (optional):** Displays lock-screen media playback controls and wake-up alarm alerts.
+- **Microphone / Record Audio (optional):** Used only when actively triggering Voice Search/Commands or the live audio visualizer. Audio is never uploaded to NeoTune servers.
+- **Exact Alarms / Wake Lock / Foreground Service:** Supports uninterrupted background playback and scheduled Radio Wake-Up Alarms.
 
-### Analytics and Stability
-We use third-party Service Providers to monitor and analyze the use of our Service.
-- **Firebase Analytics:** Used to track app usage and behavior.
-- **Firebase Crashlytics:** Used to monitor app stability and fix bugs.
-- **Firebase Remote Config:** Used to dynamically update app behavior and appearance.
+## 5. Security & Data Deletion
 
-You can check the [Firebase Privacy and Security documentation](https://firebase.google.com/support/privacy) for more details.
+We use HTTPS where supported by upstream providers and minimize data processed. You can clear individual items inside NeoTune, delete all local data via Android Settings → Apps → NeoTune → Storage → Clear Data, or uninstall the app at any time.
 
-### Content Providers
-- **Radio Browser API:** The app retrieves radio station directories from the community-driven [Radio Browser](https://www.radio-browser.info/) project. Your IP address may be shared with the API servers to fulfill your search and directory requests.
+## 6. Children's Privacy
 
-## 3. Security of Data
+Our Service does not knowingly collect personally identifiable information from anyone under the age of 13. If you are a parent or guardian and believe your child has provided personal data, please contact us.
 
-The security of your data is important to us, but remember that no method of transmission over the Internet or method of electronic storage is 100% secure. While we strive to use commercially acceptable means to protect your Personal Data, we cannot guarantee its absolute security.
+## 7. Changes to This Privacy Policy
 
-## 4. Children's Privacy
+We may update this Privacy Policy from time to time by posting the revised policy on this page with an updated Effective Date.
 
-Our Service does not address anyone under the age of 13 ("Children"). We do not knowingly collect personally identifiable information from anyone under the age of 13. If you are a parent or guardian and you are aware that your Children have provided us with Personal Data, please contact us.
+## 8. Contact Us
 
-## 5. Changes to This Privacy Policy
-
-We may update our Privacy Policy from time to time. We will notify you of any changes by posting the new Privacy Policy on this page. You are advised to review this Privacy Policy periodically for any changes.
-
-## 6. Contact Us
-
-If you have any questions about this Privacy Policy, please contact us by email: support@neotune.radio
+If you have any questions about this Privacy Policy, please contact us at: **support@neotune.radio**

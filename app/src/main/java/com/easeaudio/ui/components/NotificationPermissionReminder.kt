@@ -103,9 +103,8 @@ fun NotificationPermissionReminder(
                             contentColor = MaterialTheme.colorScheme.background
                         ),
                         shape = RoundedCornerShape(10.dp),
-                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
                         modifier = Modifier
-                            .height(32.dp)
                             .testTag("btn_playtime_grant_permission")
                     ) {
                         Text(
@@ -113,18 +112,15 @@ fun NotificationPermissionReminder(
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 12.sp)
                         )
                     }
-                    Spacer(modifier = Modifier.width(4.dp))
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .testTag("btn_playtime_dismiss_permission")
+                        modifier = Modifier.testTag("btn_playtime_dismiss_permission")
                     ) {
                         Icon(
                             imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.playtime_permission_dismiss),
+                            contentDescription = stringResource(R.string.not_now_btn),
                             tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(18.dp)
                         )
                     }
                 }

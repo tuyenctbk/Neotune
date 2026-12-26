@@ -382,6 +382,7 @@ fun MainAppContent(
     var showBackupDialog by remember { mutableStateOf(false) }
     var showDiagnosticsDialog by remember { mutableStateOf(false) }
     var showQrCodeDialog by remember { mutableStateOf(false) }
+    var showUpNextQueueSheet by remember { mutableStateOf(false) }
     val snackbarHostState = remember { SnackbarHostState() }
 
     // Collect UI notifications/snackbars (e.g., Favorites, Recently Played)
@@ -517,6 +518,7 @@ fun MainAppContent(
                         composable(NavRoute.Onboarding.route) {
                             OnboardingScreen(
                                 availableGenres = uiState.availableGenres.map { it.key },
+                                availableCountries = uiState.availableCountries,
                                 windowSizeClass = windowSizeClass,
                                 onGenreSelected = { genre -> viewModel.setSelectedGenre(genre) },
                                 onGenresSelected = { genres -> viewModel.setPreferredGenres(genres) },
@@ -617,6 +619,8 @@ fun MainAppContent(
                             FavoritesScreen(
                                 favoriteStations = uiState.favoriteStations,
                                 listenLaterItems = uiState.listenLaterItems,
+                                recentHistory = uiState.recentStations,
+                                upNextCount = uiState.upNextQueue.size,
                                 currentStation = syncedCurrentStation,
                                 isPlaying = uiState.isPlaying,
                                 isLoading = uiState.isLoading,
@@ -636,6 +640,10 @@ fun MainAppContent(
                                 onClearListenLater = {
                                     viewModel.clearListenLater()
                                 },
+                                onOpenQueue = { showUpNextQueueSheet = true },
+                                onPlayDownloadedEpisode = { show, episode ->
+                                    viewModel.playEpisode(show, episode)
+                                },
                                 onBlockStation = { station -> viewModel.blockStation(station.id) },
                                 onDemoteStation = { station -> viewModel.demoteStation(station.id) },
                                 onUndemoteStation = { station -> viewModel.undemoteStation(station.id) }
@@ -644,6 +652,7 @@ fun MainAppContent(
 
                         composable(NavRoute.Settings.route) {
                             var showAlarmDialog by remember { mutableStateOf(false) }
+                            var showInsightsDialog by remember { mutableStateOf(false) }
 
                             com.easeaudio.ui.screens.SettingsScreen(
                                 sleepTimerRemaining = uiState.sleepTimerRemaining,
@@ -664,6 +673,11 @@ fun MainAppContent(
                                 onToggleNightAudioMode = { viewModel.toggleNightAudioMode() },
                                 todayListeningMinutes = uiState.todayListeningMinutes,
                                 currentStreakDays = uiState.currentStreakDays,
+                                last7DaysListening = uiState.last7DaysListening,
+                                onOpenListeningInsights = {
+                                    viewModel.audioComfortManager.refreshWeeklyListening()
+                                    showInsightsDialog = true
+                                },
                                 onOpenEqualizer = { viewModel.setShowEqualizerDialog(true) },
                                 onOpenSleepTimer = { viewModel.setShowSleepTimerDialog(true) },
                                 onOpenRadioAlarm = { showAlarmDialog = true },
@@ -678,7 +692,29 @@ fun MainAppContent(
                             if (showAlarmDialog) {
                                 com.easeaudio.ui.components.AlarmDialog(
                                     currentStation = syncedCurrentStation,
+                                    availableStations = uiState.favoriteStations + uiState.stations,
                                     onDismiss = { showAlarmDialog = false }
+                                )
+                            }
+
+                            if (showInsightsDialog) {
+                                val insightsStations = remember(
+                                    uiState.mostPlayedRadioStations,
+                                    uiState.mostPlayedPodcastStations,
+                                    uiState.recentStations,
+                                    uiState.favoriteStations
+                                ) {
+                                    uiState.mostPlayedRadioStations +
+                                        uiState.mostPlayedPodcastStations +
+                                        uiState.recentStations +
+                                        uiState.favoriteStations
+                                }
+                                com.easeaudio.ui.components.ListeningInsightsDialog(
+                                    last7Days = uiState.last7DaysListening,
+                                    currentStreakDays = uiState.currentStreakDays,
+                                    allKnownStations = insightsStations,
+                                    onPlayStation = { station -> viewModel.playStation(station) },
+                                    onDismiss = { showInsightsDialog = false }
                                 )
                             }
                         }
@@ -718,6 +754,7 @@ fun MainAppContent(
                                 onOpenSleepTimer = { viewModel.setShowSleepTimerDialog(true) },
                                 onOpenEqualizer = { viewModel.setShowEqualizerDialog(true) },
                                 onOpenEpisodes = { viewModel.setShowEpisodesSheet(true) },
+                                onOpenQueue = { showUpNextQueueSheet = true },
                                 eqPresets = viewModel.eqPresets,
                                 onExitCarMode = {
                                     if (!navController.popBackStack()) {
@@ -859,7 +896,15 @@ fun MainAppContent(
                     totalDuration = uiState.totalPlaybackDuration,
                     playbackSpeed = uiState.playbackSpeed,
                     onPlaybackSpeedChange = { speed -> viewModel.playerManager.setPlaybackSpeed(speed) },
+                    isSkipSilenceEnabled = uiState.isSkipSilenceEnabled,
+                    onToggleSkipSilence = { enabled -> viewModel.setSkipSilenceEnabled(enabled) },
+                    isVoiceBoostEnabled = uiState.isVoiceBoostEnabled,
+                    onToggleVoiceBoost = { enabled -> viewModel.setVoiceBoostEnabled(enabled) },
+                    skipBackSeconds = uiState.skipBackSeconds,
+                    skipForwardSeconds = uiState.skipForwardSeconds,
                     onOpenEpisodes = { viewModel.setShowEpisodesSheet(true) },
+                    upNextCount = uiState.upNextQueue.size,
+                    onOpenQueue = { showUpNextQueueSheet = true },
                     onRequestNotificationPermission = onRequestNotificationPermission,
                     onTogglePlay = { viewModel.togglePlayPause() },
                     onToggleFavorite = { syncedCurrentStation?.let { viewModel.toggleFavorite(it) } },
@@ -911,6 +956,14 @@ fun MainAppContent(
                 eqBandGains = uiState.eqBandGains,
                 isAudioBoosterEnabled = uiState.isAudioBoosterEnabled,
                 onToggleAudioBooster = { enabled -> viewModel.setAudioBoosterEnabled(enabled) },
+                isSkipSilenceEnabled = uiState.isSkipSilenceEnabled,
+                onToggleSkipSilence = { enabled -> viewModel.setSkipSilenceEnabled(enabled) },
+                isVoiceBoostEnabled = uiState.isVoiceBoostEnabled,
+                onToggleVoiceBoost = { enabled -> viewModel.setVoiceBoostEnabled(enabled) },
+                skipBackSeconds = uiState.skipBackSeconds,
+                onSelectSkipBackSeconds = { sec -> viewModel.setSkipBackSeconds(sec) },
+                skipForwardSeconds = uiState.skipForwardSeconds,
+                onSelectSkipForwardSeconds = { sec -> viewModel.setSkipForwardSeconds(sec) },
                 onSelectPreset = { preset -> viewModel.setEqPreset(preset) },
                 onEqBandChange = { idx, gain -> viewModel.setEqBandGain(idx, gain) },
                 onResetEq = { viewModel.resetEqBands() },
@@ -949,13 +1002,45 @@ fun MainAppContent(
                 isPlaying = uiState.isPlaying,
                 isLoading = uiState.isLoading || uiState.isLoadingEpisodes,
                 currentPlaybackPosition = uiState.currentPlaybackPosition,
+                queuedEpisodeIds = uiState.upNextQueue.map { it.episode.id }.toSet(),
                 onSelectEpisode = { episode ->
                     viewModel.playEpisode(syncedCurrentStation, episode)
+                },
+                onEnqueueEpisode = { episode ->
+                    viewModel.enqueueEpisode(syncedCurrentStation, episode)
+                },
+                onPlayEpisodeNext = { episode ->
+                    viewModel.playEpisodeNext(syncedCurrentStation, episode)
+                },
+                onOpenQueue = {
+                    viewModel.setShowEpisodesSheet(false)
+                    showUpNextQueueSheet = true
                 },
                 onSeek = { posMs ->
                     viewModel.playerManager.seekTo(posMs)
                 },
                 onDismiss = { viewModel.setShowEpisodesSheet(false) }
+            )
+        }
+
+        if (showUpNextQueueSheet) {
+            com.easeaudio.ui.components.UpNextQueueSheet(
+                queue = uiState.upNextQueue,
+                recentHistory = uiState.recentStations,
+                currentStation = syncedCurrentStation,
+                currentStreamTitle = uiState.streamTitle,
+                isAutoAdvanceEnabled = uiState.isAutoAdvanceEnabled,
+                onToggleAutoAdvance = { enabled -> viewModel.setAutoAdvanceEnabled(enabled) },
+                onPlayQueuedEpisode = { queued ->
+                    viewModel.playEpisode(queued.show, queued.episode)
+                    showUpNextQueueSheet = false
+                },
+                onRemoveQueuedEpisode = { epId -> viewModel.removeQueuedEpisode(epId) },
+                onMoveUp = { idx -> viewModel.moveQueuedEpisodeUp(idx) },
+                onMoveDown = { idx -> viewModel.moveQueuedEpisodeDown(idx) },
+                onClearQueue = { viewModel.clearUpNextQueue() },
+                onPlayHistoryStation = { station -> viewModel.playStation(station) },
+                onDismiss = { showUpNextQueueSheet = false }
             )
         }
 
@@ -983,9 +1068,11 @@ fun MainAppContent(
                 activeEqPreset = uiState.activeEqPreset,
                 eqBandGains = uiState.eqBandGains,
                 sleepFadeOutSeconds = uiState.sleepFadeOutSeconds,
-                onRestoreBackup = { stations, later, eqPreset, eqBands, fadeSec ->
-                    viewModel.restoreBackup(stations, later, eqPreset, eqBands, fadeSec)
-                },
+                skipSilenceEnabled = uiState.isSkipSilenceEnabled,
+                voiceBoostEnabled = uiState.isVoiceBoostEnabled,
+                skipBackSeconds = uiState.skipBackSeconds,
+                skipForwardSeconds = uiState.skipForwardSeconds,
+                onRestoreBackupV3 = { payload -> viewModel.restoreBackupV3(payload) },
                 onDismiss = { showBackupDialog = false }
             )
         }
@@ -1018,6 +1105,7 @@ fun MainAppContent(
                 uiState.showBlockedDialog ||
                 uiState.showAppearanceDialog ||
                 uiState.showEpisodesSheet ||
+                showUpNextQueueSheet ||
                 showBackupDialog ||
                 showDiagnosticsDialog ||
                 showQrCodeDialog

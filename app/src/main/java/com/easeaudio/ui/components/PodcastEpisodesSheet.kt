@@ -1,6 +1,9 @@
 package com.easeaudio.ui.components
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.widget.Toast
 import androidx.compose.animation.*
 import androidx.compose.foundation.background
@@ -17,11 +20,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.*
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.DownloadForOffline
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -30,21 +35,22 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import coil.compose.AsyncImage
+import coil.compose.AsyncImagePainter
 import coil.compose.SubcomposeAsyncImage
 import coil.compose.SubcomposeAsyncImageContent
-import coil.compose.AsyncImagePainter
 import com.easeaudio.R
+import com.easeaudio.data.DownloadedEpisode
 import com.easeaudio.data.EpisodeChapter
+import com.easeaudio.data.PodcastDownloadLogic
+import com.easeaudio.data.PodcastDownloadManager
 import com.easeaudio.data.PodcastEpisode
+import com.easeaudio.data.PodcastPlaybackProgress
+import com.easeaudio.data.PodcastProgressLogic
+import com.easeaudio.data.PodcastProgressManager
 import com.easeaudio.data.RadioStation
-import com.easeaudio.ui.theme.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 fun resolveChaptersForEpisode(episode: PodcastEpisode): List<EpisodeChapter> {
     if (episode.chapters.isNotEmpty()) return episode.chapters
@@ -71,6 +77,28 @@ fun resolveChaptersForEpisode(episode: PodcastEpisode): List<EpisodeChapter> {
     }
 }
 
+private fun sharePodcastEpisode(context: Context, show: RadioStation, episode: PodcastEpisode) {
+    val shareText = "${episode.title} — ${show.name}\n${episode.audioUrl}"
+    try {
+        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(Intent.EXTRA_SUBJECT, episode.title)
+            putExtra(Intent.EXTRA_TEXT, shareText)
+        }
+        context.startActivity(
+            Intent.createChooser(
+                shareIntent,
+                context.getString(R.string.share_episode)
+            )
+        )
+    } catch (_: Exception) {
+        val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        val clip = ClipData.newPlainText(context.getString(R.string.stream_link), shareText)
+        clipboard.setPrimaryClip(clip)
+        Toast.makeText(context, context.getString(R.string.share_link_copied), Toast.LENGTH_SHORT).show()
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PodcastEpisodesSheet(
@@ -80,13 +108,44 @@ fun PodcastEpisodesSheet(
     isPlaying: Boolean,
     isLoading: Boolean,
     currentPlaybackPosition: Long = 0L,
+    queuedEpisodeIds: Set<String> = emptySet(),
     onSelectEpisode: (PodcastEpisode) -> Unit,
+    onEnqueueEpisode: (PodcastEpisode) -> Unit = {},
+    onPlayEpisodeNext: (PodcastEpisode) -> Unit = {},
+    onOpenQueue: (() -> Unit)? = null,
     onSeek: (Long) -> Unit = {},
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val downloadManager = remember(context) { PodcastDownloadManager.getInstance(context) }
+    val downloadedMap by downloadManager.downloads.collectAsState()
+    val activeDownloadProgress by downloadManager.activeProgress.collectAsState()
+    val progressMap by PodcastProgressManager.progressMap.collectAsState()
+    val finishedIds by PodcastProgressManager.finishedIds.collectAsState()
+
+    LaunchedEffect(Unit) {
+        PodcastProgressManager.ensureLoaded(context)
+    }
+
     var selectedDetailEpisode by remember { mutableStateOf<PodcastEpisode?>(null) }
-    
+    var hidePlayed by remember { mutableStateOf(false) }
+    var onlyDownloaded by remember { mutableStateOf(false) }
+
+    val showDownloadedCount = remember(episodes, downloadedMap) {
+        episodes.count { downloadedMap.containsKey(it.id) }
+    }
+    val showPlayedCount = remember(episodes, finishedIds) {
+        episodes.count { finishedIds.contains(it.id) }
+    }
+    val filteredEpisodes = remember(episodes, hidePlayed, onlyDownloaded, finishedIds, downloadedMap) {
+        episodes.filter { ep ->
+            val passPlayed = !hidePlayed || !finishedIds.contains(ep.id)
+            val passDownload = !onlyDownloaded || downloadedMap.containsKey(ep.id)
+            passPlayed && passDownload
+        }
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.background,
@@ -98,13 +157,11 @@ fun PodcastEpisodesSheet(
             targetState = selectedDetailEpisode,
             transitionSpec = {
                 if (targetState != null) {
-                    // Navigate to detail: Slide left, fade in
                     slideInHorizontally { width -> width } + fadeIn() togetherWith
-                            slideOutHorizontally { width -> -width } + fadeOut()
+                        slideOutHorizontally { width -> -width } + fadeOut()
                 } else {
-                    // Navigate back to list: Slide right, fade in
                     slideInHorizontally { width -> -width } + fadeIn() togetherWith
-                            slideOutHorizontally { width -> width } + fadeOut()
+                        slideOutHorizontally { width -> width } + fadeOut()
                 }
             },
             label = "EpisodeNavigation"
@@ -120,7 +177,7 @@ fun PodcastEpisodesSheet(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(bottom = 16.dp),
+                            .padding(bottom = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         SubcomposeAsyncImage(
@@ -175,6 +232,28 @@ fun PodcastEpisodesSheet(
                                 )
                             }
                         }
+                        if (onOpenQueue != null) {
+                            IconButton(
+                                onClick = onOpenQueue,
+                                modifier = Modifier.testTag("btn_episodes_open_queue")
+                            ) {
+                                BadgedBox(
+                                    badge = {
+                                        if (queuedEpisodeIds.isNotEmpty()) {
+                                            Badge {
+                                                Text(queuedEpisodeIds.size.toString())
+                                            }
+                                        }
+                                    }
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.QueueMusic,
+                                        contentDescription = stringResource(R.string.up_next_title),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            }
+                        }
                         IconButton(onClick = onDismiss) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
@@ -184,11 +263,67 @@ fun PodcastEpisodesSheet(
                         }
                     }
 
+                    // Filter Chips Row: Hide Played & Downloaded
+                    if (episodes.isNotEmpty()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState())
+                                .padding(bottom = 8.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            FilterChip(
+                                selected = hidePlayed,
+                                onClick = { hidePlayed = !hidePlayed },
+                                modifier = Modifier.testTag("chip_hide_played_episodes"),
+                                label = {
+                                    Text(
+                                        if (showPlayedCount > 0) {
+                                            "${stringResource(R.string.hide_played_filter)} ($showPlayedCount)"
+                                        } else {
+                                            stringResource(R.string.hide_played_filter)
+                                        }
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = if (hidePlayed) Icons.Filled.VisibilityOff else Icons.Filled.CheckCircle,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            )
+
+                            FilterChip(
+                                selected = onlyDownloaded,
+                                onClick = { onlyDownloaded = !onlyDownloaded },
+                                modifier = Modifier.testTag("chip_downloaded_only_episodes"),
+                                label = {
+                                    Text(
+                                        if (showDownloadedCount > 0) {
+                                            "${stringResource(R.string.tab_downloads)} ($showDownloadedCount)"
+                                        } else {
+                                            stringResource(R.string.tab_downloads)
+                                        }
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Filled.DownloadDone,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                }
+                            )
+                        }
+                    }
+
                     HorizontalDivider(color = MaterialTheme.colorScheme.surfaceVariant, thickness = 1.dp)
                     Spacer(modifier = Modifier.height(8.dp))
 
                     // Episodes List
-                            if (episodes.isEmpty() && isLoading) {
+                    if (episodes.isEmpty() && isLoading) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -205,30 +340,63 @@ fun PodcastEpisodesSheet(
                                 )
                             }
                         }
-                    } else if (episodes.isEmpty()) {
+                    } else if (filteredEpisodes.isEmpty()) {
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(150.dp),
+                                .height(160.dp),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text(
-                                text = stringResource(R.string.no_episodes_available),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                            )
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Text(
+                                    text = if (episodes.isNotEmpty() && (hidePlayed || onlyDownloaded)) {
+                                        stringResource(R.string.no_filtered_episodes)
+                                    } else {
+                                        stringResource(R.string.no_episodes_available)
+                                    },
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                )
+                                if (episodes.isNotEmpty() && (hidePlayed || onlyDownloaded)) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    TextButton(onClick = {
+                                        hidePlayed = false
+                                        onlyDownloaded = false
+                                    }) {
+                                        Text(stringResource(R.string.show_all_episodes))
+                                    }
+                                }
+                            }
                         }
                     } else {
                         LazyColumn(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .heightIn(max = 480.dp),
+                                .heightIn(max = 460.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp),
                             contentPadding = PaddingValues(bottom = 24.dp)
                         ) {
-                            items(episodes, key = { it.id }) { episode ->
+                            items(filteredEpisodes, key = { it.id }) { episode ->
                                 val isSelected = currentEpisode?.id == episode.id || (currentEpisode == null && episode.audioUrl == show.streamUrl)
                                 val isEpisodePlaying = isSelected && isPlaying
+                                val isFinished = finishedIds.contains(episode.id)
+                                val savedProgress = progressMap[episode.id]
+                                val downloadedEntry = downloadedMap[episode.id]
+                                val downloadProg = activeDownloadProgress[episode.id]
+                                val effectiveDurationMs = maxOf(
+                                    episode.durationMs,
+                                    savedProgress?.durationMs ?: 0L
+                                )
+                                val effectivePositionMs = when {
+                                    isSelected && currentPlaybackPosition > 0L -> currentPlaybackPosition
+                                    else -> savedProgress?.positionMs ?: 0L
+                                }
+                                val progressFraction = if (isFinished) {
+                                    1f
+                                } else {
+                                    PodcastProgressLogic.computeProgressFraction(effectivePositionMs, effectiveDurationMs)
+                                }
+                                val remainingMs = PodcastProgressLogic.computeRemainingMs(effectivePositionMs, effectiveDurationMs)
 
                                 Surface(
                                     modifier = Modifier
@@ -240,102 +408,244 @@ fun PodcastEpisodesSheet(
                                             color = if (isSelected) MaterialTheme.colorScheme.primary else Color.Transparent,
                                             shape = RoundedCornerShape(14.dp)
                                         )
+                                        .alpha(if (isFinished && !isSelected) 0.72f else 1f)
                                         .testTag("episode_item_${episode.id}"),
                                     color = if (isSelected) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface
                                 ) {
-                                    Row(
+                                    Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(12.dp),
-                                        verticalAlignment = Alignment.CenterVertically
+                                            .padding(12.dp)
                                     ) {
-                                        // Play / Pause indicator button
-                                        Box(
-                                            modifier = Modifier
-                                                .size(42.dp)
-                                                .clip(CircleShape)
-                                                .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
-                                                .clickable { onSelectEpisode(episode) },
-                                            contentAlignment = Alignment.Center
+                                        Row(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            verticalAlignment = Alignment.CenterVertically
                                         ) {
-                                            if (isSelected && isLoading) {
-                                                CircularProgressIndicator(
-                                                    modifier = Modifier.size(20.dp),
-                                                    color = MaterialTheme.colorScheme.background,
-                                                    strokeWidth = 2.5.dp
-                                                )
-                                            } else {
-                                                Icon(
-                                                    imageVector = if (isEpisodePlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                                                    contentDescription = stringResource(if (isEpisodePlaying) R.string.pause else R.string.play),
-                                                    tint = if (isSelected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
-                                                    modifier = Modifier.size(24.dp)
-                                                )
+                                            // Play / Pause indicator button (48dp touch target)
+                                            Box(
+                                                modifier = Modifier
+                                                    .minimumInteractiveComponentSize()
+                                                    .size(44.dp)
+                                                    .clip(CircleShape)
+                                                    .background(if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant)
+                                                    .clickable { onSelectEpisode(episode) },
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                if (isSelected && isLoading) {
+                                                    CircularProgressIndicator(
+                                                        modifier = Modifier.size(20.dp),
+                                                        color = MaterialTheme.colorScheme.background,
+                                                        strokeWidth = 2.5.dp
+                                                    )
+                                                } else {
+                                                    Icon(
+                                                        imageVector = if (isEpisodePlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                                                        contentDescription = stringResource(if (isEpisodePlaying) R.string.pause else R.string.play),
+                                                        tint = if (isSelected) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurface,
+                                                        modifier = Modifier.size(24.dp)
+                                                    )
+                                                }
                                             }
-                                        }
 
-                                        Spacer(modifier = Modifier.width(12.dp))
+                                            Spacer(modifier = Modifier.width(12.dp))
 
-                                        // Episode details
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = episode.title,
-                                                style = MaterialTheme.typography.titleMedium.copy(
-                                                    fontSize = 15.sp,
-                                                    fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
-                                                ),
-                                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 2,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                            if (episode.description.isNotBlank()) {
-                                                Spacer(modifier = Modifier.height(2.dp))
+                                            // Episode details
+                                            Column(modifier = Modifier.weight(1f)) {
                                                 Text(
-                                                    text = episode.description,
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                    text = episode.title,
+                                                    style = MaterialTheme.typography.titleMedium.copy(
+                                                        fontSize = 15.sp,
+                                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold
+                                                    ),
+                                                    color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
                                                     maxLines = 2,
                                                     overflow = TextOverflow.Ellipsis
                                                 )
+                                                if (episode.description.isNotBlank()) {
+                                                    Spacer(modifier = Modifier.height(2.dp))
+                                                    Text(
+                                                        text = episode.description,
+                                                        style = MaterialTheme.typography.bodySmall,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
+                                                        maxLines = 2,
+                                                        overflow = TextOverflow.Ellipsis
+                                                    )
+                                                }
+                                                Spacer(modifier = Modifier.height(6.dp))
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                    modifier = Modifier.horizontalScroll(rememberScrollState())
+                                                ) {
+                                                    if (isFinished) {
+                                                        Row(
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            modifier = Modifier
+                                                                .clip(RoundedCornerShape(6.dp))
+                                                                .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.16f))
+                                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = Icons.Filled.CheckCircle,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.primary,
+                                                                modifier = Modifier.size(12.dp)
+                                                            )
+                                                            Spacer(modifier = Modifier.width(3.dp))
+                                                            Text(
+                                                                text = stringResource(R.string.episode_played_badge),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                fontWeight = FontWeight.Bold,
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                        }
+                                                    } else if (progressFraction > 0.01f && remainingMs > 0L) {
+                                                        Text(
+                                                            text = stringResource(
+                                                                R.string.time_left_format,
+                                                                PodcastProgressLogic.formatCompactDuration(remainingMs)
+                                                            ),
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            fontWeight = FontWeight.Bold,
+                                                            color = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    } else if (effectiveDurationMs > 0L) {
+                                                        Row(verticalAlignment = Alignment.CenterVertically) {
+                                                            Icon(
+                                                                imageVector = Icons.Filled.Schedule,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                                                modifier = Modifier.size(12.dp)
+                                                            )
+                                                            Spacer(modifier = Modifier.width(3.dp))
+                                                            Text(
+                                                                text = formatDurationMs(effectiveDurationMs),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                            )
+                                                        }
+                                                    }
+
+                                                    if (downloadedEntry != null) {
+                                                        Row(
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            modifier = Modifier
+                                                                .clip(RoundedCornerShape(6.dp))
+                                                                .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.65f))
+                                                                .padding(horizontal = 6.dp, vertical = 2.dp)
+                                                        ) {
+                                                            Icon(
+                                                                imageVector = Icons.Filled.DownloadDone,
+                                                                contentDescription = null,
+                                                                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                                modifier = Modifier.size(12.dp)
+                                                            )
+                                                            Spacer(modifier = Modifier.width(3.dp))
+                                                            Text(
+                                                                text = PodcastDownloadLogic.formatFileSize(downloadedEntry.fileSizeBytes),
+                                                                style = MaterialTheme.typography.labelSmall,
+                                                                color = MaterialTheme.colorScheme.onSecondaryContainer
+                                                            )
+                                                        }
+                                                    }
+
+                                                    if (episode.pubDate.isNotBlank()) {
+                                                        Text(
+                                                            text = episode.pubDate,
+                                                            style = MaterialTheme.typography.labelSmall,
+                                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                                        )
+                                                    }
+                                                }
                                             }
-                                            Spacer(modifier = Modifier.height(4.dp))
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                if (episode.pubDate.isNotBlank()) {
-                                                    Text(
-                                                        text = episode.pubDate,
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
+
+                                            // Download / Progress / Delete button (48dp touch target)
+                                            IconButton(
+                                                onClick = {
+                                                    when {
+                                                        downloadProg != null -> {
+                                                            downloadManager.cancelDownload(episode.id)
+                                                            Toast.makeText(context, context.getString(R.string.download_cancelled), Toast.LENGTH_SHORT).show()
+                                                        }
+                                                        downloadedEntry != null -> {
+                                                            downloadManager.deleteDownload(episode.id)
+                                                            Toast.makeText(context, context.getString(R.string.removed_from_downloads), Toast.LENGTH_SHORT).show()
+                                                        }
+                                                        else -> {
+                                                            Toast.makeText(context, context.getString(R.string.downloading_episode), Toast.LENGTH_SHORT).show()
+                                                            downloadManager.downloadEpisode(show, episode) { ok ->
+                                                                Toast.makeText(
+                                                                    context,
+                                                                    context.getString(if (ok) R.string.episode_downloaded else R.string.download_failed),
+                                                                    Toast.LENGTH_SHORT
+                                                                ).show()
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                modifier = Modifier.testTag("btn_download_episode_${episode.id}")
+                                            ) {
+                                                when {
+                                                    downloadProg != null -> {
+                                                        if (downloadProg >= 0f) {
+                                                            CircularProgressIndicator(
+                                                                progress = { downloadProg },
+                                                                modifier = Modifier.size(22.dp),
+                                                                strokeWidth = 2.5.dp,
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                        } else {
+                                                            CircularProgressIndicator(
+                                                                modifier = Modifier.size(22.dp),
+                                                                strokeWidth = 2.5.dp,
+                                                                color = MaterialTheme.colorScheme.primary
+                                                            )
+                                                        }
+                                                    }
+                                                    downloadedEntry != null -> {
+                                                        Icon(
+                                                            imageVector = Icons.Filled.DownloadDone,
+                                                            contentDescription = stringResource(R.string.remove_download),
+                                                            tint = MaterialTheme.colorScheme.primary
+                                                        )
+                                                    }
+                                                    else -> {
+                                                        Icon(
+                                                            imageVector = Icons.Outlined.DownloadForOffline,
+                                                            contentDescription = stringResource(R.string.download_file),
+                                                            tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                        )
+                                                    }
                                                 }
-                                                if (episode.pubDate.isNotBlank() && episode.durationMs > 0L) {
-                                                    Text(" • ", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
-                                                }
-                                                if (episode.durationMs > 0L) {
-                                                    Icon(
-                                                        imageVector = Icons.Filled.Schedule,
-                                                        contentDescription = null,
-                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                                        modifier = Modifier.size(12.dp)
-                                                    )
-                                                    Spacer(modifier = Modifier.width(3.dp))
-                                                    Text(
-                                                        text = formatDurationMs(episode.durationMs),
-                                                        style = MaterialTheme.typography.labelSmall,
-                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                                    )
-                                                }
+                                            }
+
+                                            // Enqueue button (48dp touch target)
+                                            val isQueued = queuedEpisodeIds.contains(episode.id)
+                                            IconButton(
+                                                onClick = { onEnqueueEpisode(episode) },
+                                                modifier = Modifier.testTag("btn_enqueue_episode_${episode.id}")
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (isQueued) Icons.AutoMirrored.Filled.PlaylistAddCheck else Icons.AutoMirrored.Filled.PlaylistAdd,
+                                                    contentDescription = stringResource(if (isQueued) R.string.in_up_next_queue else R.string.add_to_queue),
+                                                    tint = if (isQueued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
+                                                )
                                             }
                                         }
-                                        
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        
-                                        // Arrow indicator or Dots to hint details
-                                        Icon(
-                                            imageVector = Icons.Filled.ChevronRight,
-                                            contentDescription = stringResource(R.string.episode_details),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                            modifier = Modifier.size(20.dp)
-                                        )
+
+                                        // Progress Bar for partially listened episodes
+                                        if (!isFinished && progressFraction > 0.01f) {
+                                            Spacer(modifier = Modifier.height(8.dp))
+                                            LinearProgressIndicator(
+                                                progress = { progressFraction },
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(4.dp)
+                                                    .clip(RoundedCornerShape(2.dp)),
+                                                color = MaterialTheme.colorScheme.primary,
+                                                trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.16f)
+                                            )
+                                        }
                                     }
                                 }
                             }
@@ -351,7 +661,46 @@ fun PodcastEpisodesSheet(
                     isPlaying = isPlaying,
                     isLoading = isLoading,
                     currentPlaybackPosition = currentPlaybackPosition,
+                    isQueued = queuedEpisodeIds.contains(targetEpisode.id),
+                    isFinished = finishedIds.contains(targetEpisode.id),
+                    savedProgress = progressMap[targetEpisode.id],
+                    downloadedEntry = downloadedMap[targetEpisode.id],
+                    downloadProgress = activeDownloadProgress[targetEpisode.id],
                     onSelectEpisode = onSelectEpisode,
+                    onEnqueueEpisode = { onEnqueueEpisode(targetEpisode) },
+                    onPlayEpisodeNext = { onPlayEpisodeNext(targetEpisode) },
+                    onToggleFinished = { nextFinished ->
+                        PodcastProgressManager.markFinished(context, targetEpisode.id, nextFinished)
+                        Toast.makeText(
+                            context,
+                            context.getString(if (nextFinished) R.string.marked_as_played else R.string.marked_as_unplayed),
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    onToggleDownload = {
+                        val active = activeDownloadProgress[targetEpisode.id]
+                        val existing = downloadedMap[targetEpisode.id]
+                        when {
+                            active != null -> {
+                                downloadManager.cancelDownload(targetEpisode.id)
+                                Toast.makeText(context, context.getString(R.string.download_cancelled), Toast.LENGTH_SHORT).show()
+                            }
+                            existing != null -> {
+                                downloadManager.deleteDownload(targetEpisode.id)
+                                Toast.makeText(context, context.getString(R.string.removed_from_downloads), Toast.LENGTH_SHORT).show()
+                            }
+                            else -> {
+                                Toast.makeText(context, context.getString(R.string.downloading_episode), Toast.LENGTH_SHORT).show()
+                                downloadManager.downloadEpisode(show, targetEpisode) { ok ->
+                                    Toast.makeText(
+                                        context,
+                                        context.getString(if (ok) R.string.episode_downloaded else R.string.download_failed),
+                                        Toast.LENGTH_SHORT
+                                    ).show()
+                                }
+                            }
+                        }
+                    },
                     onSeek = onSeek,
                     onBack = { selectedDetailEpisode = null }
                 )
@@ -369,28 +718,31 @@ fun PodcastEpisodeDetailView(
     isPlaying: Boolean,
     isLoading: Boolean,
     currentPlaybackPosition: Long,
+    isQueued: Boolean = false,
+    isFinished: Boolean = false,
+    savedProgress: PodcastPlaybackProgress? = null,
+    downloadedEntry: DownloadedEpisode? = null,
+    downloadProgress: Float? = null,
     onSelectEpisode: (PodcastEpisode) -> Unit,
+    onEnqueueEpisode: () -> Unit = {},
+    onPlayEpisodeNext: () -> Unit = {},
+    onToggleFinished: (Boolean) -> Unit = {},
+    onToggleDownload: () -> Unit = {},
     onSeek: (Long) -> Unit,
     onBack: () -> Unit
 ) {
     val context = LocalContext.current
     val isSelected = currentEpisode?.id == episode.id || (currentEpisode == null && episode.audioUrl == show.streamUrl)
     val isEpisodePlaying = isSelected && isPlaying
-    
-    // Save to episodes bookmarks state
-    var isSaved by remember(episode) {
-        mutableStateOf(
-            context.getSharedPreferences("neotune_saved_episodes", Context.MODE_PRIVATE)
-                .getBoolean(episode.id, false)
-        )
-    }
-    
-    // Expandable description
+
     var descriptionExpanded by remember { mutableStateOf(false) }
-    
-    // Options Bottom Sheet
     var showMoreOptionsSheet by remember { mutableStateOf(false) }
-    
+
+    val effectiveDurationMs = maxOf(episode.durationMs, savedProgress?.durationMs ?: 0L)
+    val effectivePosMs = if (isSelected && currentPlaybackPosition > 0L) currentPlaybackPosition else (savedProgress?.positionMs ?: 0L)
+    val progressFraction = if (isFinished) 1f else PodcastProgressLogic.computeProgressFraction(effectivePosMs, effectiveDurationMs)
+    val remainingMs = PodcastProgressLogic.computeRemainingMs(effectivePosMs, effectiveDurationMs)
+
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -411,10 +763,7 @@ fun PodcastEpisodeDetailView(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(
-                onClick = onBack,
-                modifier = Modifier.size(36.dp)
-            ) {
+            IconButton(onClick = onBack) {
                 Icon(
                     imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                     contentDescription = stringResource(R.string.back_to_list),
@@ -437,9 +786,9 @@ fun PodcastEpisodeDetailView(
                 )
             }
         }
-        
+
         Spacer(modifier = Modifier.height(16.dp))
-        
+
         // Artwork & Title Block
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -480,74 +829,151 @@ fun PodcastEpisodeDetailView(
                 )
                 Spacer(modifier = Modifier.height(6.dp))
                 Text(
-                    text = if (episode.durationMs > 0L) "${episode.pubDate} • ${formatDurationMs(episode.durationMs)}" else episode.pubDate,
+                    text = buildString {
+                        if (episode.pubDate.isNotBlank()) append(episode.pubDate)
+                        if (effectiveDurationMs > 0L) {
+                            if (isNotEmpty()) append(" • ")
+                            append(formatDurationMs(effectiveDurationMs))
+                        }
+                        if (downloadedEntry != null) {
+                            if (isNotEmpty()) append(" • ")
+                            append(PodcastDownloadLogic.formatFileSize(downloadedEntry.fileSizeBytes))
+                        }
+                    },
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
         }
-        
-        Spacer(modifier = Modifier.height(20.dp))
-        
-        // Control Bar (Add, Download, Share, Options, Play)
+
+        // Listening Progress / Played Indicator
+        if (isFinished || progressFraction > 0.01f) {
+            Spacer(modifier = Modifier.height(12.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                LinearProgressIndicator(
+                    progress = { progressFraction },
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(5.dp)
+                        .clip(RoundedCornerShape(3.dp)),
+                    color = MaterialTheme.colorScheme.primary,
+                    trackColor = MaterialTheme.colorScheme.surfaceVariant
+                )
+                Text(
+                    text = if (isFinished) {
+                        stringResource(R.string.episode_played_badge)
+                    } else {
+                        stringResource(
+                            R.string.time_left_format,
+                            PodcastProgressLogic.formatCompactDuration(remainingMs)
+                        )
+                    },
+                    style = MaterialTheme.typography.labelSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(18.dp))
+
+        // Control Bar (Download, Mark Played, Play Next, Queue, Share, More, Play FAB)
         Row(
             modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Save Button (+)
+                // Real Offline Download Button
                 IconButton(
-                    onClick = {
-                        isSaved = !isSaved
-                        context.getSharedPreferences("neotune_saved_episodes", Context.MODE_PRIVATE)
-                            .edit()
-                            .putBoolean(episode.id, isSaved)
-                            .apply()
-                        
-                        val msg = if (isSaved) context.getString(R.string.saved_to_library) else context.getString(R.string.removed_from_library)
-                        Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
-                    },
-                    modifier = Modifier.size(40.dp)
+                    onClick = onToggleDownload,
+                    modifier = Modifier.testTag("btn_detail_download")
                 ) {
-                    Icon(
-                        imageVector = if (isSaved) Icons.Filled.CheckCircle else Icons.Filled.AddCircleOutline,
-                        contentDescription = stringResource(R.string.save_episode),
-                        tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(26.dp)
-                    )
-                }
-                
-                // Share Button
-                IconButton(
-                    onClick = {
-                        val shareText = "https://open.spotify.com/episode/${episode.id}"
-                        try {
-                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                            val clip = android.content.ClipData.newPlainText(context.getString(R.string.stream_link), shareText)
-                            clipboard.setPrimaryClip(clip)
-                            Toast.makeText(context, context.getString(R.string.share_link_copied), Toast.LENGTH_SHORT).show()
-                        } catch (e: Exception) {
-                            Toast.makeText(context, shareText, Toast.LENGTH_LONG).show()
+                    when {
+                        downloadProgress != null -> {
+                            if (downloadProgress >= 0f) {
+                                CircularProgressIndicator(
+                                    progress = { downloadProgress },
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.5.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            } else {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(22.dp),
+                                    strokeWidth = 2.5.dp,
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
                         }
-                    },
-                    modifier = Modifier.size(40.dp)
+                        downloadedEntry != null -> {
+                            Icon(
+                                imageVector = Icons.Filled.DownloadDone,
+                                contentDescription = stringResource(R.string.remove_download),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                        else -> {
+                            Icon(
+                                imageVector = Icons.Outlined.DownloadForOffline,
+                                contentDescription = stringResource(R.string.download_file),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
+                    }
+                }
+
+                // Mark as Played / Unplayed Button
+                IconButton(
+                    onClick = { onToggleFinished(!isFinished) },
+                    modifier = Modifier.testTag("btn_detail_mark_played")
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Share,
-                        contentDescription = stringResource(R.string.share_episode),
-                        tint = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.size(22.dp)
+                        imageVector = if (isFinished) Icons.Filled.CheckCircle else Icons.Outlined.CheckCircle,
+                        contentDescription = stringResource(if (isFinished) R.string.mark_as_unplayed else R.string.mark_as_finished),
+                        tint = if (isFinished) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp)
                     )
                 }
-                
-                // More options button (replicates Screenshot 1 options sheet)
+
+                // Play Next Button
+                IconButton(
+                    onClick = onPlayEpisodeNext,
+                    modifier = Modifier.testTag("btn_detail_play_next")
+                ) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.PlaylistPlay,
+                        contentDescription = stringResource(R.string.play_next),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                // Add to Queue Button
+                IconButton(
+                    onClick = onEnqueueEpisode,
+                    modifier = Modifier.testTag("btn_detail_add_queue")
+                ) {
+                    Icon(
+                        imageVector = if (isQueued) Icons.AutoMirrored.Filled.PlaylistAddCheck else Icons.AutoMirrored.Filled.PlaylistAdd,
+                        contentDescription = stringResource(if (isQueued) R.string.in_up_next_queue else R.string.add_to_queue),
+                        tint = if (isQueued) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+
+                // More options button
                 IconButton(
                     onClick = { showMoreOptionsSheet = true },
-                    modifier = Modifier.size(40.dp)
+                    modifier = Modifier.testTag("btn_detail_more_options")
                 ) {
                     Icon(
                         imageVector = Icons.Filled.MoreVert,
@@ -557,14 +983,16 @@ fun PodcastEpisodeDetailView(
                     )
                 }
             }
-            
+
             // Giant Play/Pause FAB Button
             FloatingActionButton(
                 onClick = { onSelectEpisode(episode) },
                 containerColor = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.background,
                 shape = CircleShape,
-                modifier = Modifier.size(54.dp)
+                modifier = Modifier
+                    .size(54.dp)
+                    .testTag("btn_detail_play_fab")
             ) {
                 if (isSelected && isLoading) {
                     CircularProgressIndicator(
@@ -581,35 +1009,48 @@ fun PodcastEpisodeDetailView(
                 }
             }
         }
-        
+
         Spacer(modifier = Modifier.height(18.dp))
-        
-        // Tags row
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf("TED Talks Daily", "Podcast Choice", "Discussion", "Ideas").forEach { tag ->
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(20.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
-                        .padding(horizontal = 14.dp, vertical = 6.dp)
-                ) {
-                    Text(
-                        text = tag,
-                        style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+
+        // Dynamic Tags row derived from show & episode metadata
+        val dynamicTags = remember(show, episode, downloadedEntry) {
+            buildList {
+                if (downloadedEntry != null) add(context.getString(R.string.offline_ready_badge))
+                if (show.name.isNotBlank()) add(show.name)
+                show.genre.split(",", "•", "&").map { it.trim() }.filter { it.isNotBlank() }.forEach { add(it) }
+                if (show.country.isNotBlank() && !show.country.equals("Global", ignoreCase = true)) add(show.country)
+                if (episode.durationMs > 0L) add(formatDurationMs(episode.durationMs))
+            }.distinct().take(5)
+        }
+        if (dynamicTags.isNotEmpty()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                dynamicTags.forEach { tag ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(20.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant)
+                            .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(20.dp))
+                            .padding(horizontal = 14.dp, vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = tag,
+                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Medium),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
                 }
             }
         }
-        
+
         Spacer(modifier = Modifier.height(20.dp))
-        
+
         // Expandable Description
         Column(modifier = Modifier.fillMaxWidth()) {
             Text(
@@ -619,7 +1060,7 @@ fun PodcastEpisodeDetailView(
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
-                text = episode.description.ifBlank { "No detailed description available for this episode. Tune in to listen to the full episode." },
+                text = episode.description.ifBlank { stringResource(R.string.episode_description_fallback) },
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 lineHeight = 21.sp,
@@ -628,7 +1069,7 @@ fun PodcastEpisodeDetailView(
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = if (descriptionExpanded) "see less" else "... see more",
+                text = stringResource(if (descriptionExpanded) R.string.see_less else R.string.see_more),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                 color = MaterialTheme.colorScheme.primary,
                 modifier = Modifier
@@ -637,13 +1078,12 @@ fun PodcastEpisodeDetailView(
                     .padding(vertical = 4.dp, horizontal = 2.dp)
             )
         }
-        
+
         Spacer(modifier = Modifier.height(22.dp))
-        
+
         // Chapters Section (Podcasting 2.0 & Auto-Generated)
         var chapters by remember(episode) { mutableStateOf(resolveChaptersForEpisode(episode)) }
         var transcriptText by remember(episode) { mutableStateOf<String?>(null) }
-        var isTranscriptLoading by remember(episode) { mutableStateOf(false) }
 
         LaunchedEffect(episode) {
             if (!episode.chaptersUrl.isNullOrBlank()) {
@@ -653,9 +1093,7 @@ fun PodcastEpisodeDetailView(
                 }
             }
             if (!episode.transcriptUrl.isNullOrBlank()) {
-                isTranscriptLoading = true
                 transcriptText = com.easeaudio.data.PodcastEpisodeService.fetchTranscriptForEpisode(episode)
-                isTranscriptLoading = false
             }
         }
 
@@ -666,7 +1104,7 @@ fun PodcastEpisodeDetailView(
                 -1
             }
         }
-        
+
         Column(modifier = Modifier.fillMaxWidth()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -699,12 +1137,12 @@ fun PodcastEpisodeDetailView(
                     )
                 }
             }
-            
+
             Spacer(modifier = Modifier.height(12.dp))
-            
+
             chapters.forEachIndexed { idx, chapter ->
                 val isActive = idx == activeChapterIndex
-                
+
                 Surface(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -730,7 +1168,6 @@ fun PodcastEpisodeDetailView(
                             .padding(horizontal = 10.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        // Play/Indicator box
                         Box(
                             modifier = Modifier
                                 .size(28.dp)
@@ -745,9 +1182,9 @@ fun PodcastEpisodeDetailView(
                                 modifier = Modifier.size(16.dp)
                             )
                         }
-                        
+
                         Spacer(modifier = Modifier.width(12.dp))
-                        
+
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
                                 text = chapter.title,
@@ -765,7 +1202,7 @@ fun PodcastEpisodeDetailView(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }
-                        
+
                         Text(
                             text = chapter.durationText,
                             style = MaterialTheme.typography.labelSmall,
@@ -810,11 +1247,11 @@ fun PodcastEpisodeDetailView(
                 )
             }
         }
-        
+
         Spacer(modifier = Modifier.height(30.dp))
     }
-    
-    // More Options Modal Bottom Sheet Overlay (reproducing Spotify Screenshot 1!)
+
+    // Real, fully-wired More Options Modal Bottom Sheet
     if (showMoreOptionsSheet) {
         ModalBottomSheet(
             onDismissRequest = { showMoreOptionsSheet = false },
@@ -826,7 +1263,6 @@ fun PodcastEpisodeDetailView(
                     .fillMaxWidth()
                     .padding(horizontal = 24.dp, vertical = 8.dp)
             ) {
-                // Info header
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically
@@ -867,47 +1303,50 @@ fun PodcastEpisodeDetailView(
                         )
                     }
                 }
-                
+
                 Spacer(modifier = Modifier.height(20.dp))
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline)
                 Spacer(modifier = Modifier.height(10.dp))
-                
-                // Options items
+
                 val options = listOf(
-                    Triple(Icons.Filled.Share, stringResource(R.string.share_episode)) {
-                        Toast.makeText(context, context.getString(R.string.link_copied), Toast.LENGTH_SHORT).show()
-                    },
-                    Triple(if (isSaved) Icons.Filled.Bookmark else Icons.Filled.BookmarkBorder, if (isSaved) stringResource(R.string.remove_from_your_episodes) else stringResource(R.string.add_to_your_episodes)) {
-                        isSaved = !isSaved
-                        context.getSharedPreferences("neotune_saved_episodes", Context.MODE_PRIVATE)
-                            .edit()
-                            .putBoolean(episode.id, isSaved)
-                            .apply()
-                        Toast.makeText(context, if (isSaved) context.getString(R.string.saved_to_library) else context.getString(R.string.removed_from_library), Toast.LENGTH_SHORT).show()
-                    },
-                    Triple(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.add_to_playlist)) {
-                        Toast.makeText(context, context.getString(R.string.saved_to_library), Toast.LENGTH_SHORT).show()
-                    },
-                    Triple(Icons.Filled.Download, stringResource(R.string.download_file)) {
-                        Toast.makeText(context, context.getString(R.string.episode_downloaded), Toast.LENGTH_SHORT).show()
-                    },
-                    Triple(Icons.Filled.CheckCircle, stringResource(R.string.mark_as_finished)) {
-                        Toast.makeText(context, context.getString(R.string.mark_as_finished), Toast.LENGTH_SHORT).show()
-                    },
-                    Triple(Icons.Filled.QueuePlayNext, stringResource(R.string.add_to_queue)) {
-                        Toast.makeText(context, context.getString(R.string.add_to_queue), Toast.LENGTH_SHORT).show()
-                    }
+                    Triple(
+                        if (downloadedEntry != null) Icons.Filled.DeleteOutline else Icons.Filled.Download,
+                        stringResource(
+                            when {
+                                downloadProgress != null -> R.string.cancel_download
+                                downloadedEntry != null -> R.string.remove_download
+                                else -> R.string.download_file
+                            }
+                        )
+                    ) { onToggleDownload() },
+                    Triple(
+                        if (isFinished) Icons.Outlined.CheckCircle else Icons.Filled.CheckCircle,
+                        stringResource(if (isFinished) R.string.mark_as_unplayed else R.string.mark_as_finished)
+                    ) { onToggleFinished(!isFinished) },
+                    Triple(
+                        Icons.AutoMirrored.Filled.PlaylistPlay,
+                        stringResource(R.string.play_next)
+                    ) { onPlayEpisodeNext() },
+                    Triple(
+                        if (isQueued) Icons.AutoMirrored.Filled.PlaylistAddCheck else Icons.AutoMirrored.Filled.PlaylistAdd,
+                        stringResource(if (isQueued) R.string.in_up_next_queue else R.string.add_to_queue)
+                    ) { onEnqueueEpisode() },
+                    Triple(
+                        Icons.Filled.Share,
+                        stringResource(R.string.share_episode)
+                    ) { sharePodcastEpisode(context, show, episode) }
                 )
-                
+
                 options.forEach { (icon, title, action) ->
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .heightIn(min = 48.dp)
                             .clickable {
                                 action()
                                 showMoreOptionsSheet = false
                             }
-                            .padding(vertical = 14.dp),
+                            .padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Icon(
@@ -924,7 +1363,7 @@ fun PodcastEpisodeDetailView(
                         )
                     }
                 }
-                
+
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
@@ -932,14 +1371,9 @@ fun PodcastEpisodeDetailView(
 }
 
 private fun formatDurationMs(ms: Long): String {
-    val totalSecs = ms / 1000L
-    val mins = totalSecs / 60
-    val secs = totalSecs % 60
-    val hours = mins / 60
-    val remMins = mins % 60
-    return if (hours > 0) {
-        "%d:%02d:%02d".format(hours, remMins, secs)
-    } else {
-        "%d:%02d".format(remMins, secs)
-    }
+    val totalSeconds = ms / 1000
+    val minutes = totalSeconds / 60
+    val hours = minutes / 60
+    val remMinutes = minutes % 60
+    return if (hours > 0) "${hours}h ${remMinutes}m" else "${minutes}m"
 }

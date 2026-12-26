@@ -1,541 +1,241 @@
 "Language/Locale","App Name (Max 30)","Short Description (Max 80)","Full Description (Max 4000)"
-"en","NeoTune: Radio & Podcasts","Live AM/FM radio, podcasts, lo-fi, voice tuning & smart stations.","Experience global radio, popular podcasts, and relaxing lo-fi tunes with NeoTune. Browse thousands of live AM/FM stations by genre, country, or language, and stream high-quality audio seamlessly. Perfect for discovering local and international broadcasts. Enjoy custom theme selections, a built-in equalizer, sleep timer, car mode layout, and sleep-ready screensaver visualization. Keep track of your favorites and manage playback with a fluid, modern interface designed for ease of use.
+"en","NeoTune: Live Radio & Podcasts","Ad-free AM/FM radio, offline podcasts, Skip Silence, Voice Boost, EQ & TV mode.","Stream global live radio, on-demand podcasts, and relaxing music channels with NeoTune — built for fast discovery, crisp audio, and distraction-free listening with zero ads.
+
+Browse live AM/FM and internet radio stations by genre, country, or language, subscribe to custom podcast RSS feeds, and enjoy seamless playback on phones, tablets, car dashboards, and Android TV.
 
 FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual radio stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"af","NeoTune: Radio & Podcasts","Luister na globale AM/FM-radio, podsendings en ontspannende lo-fi.","Ervaar globale radio, gewilde podsendings en ontspannende lo-fi-musiek met NeoTune. Bloei duisende regstreekse AM/FM-stasies volgens genre, land of taal, en stroom naatloos klank van hoë gehalte. Perfek vir die ontdekking van plaaslike en internasionale uitsendings. Geniet pasgemaakte tema-opsies, ingeboude gelykmaker, slaaptydhouer, motorskakel-uitleg en skermbeskermer-visualisering.
+• Pro Podcast Audio: Skip Silence, Voice Boost vocal clarity, per-show speed memory, and custom rewind/forward intervals.
+• Offline Podcasts & Progress: Download episodes locally with progress bars, remaining time, Hide Played filter, and Up Next queue.
+• Custom RSS & OPML: Add personal podcast RSS feeds with live preview, plus OPML import and export.
+• 7-Day Listening Insights: Interactive listening trend chart, most-played stations, favorite genres, and daily streak stored on-device.
+• Repeating Radio Alarm & Sleep Fade: Schedule Mon–Sun wake-up alarms with gentle volume fade-in, station picker, and Sleep at End of Episode.
+• 5-Band EQ, Car Mode & Android TV: Precision equalizer presets, large-button driving mode, home widget, app shortcuts, and 16:9 D-pad TV layout.
+• Local Backup v3: Export and restore favorites, Listen Later, podcast progress, EQ, and alarms privately as JSON."
+"es","NeoTune: Radio y Podcasts","Radio AM/FM sin anuncios, podcasts offline, silencio, voz, EQ y modo TV.","Escucha radio en vivo de todo el mundo, podcasts bajo demanda y canales de música relajante con NeoTune, diseñado para un audio nítido y una experiencia fluida sin anuncios.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"am","NeoTune: የሬዲዮ እና ፖድካስት","የአለም ኤም/ኤфኤም ሬዲዮ ፣ ፖድкаስቶች እና ሎ-ფი ያዳምጡ።","በአለም አቀф ደረጃ በሺዎች የሚቆጠሩ የቀጥታ የኤфኤም/ኤም ሬዲዮ ጣቢያዎችን እና ፖድካስቶችን ያዳምጡ። በNeoTune ከፍተኛ ጥራት ያለው ኦዲዮ ያግኙ። የተመረጡ ጭብጦችን، የእንቅልф ሰዓት ቆጣሪን، የመኪና ሁነታን እና ድምጽ አመጣጣኝን ያካትታል።
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ar","NeoTune: راديو وبودكاست","استمع إلى راديو AM/FM العالمي والبودكاست وموسيقى لو-في الهادئة.","استمتع بالبث المباشر لآلاف محطات الراديو العالمية والبودكاست الشهيرة مع تطبيق NeoTune. تصفح المحطات بسهولة حسب النوع أو البلد أو اللغة واستمتع بصوت عالي الجودة. يتميز التطبيق بمظهر أنيق، وموازن صوت، ومؤقت نوم، ووضع قيادة مخصص للسيارة لتجربة استماع مريحة وآمنة.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"az","NeoTune: Radio və Podkast","Qlobal AM/FM radio, podkast və rahatlaşdırıcı lo-fi dinləyin.","NeoTune ilə qlobal radio, populyar podkastlar və rahatlaşdırıcı lo-fi musiqilərindən zövq alın. Janr, ölkə və ya dilə görə minlərlə canlı AM/FM stansiyasını asanlıqla tapın və yüksək keyfiyyətli səs yayımının dadını çıxarın. Xüsusi mövzu seçimləri, ekvalayzer, yuxu taymeri, avtomobil rejimi və ekran qoruyucu vizuallaşdırma daxildir.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"bg","NeoTune: Радио и Подкасти","Слушайте световно AM/FM радио, подкасти и релаксиращ lo-fi.","Слушайте радио на живо от цял свят, популярни подкасти и релаксираща ло-фи музика с NeoTune. Разглеждайте хиляди станции по жанр, държава или език с кристално чисто качество на звука. Насладете се на персонализирани теми, еквалайзер, таймер за заспиване, режим за кола с големи бутони и красив скрийнсейвър.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"bn","NeoTune: রেডিও ও পডকাস্ট","বিশ্বব্যাপী AM/FM রেডিও, পডকাস্ট এবং লো-ফাই শুনুন।","NeoTune এর সাথে বিশ্বজুড়ে হাজার হাজার লাইভ AM/FM রেডিও স্টেশন, জনপ্রিয় পডকাস্ট এবং আরামদায়ক লো-ফাই মিউজিক উপভোগ করুন। জঁরা, দেশ বা ভাষা অনুযায়ী স্টেশন খুঁজুন এবং উচ্চ-মানের অডিও শুনুন। এতে রয়েছে কাস্টম থিম, ইকুয়ালাইজার, স্লিপ টাইমার এবং গাড়ি চালানোর জন্য বিশেষ কার মোড।
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ca","NeoTune: Ràdio i Podcasts","Escolta ràdio AM/FM global, podcasts i música lo-fi relaxant.","Gaudeix de la ràdio global en directe, podcasts populars i música lo-fi relaxant amb NeoTune. Navega per milers d'estacions AM/FM per gènere, país o idioma i reprodueix àudio d'alta qualitat. Inclou personalització de temes, equalitzador, temporitzador de son, mode cotxe i estalvi de pantalla animat.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"cs","NeoTune: Rádio a Podcasty","Poslouchejte světová AM/FM rádia, podcasty a relaxační lo-fi.","Zažijte světové rádio naživo, populární podcasty a relaxační lo-fi hudbu s aplikací NeoTune. Procházejte tisíce AM/FM stanic podle žánru, země nebo jazyka v nejvyšší kvalitě zvuku. Využijte vlastní témata, ekvalizér, časovač vypnutí, režim do auta s velkými tlačítky a spořič obrazovky.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"da","NeoTune: Radio & Podcasts","Lyt til global AM/FM-radio, podcasts og afslappende lo-fi.","Oplev global live radio, populære podcasts og afslappende lo-fi-musik med NeoTune. Gennemse tusindvis af AM/FM-stationer efter genre, land eller sprog med uovertruffen lydkvalitet. Indeholder tilpasning af temaer, equalizer, sleep-timer, bil-tilstand med store knapper og pauseskærm.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"de","NeoTune: Radio & Podcasts","Live AM/FM Radio, Podcasts, Sprachsteuerung & Smart-Sender.","Erlebe weltweites Live-Radio, beliebte Podcasts und entspannende Lo-Fi-Musik mit NeoTune. Durchsuche Tausende von AM/FM-Sendern nach Genre, Land oder Sprache in hervorragender Audioqualität. Genieße anpassbare Designs, einen integrierten Equalizer, Sleep-Timer, Auto-Modus und animierten Bildschirmschoner.
-
-FUNKTIONEN:
-• Freihändige Sprachsteuerung im Auto-Modus & auf Android TV.
-• Intelligente Tageszeit-Empfehlungen für Morgen, Fokus, Chillout & Schlaf.
-• Synchrone Songtexte und Podcast 2.0 Kapitel.
-• Android TV Leanback-Erlebnis mit D-Pad-Steuerung.
-• Auto-Modus und 5-Band DSP-Equalizer.
-• 100% Kostenlos, Privat & Werbefrei."
-"el","NeoTune: Ραδιόφωνο & Podcast","Ακούστε παγκόσμιο ραδιόφωνο AM/FM, podcast και χαλαρωτική lo-fi.","Απολαύστε ζωντανό παγκόσμιο ραδιόφωνο, δημοφιλή podcast και χαλαρωτική μουσική lo-fi με το NeoTune. Περιηγηθείτε σε χιλιάδες σταθμούς AM/FM ανά είδος, χώρα ή γλώσσα με υψηλή ποιότητα ήχου. Περιλαμβάνει προσαρμοσμένα θέματα, ισοσταθμιστή, χρονοδιακόπτη ύπνου, λειτουργία αυτοκινήτου και προστασία οθόνης.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"es","NeoTune: Radio y Podcasts","Radio AM/FM en vivo, podcasts, sintonización por voz y lo-fi.","Disfruta de radio en vivo de todo el mundo, podcasts populares y música lo-fi relajante con NeoTune. Explora miles de estaciones AM/FM por género, país o idioma con audio de alta calidad. Cuenta con temas personalizados, ecualizador incorporado, temporizador de apagado, modo coche adaptado y salvapantallas interactivo.
+Explora emisoras AM/FM e internet por género, país o idioma, añade tus propios feeds RSS de podcasts y disfruta de una reproducción continua en móviles, tabletas, coches y Android TV.
 
 CARACTERÍSTICAS:
-• Sintonización por voz: Di el nombre de la estación en Modo Coche y Android TV.
-• Recomendaciones inteligentes: Estaciones según la hora del día.
-• Letras sincronizadas y capítulos de Podcast 2.0.
-• Android TV Leanback: Navegación con control remoto y visualizador.
-• Modo Coche y Ecualizador DSP de 5 bandas.
-• 100% Gratis, Privado y Sin Anuncios."
-"et","NeoTune: Raadio ja Podcastid","Kuula ülemaailmset AM/FM raadiot, podcaste ja rahustavat lo-fi.","Koge maailma raadiot otseülekandes, populaarseid podcaste ja lõõgastavat lo-fi muusikat NeoTune'iga. Sirvi tuhandeid AM/FM raadiojaamu žanri, riigi või keele järgi kõrge helikvaliteediga. Naudi kohandatavaid teemasid, ekvalaiserit, unetaimerit, autolaadi ja ekraanisäästjat.
+• Audio Pro para podcasts: Omitir silencio, Realce de voz, velocidad por programa e intervalos de salto personalizados.
+• Podcasts sin conexión y progreso: Descarga episodios con barras de progreso, tiempo restante, filtro Ocultar reproducidos y cola Siguiente.
+• RSS personalizado y OPML: Añade feeds RSS con vista previa en vivo e importa o exporta listas OPML.
+• Estadísticas de 7 días: Gráfico interactivo de escucha, emisoras más escuchadas, géneros favoritos y racha diaria en tu dispositivo.
+• Alarma de radio y apagado suave: Programa alarmas de lunes a domingo con volumen gradual y temporizador al final del episodio.
+• Ecualizador de 5 bandas, Modo coche y TV: Ajustes precisos de audio, controles grandes para conducir, widget y diseño D-pad para Android TV.
+• Copia de seguridad v3 local: Exporta y restaura favoritos, progreso de podcasts, EQ y alarmas en JSON privado."
+"de","NeoTune: Radio & Podcasts","Werbefreies Radio, Offline-Podcasts, Stille überspringen, EQ & Android TV.","Höre Live-Radio aus aller Welt, Podcasts auf Abruf und entspannte Musikkanäle mit NeoTune – für klaren Klang, schnelle Suche und ungestörtes Hören ganz ohne Werbung.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"eu","NeoTune: Irratia eta Podcast","Entzun munduko AM/FM irratia, podcast-ak eta lo-fi lasaia.","Gozatu mundu osoko zuzeneko irratiaz, podcast ezagunez eta lo-fi musika lasaigarriaz NeoTune-rekin. Bilatu milaka AM/FM irrati-kate genero, herrialde edo hizkuntzaren arabera soinu kalitate bikainarekin. Gai pertsonalizatuak, ekualizadorea, lo-tenporizadorea eta auto-modua ditu.
+Entdecke AM/FM- und Internetradios nach Genre, Land oder Sprache, füge eigene Podcast-RSS-Feeds hinzu und genieße nahtlose Wiedergabe auf Smartphone, Tablet, Auto und Android TV.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"fa","NeoTune: رادیو و پادکست","به رادیوهای جهانی، پادکست‌ها و موسیقی آرامش‌بخش لو-فای گوش دهید.","با NeoTune از هزاران ایستگاه رادیویی زنده AM/FM در سراسر جهان، پادکست‌های محبوب و آهنگ‌های آرامش‌بخش لو-فای لذت ببرید. جستجو بر اساس سبک, کشور یا زبان با کیفیت صدای فوق‌العاده. دارای اکولایزر, تایمر خواب، حالت رانندگی ماشین و محافظ صفحه نمایش.
+FUNKTIONEN:
+• Pro-Podcast-Audio: Stille überspringen, Stimmverstärkung, Geschwindigkeit pro Show und eigene Sprungintervalle.
+• Offline-Podcasts & Fortschritt: Folgen lokal herunterladen mit Fortschrittsbalken, Restzeit, Filter für gehörte Folgen und Warteschlange.
+• Eigene RSS-Feeds & OPML: Füge Podcast-Feeds mit Live-Vorschau hinzu und importiere oder exportiere OPML-Dateien.
+• 7-Tage-Hörstatistik: Interaktives Diagramm, meistgehörte Sender, bevorzugte Genres und Serie direkt auf deinem Gerät.
+• Radiowecker & Einschlaftimer: Wiederholender Wecker (Mo–So) mit sanftem Fade-in, Senderauswahl und Ende-der-Folge-Timer.
+• 5-Band-EQ, Automodus & TV: Präziser Equalizer, große Tasten fürs Fahren, Startbildschirm-Widget und 16:9-Steuerung für Android TV.
+• Lokales Backup v3: Favoriten, Fortschritt, EQ und Wecker privat als JSON sichern und wiederherstellen."
+"fr","NeoTune: Radio & Podcasts","Radio sans pub, podcasts hors ligne, silence sauté, voix, EQ et mode TV.","Écoutez la radio en direct du monde entier, des podcasts à la demande et des flux relaxants avec NeoTune : un son net, une interface fluide et zéro publicité.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"fi","NeoTune: Radio & Podcastit","Kuuntele maailman AM/FM-radiota, podcasteja ja rentouttavaa lo-fia.","Koe maailmanlaajuinen live-radio, suositut podcastit ja rentouttava lo-fi-musiikki NeoTunen avulla. Selaa tuhansia AM/FM-asemia genren, maan tai kielen mukaan korkealla äänenlaadulla. Mukana muokattavat teemat, taajuuskorjain, uniajastin, autotila ja näytönsäästäjä.
+Parcourez les radios AM/FM et web par genre, pays ou langue, ajoutez vos propres flux RSS de podcasts et écoutez partout sur téléphone, tablette, voiture et Android TV.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"fil","NeoTune: Radio at Podcasts","Makinig sa pandaigdigang AM/FM radyo, podcast, at lo-fi music.","Damhin ang pandaigdigang live radio, sikat na podcast, at nakaka-relax na lo-fi na musika gamit ang NeoTune. Mag-browse ng libu-libong AM/FM station ayon sa genre, bansa, o wika sa mataas na kalidad ng audio. May kasamang mga custom na tema, equalizer, sleep timer, car mode, at screensaver.
+FONCTIONNALITÉS :
+• Audio Podcast Pro : Suppression des silences, amplification vocale, vitesse mémorisée par émission et sauts personnalisés.
+• Podcasts hors ligne et suivi : Téléchargez vos épisodes avec barre de progression, temps restant, filtre Masquer les écoutés et file d'attente.
+• RSS personnalisé et OPML : Ajoutez des flux RSS avec aperçu en direct et importez/exportez en OPML.
+• Statistiques sur 7 jours : Graphique interactif, stations préférées, genres favoris et série quotidienne enregistrés en local.
+• Radio-réveil et minuterie : Alarmes répétables (lun–dim) avec montée progressive du son et arrêt en fin d'épisode.
+• Égaliseur 5 bandes, Mode voiture et TV : Préréglages audio précis, grandes commandes de conduite, widget et navigation D-pad TV.
+• Sauvegarde locale v3 : Exportez et restaurez favoris, progression, EQ et alarmes au format JSON privé."
+"it","NeoTune: Radio e Podcast","Radio senza pubblicità, podcast offline, salta silenzio, voce, EQ e TV.","Ascolta radio in diretta da tutto il mondo, podcast on demand e musica rilassante con NeoTune: audio cristallino, navigazione veloce e zero pubblicità.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"fr","NeoTune: Radio & Podcasts","Radios AM/FM en direct, podcasts, commande vocale et lo-fi.","Découvrez les radios en direct du monde entier, des podcasts populaires et de la musique lo-fi apaisante avec NeoTune. Explorez des milliers de stations AM/FM par genre, pays ou langue avec un son haute fidélité. Profitez de thèmes personnalisés, d'un égaliseur, d'un minuteur de mise en veille, du mode voiture et d'un économiseur d'écran.
+Esplora stazioni AM/FM e web per genere, paese o lingua, aggiungi feed RSS personalizzati e ascolta senza interruzioni su telefono, tablet, auto e Android TV.
 
-FONCTIONNALITÉS:
-• Commande vocale mains libres: Énoncez les stations en mode Voiture et Android TV.
-• Recommandations intelligentes selon l'heure de la journée.
-• Paroles synchronisées et chapitres Podcast 2.0.
-• Android TV Leanback: Interface 16:9 avec télécommande et visualiseur.
-• Mode Voiture sécurisé et égaliseur DSP 5 bandes.
-• 100% Gratuit, Privé et Sans Publicité."
-"gl","NeoTune: Radio e Podcasts","Escoita radio AM/FM global, podcasts e música lo-fi relaxante.","Disfruta de radio en directo de todo o mundo, podcasts populares e música lo-fi relaxante con NeoTune. Explora miles de estacións AM/FM por xénero, país ou idioma con son de alta calidade. Inclúe temas personalizados, ecualizador, temporizador de apagado e modo coche.
+FUNZIONALITÀ:
+• Audio Podcast Pro: Salta silenzio, Potenziamento voce, velocità memorizzata per show e intervalli di salto personalizzati.
+• Podcast offline e progressi: Scarica gli episodi con barra di avanzamento, tempo residuo, filtro Nascondi ascoltati e coda In arrivo.
+• RSS personalizzati e OPML: Aggiungi feed RSS con anteprima live e importa o esporta file OPML.
+• Statistiche 7 giorni: Grafico interattivo, stazioni più ascoltate, generi preferiti e serie giornaliera sul dispositivo.
+• Radiosveglia e spegnimento dolce: Sveglia lun–dom con dissolvenza graduale e timer a fine episodio.
+• Equalizzatore 5 bande, Auto e TV: Preset precisi, tasti grandi per la guida, widget e layout Android TV 16:9 con D-pad.
+• Backup locale v3: Esporta e ripristina preferiti, progressi, EQ e sveglie in formato JSON privato."
+"pt","NeoTune: Rádio e Podcasts","Rádio sem anúncios, podcasts offline, pular silêncio, EQ e modo TV.","Ouça rádio ao vivo do mundo todo, podcasts sob demanda e canais relaxantes com o NeoTune: som nítido, busca rápida e experiência totalmente sem anúncios.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"gu","NeoTune: રેડિયો અને પોડકાસ્ટ","વૈશ્વಿಕ AM/FM રેડિયો, પોડકાસ્ટ અને રિલેક્સિંગ લો-ફાઈ સાંભળો.","NeoTune સાથે વિશ્વભرના હજારો લાઇવ રેડિયો સ્ટેશનો, લોકપ્રિય પોડકાસ્ટ અને હળવા લો-ફાઇ સંગીતનો આનંદ માણો. શૈલી, દેશ અથવા ભાષા દ્વારા સ્ટેશનો શોધો. આમાં કસ્ટમ થીમ્સ, ઇક્વેલાઇઝર, સ્લીપ ટાઇમર અને કાર મોડ શામેล છે.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"he","NeoTune: רדיו ופودקאסטים","האזינו לרדיו AM/FM עולמי, פודקאסטים ומוזיקת לואו-פיי מרגיעה.","חוו רדיו חי מרחבי העולם, פודקאסטים פופולריים ומוזיקת לואו-פיי מרגיעה עם NeoTune. דפדפו בין אלפי תחנות לפי ז'אנר, מדינה או שפה באיכות שמע מעולה. כולל ערכות נושא מותאמות אישית, אקולייזר, טייمر שינה, מצב רכב ומסך שינה.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"hi","NeoTune: रेडियो और पॉडकास्ट","दुनियाभर के AM/FM रेडियो, पॉडकास्ट और लो-फाई संगीत सुनें।","NeoTune के साथ दुनिया भर के हजारों लाइव रेडियो स्टेशनों, लोकप्रिय पॉडकास्ट और आरामदायक लो-फाई संगीत का आनंद लें। शैली, देश या भाषा के आधार पर स्टेशन खोजें। इसमें कस्टम थीम, इक्वलाइज़र, स्लीप टाइमर और ड्राइविंग के लिए कार मोड शामिल हैं।
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"hr","NeoTune: Radio i Podcasti","Slušajte svjetski AM/FM radio, podcaste i opuštajući lo-fi.","Uživajte u svjetskom radiju uživo, popularnim podcastima i opuštajućoj lo-fi glazbi uz NeoTune. Pregledavajte tisuće AM/FM stanica prema žanru, državi ili jeziku s vrhunskom kvalitetom zvuka. Sadrži prilagodljive teme, ekvilajzer, tajmer za spavanje, način rada za automobil i čuvar zaslona.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"hu","NeoTune: Rádió és Podcastok","Hallgasson globális AM/FM rádiót, podcastokat és nyugtató lo-fi-t.","Élvezze a világ élő rádióadásait, a népszerű podcastokat és a megnyugtató lo-fi zenét a NeoTune segítségével. Böngésszen több ezer AM/FM állomás között műfaj, ország vagy nyelv szerint. Egyedi témák, hangszínszabályzó, elalváskapcsoló, autós mód és képernyővédő is rendelkezésre áll.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"hy","NeoTune: Ռադիո և Պոդքաստ","Լսեք համաշխարհային AM/FM ռադիո, պոդքաստներ և հանգստացնող լո-ֆայ։","Վայելեք ուղիղ եթերով համաշխարհային ռադիոն, հանրահայտ պոդքաստները և հանգստացնող լո-ֆայ երաժշտությունը NeoTune-ի միջոցով։ Փնտրեք հազարավոր AM/FM կայաններ ըստ ժանրի, երկրի կամ լեզվի։ Ներառում է անհատականացված թեմաներ, էկվալայզեր, քնի ժամանակաչափ և մեքենայի ռեժիմ։
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"id","NeoTune: Radio & Podcast","Dengarkan radio AM/FM global, podcast, dan lo-fi yang santai.","Nikmati radio siaran langsung global, podcast populer, dan musik lo-fi yang menenangkan dengan NeoTune. Jelajahi ribuan stasiun AM/FM berdasarkan genre, negara, atau bahasa dengan kualitas audio tinggi. Dilengkapi tema kustom, equalizer, pengatur waktu tidur, mode mobil, dan screensaver.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"it","NeoTune: Radio & Podcast","Radio AM/FM in diretta, podcast, sintonia vocale e lo-fi.","Scopri la radio in diretta da tutto il mondo, i podcast di tendenza e la musica lo-fi rilassante con NeoTune. Sfoglia migliaia di stazioni AM/FM per genere, paese o lingua con un audio ad alta fedeltà. Include temi personalizzati, equalizzatore, timer di spegnimento, modalità auto e salvaschermo.
-
-CARATTERISTICHE:
-• Sintonia vocale a mani libere in modalità Auto e Android TV.
-• Consigli intelligenti basati sull'ora del giorno.
-• Testi sincronizzati in tempo reale e capitoli Podcast 2.0.
-• Android TV Leanback con visualizzatori a schermo intero.
-• Modalità Auto ad alto contrasto ed equalizzatore DSP.
-• 100% Gratuito, Privato e Senza Pubblicità."
-"ja","NeoTune: ラジオ＆ポッドキャスト","世界中のラジオ、ポッドキャスト、音声選局、ローファイ。","NeoTuneで世界中のライブAM/FMラジオ、人気のポッドキャスト、心地よいローファイ音楽を楽しみましょう。ジャンル、国、言語から何千もの放送局を検索し、高音質でストリーミング。カスタムテーマ、イコライザー, スリープタイマー、カーモード、スクリーンセーバーを搭載。
-
-主な機能：
-• ハンズフリー音声選局：ドライブモードやAndroid TVで声で局を呼び出し。
-• 時間帯別スマートレコメンド：朝の目覚め、集中、夕方のチル、睡眠向け。
-• リアルタイム同期歌詞＆Podcast 2.0チャプター対応。
-• Android TV Leanback：リモコン操作と高画質ビジュアライザー。
-• カーモード＆5バンドDSPイコライザー搭載。
-• 100% 無料・プライバシー重視・完全広告なし。"
-"ka","NeoTune: რადიო და პოდკასტი","მოუსმინეთ გლობალურ AM/FM რადიოს, პოდკასტებს და დამამშვიდებელ ლო-ფაის.","ისიამოვნეთ მსოფლიოს პირდაპირი რადიოეთერით, პოპულარული პოდკასტებითა და დამამშვიდებელი ლო-ფაი მუსიკით NeoTune-ის საშუალებით. მოძებნეთ ათასობით AM/FM სადგური ჟანრის, ქვეყნის ან ენის მიხედვით. მოყვება მორგებული თემები, ეკვალაიზერი, ძილის ტაიმერი და მანქანის რეჟიმი.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"kk","NeoTune: Радио және Подкасттар","Әлемдік AM/FM радиосын, подкасттарды және тыныштандыратын lo-fi тыңдаңыз.","NeoTune арқылы әлемдік тікелей радионы, танымал подкасттарды және тыныштандыратын ло-фи музыкасын тыңдаңыз. Мыңдаған AM/FM станцияларын жанр, ел немесе тіл бойынша іздеңіз. Реттелетін тақырыптар, эквалайзер, ұйқы таймері, көлік режимі және экран сақтағыш бар.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"kn","NeoTune: ರೇಡಿಯೋ ಮತ್ತು ಪಾಡ್‌ಕಾಸ","ಜಾಗತಿಕ AM/FM ರೇಡಿಯೋ, ಪಾಡ್‌ಕಾಸ್ಟ್‌ಗಳು ಮತ್ತು ಲೋ-ಫೈ ಸಂಗೀತ ಆಲಿಸಿ.","NeoTune ನೊಂದಿಗೆ ಜಾಗತಿಕ ಲೈವ್ ರೇಡಿಯೋ, ಜನಪ್ರಿಯ ಪಾಡ್‌ಕಾಸ್ಟ್‌ಗಳು ಮತ್ತು ವಿಶ್ರಾಂತಿ ನೀಡುವ ಲೋ-ಫೈ ಸಂಗೀತವನ್ನು ಆನಂದಿಸಿ. ಪ್ರಕಾರ, ದೇಶ ಅಥವಾ ಭಾಷೆಯ ಮೂಲಕ ಸಾವಿರಾರು AM/FM ಸ್ಟೇಷನ್‌ಗಳನ್ನು ಬ್ರೌಸ್ ಮಾಡಿ. ಕಸ್ಟಮ್ ಥೀಮ್‌ಗಳು, ಈಕ್ವಲೈಜರ್, ಸ್ಲೀಪ್ ಟೈಮರ್ ಮತ್ತು ಕಾರ್ ಮೋಡ್ ಒಳಗೊಂಡಿದೆ.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ko","NeoTune: 라디오 & 팟캐스트","글로벌 AM/FM 라디오, 팟캐스트, 음성 튜닝, 로파이.","NeoTune으로 전 세계의 실시간 AM/FM 라디오, 인기 팟캐스트, 그리고 마음을 차분하게 해주는 로파이(Lo-Fi) 음악을 만나보세요. 장르, 국가, 언어별로 수천 개의 방송국을 검색하고 고음질로 감상하세요. 맞춤 테마, 이퀄라이저, 취침 타이머, 차량 모드, 스크린세이버 기능 제공.
-
-주요 기능:
-• 핸즈프리 음성 튜닝: 차량 모드 및 Android TV에서 음성으로 방송국 재생.
-• 시간대별 스마트 추천: 아침 뉴스, 집중, 저녁 힐링, 수면 맞춤 방송.
-• 실시간 가사 동기화 및 팟캐스트 2.0 챕터 지원.
-• Android TV 린백: 리모컨 탐색 및 오디오 비주얼라이저.
-• 차량 운전 모드 및 5밴드 DSP 이퀄라이저.
-• 100% 무료, 프라이버시 보호, 광고 없음."
-"lt","NeoTune: Radijas ir Podcastai","Klausykitės pasauliniego AM/FM radijo, podcast'ų ir raminančio lo-fi.","Mėgaukitės gyvu radiju iš viso pasaulio, populiariais podcast'ais ir raminančia lo-fi muzika su NeoTune. Naršykite tūkstančius AM/FM stočių pagal žanrą, šalį ar kalbą su aukšta garso kokybe. Yra pritaikomos temos, ekvalaizeris, išsijungimo laikmatis, automobilio režimas ir ekrano užsklanda.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"lv","NeoTune: Radio un Podkāsti","Klausieties pasaules AM/FM radio, podkāstus un nomierinošu lo-fi.","Izbaudiet pasaules radio tiešraidi, populārus podkāstus un nomierinošu lo-fi mūziku ar NeoTune. Pārlūkojiet tūkstošiem AM/FM staciju pēc žanra, valsts vai valodas izcilā audio kvalitātē. Ietver pielāgojamus motīvus, ekvalaizeru, miega taimeri, auto režīmu un ekrānsaudzētāju.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ml","NeoTune: റേഡിയോ & പോഡ്‌കാസ്റ്റ","ആഗോള AM/FM റേഡിയോ, പോഡ്‌കാസ്റ്റുകൾ, ലോ-ഫൈ എന്നിവ കേൾക്കൂ.","NeoTune ഉപയോഗിച്ച് ലോകമെമ്പാടുമുള്ള തത്സമയ റേഡിയോ സ്റ്റേഷനുകൾ, ജനപ്രിയ പോഡ്‌കാസ്റ്റുകൾ, ശാന്തമായ ലോ-ഫൈ സംഗീതം എന്നിവ ആസ്വദിക്കൂ. തരം, രാജ്യം അല്ലെങ്കിൽ ഭാഷ അനുസരിച്ച് സ്റ്റേഷനുകൾ കണ്ടെത്താം. ഇതിൽ കസ്റ്റം തീമുകൾ, ഇക്വലൈസർ, സ്ലീപ്പ് ടൈമർ, കാർ മോഡ് എന്നിവ ഉൾപ്പെടുന്നു.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"mr","NeoTune: रेडिओ आणि पॉडकास्ट","जागतिक AM/FM रेडिओ, पॉडकास्ट आणि शांत लो-फाय संगीत ऐका.","NeoTune सह जगातील हजारो लाईव्ह रेडिओ स्टेशन, लोकप्रिय पॉডकास्ट आणि आरामदायी लो-फाय संगीताचा आनंद घ्या. शैली, देश किंवा भाषेनुसार स्टेशन शोधा. यामध्ये कस्टमाइझ थीम, इक्वलायझर, स्लीप टाइमर आणि कार मोड समाविष्ट आहे.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ms","NeoTune: Radio & Podcast","Dengar radio AM/FM global, podcast dan muzik lo-fi yang santai.","Alami radio langsung global, podcast popular dan muzik lo-fi yang menenangkan dengan NeoTune. Layari beribu-ribu stasiun AM/FM mengikut genre, negara atau bahasa dengan kualiti audio yang tinggi. Mempunyai tema tersuai, equalizer, pemasa tidur, mod kereta, dan penyelamat skrin.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"nb","NeoTune: Radio & Podcasts","Lytt til global AM/FM-radio, podkaster og avslappende lo-fi.","Opplev global liveradio, populære podkaster og avslappende lo-fi-musikk med NeoTune. Bla gjennom tusenvis av AM/FM-stasjoner etter sjanger, land eller språk med krystallklar lydkvalitet. Inkluderer egne temaer, equalizer, sleep-timer, bilmodus og pauseskjerm.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"nl","NeoTune: Radio & Podcasts","Luister naar wereldwijde AM/FM-radio, podcasts en relaxte lo-fi.","Ervaar wereldwijde live radio, populaire podcasts and ontspannende lo-fi muziek met NeoTune. Blader door duizenden AM/FM-zenders op genre, land of taal in hoge audiokwaliteit. Geniet van aanpasbare thema's, equalizer, slaaptimer, automodus en schermbeveiliging.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"pa","NeoTune: ਰੇਡੀਓ ਅਤੇ ਪੌਡਕਾਸਟ","ਦੁਨੀਆ ਭਰ ਦੇ AM/FM ਰੇਡੀਓ, ਪੌਡਕਾਸਟ ਅਤੇ ਲੋ-ਫਾਈ ਸੰਗੀਤ ਸੁਣੋ।","NeoTune ਨਾਲ ਦੁਨੀਆ ਭਰ ਦੇ ਹਜ਼ਾਰਾਂ ਲਾਈਵ ਰੇਡੀਓ ਸਟੇਸ਼ਨਾਂ, ਪ੍ਰਸਿੱਧ ਪੌਡਕਾਸਟਾਂ ਅਤੇ ਆਰਾਮਦਾਇਕ ਲੋ-ਫਾਈ ਸੰਗੀਤ ਦਾ ਆਨੰਦ ਲਓ। ਸ਼ੈਲੀ, ਦੇਸ਼ ਜਾਂ ਭਾਸ਼ਾ ਅਨੁਸਾਰ ਸਟੇਸ਼ਨ ਲੱਭੋ। ਇਸ ਵਿੱਚ ਕਸटਮ ਥੀਮ, ਇਕੁਲਾਈਜ਼ਰ, ਸਲੀਪ ਟਾਈਮਰ ਅਤੇ ਕਾਰ ਮੋਡ ਸ਼ਾਮਲ ਹਨ।
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"pl","NeoTune: Radio i Podcasty","Słuchaj światowego radia AM/FM, podcastów i relaksującego lo-fi.","Ciesz się radiem na żywo z całego świata, popularnymi podcastami i relaksującą muzyką lo-fi dzięki NeoTune. Przeglądaj tysiące stacji AM/FM według gatunku, kraju lub języka w najwyższej jakości dźwięku. Zawera spersonalizowane motywy, korektor, wyłącznik czasowy, tryb samochodowy i wygaszacz ekranu.
-
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"pt","NeoTune: Rádio e Podcasts","Rádio AM/FM ao vivo, podcasts, sintonia por voz e lo-fi.","Desfrute de rádio ao vivo de todo o mundo, podcasts populares e música lo-fi relaxante com o NeoTune. Navegue por milhares de estações AM/FM por género, país ou idioma com áudio de alta qualidade. Inclui temas personalizados, equalizador, temporizador de sono, modo carro e descanso de ecrã.
+Explore estações AM/FM e online por gênero, país ou idioma, adicione feeds RSS de podcasts e curta reprodução contínua no celular, tablet, carro e Android TV.
 
 RECURSOS:
-• Sintonia por voz com mãos livres no Modo Carro e Android TV.
-• Recomendações inteligentes baseadas na hora do dia.
-• Letras sincronizadas e capítulos de Podcast 2.0.
-• Android TV Leanback com visualizador de áudio.
-• Modo Carro anti-reflexo e equalizador DSP de 5 bandas.
-• 100% Gratuito, Privado e Sem Anúncios."
-"ro","NeoTune: Radio și Podcast-uri","Ascultă radio AM/FM global, podcasturi și muzică lo-fi relaxantă.","Bucură-te de radio live din întreaga lume, podcasturi populare și muzică lo-fi relaxantă cu NeoTune. Răsfoiește mii de stații AM/FM după gen, țară sau limbă la o calitate audio de excepție. Include teme personalizate, egalizator, temporizator de somn, mod auto și economizor de ecran.
+• Áudio Pro para podcasts: Pular silêncio, Realce de voz, velocidade por programa e saltos personalizados.
+• Podcasts offline e progresso: Baixe episódios com barra de progresso, tempo restante, ocultar ouvidos e fila A seguir.
+• RSS personalizado e OPML: Adicione feeds RSS com prévia ao vivo e importe/exporte listas OPML.
+• Estatísticas de 7 dias: Gráfico interativo, estações mais ouvidas, gêneros favoritos e sequência diária no aparelho.
+• Alarme de rádio e temporizador: Alarme de seg a dom com volume gradual e desligamento ao fim do episódio.
+• Equalizador 5 bandas, Carro e TV: Ajustes precisos, botões amplos para dirigir, widget e interface D-pad para Android TV.
+• Backup local v3: Exporte e restaure favoritos, progresso, EQ e alarmes em JSON privado."
+"ru","NeoTune: Радио и подкасты","Радио без рекламы, офлайн-подкасты, пропуск тишины, голос, EQ и ТВ.","Слушайте мировое онлайн-радио, подкасты по запросу и спокойную музыку в NeoTune — чистый звук, быстрый поиск и полное отсутствие рекламы.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ru","NeoTune: Радио и Подкасты","Онлайн AM/FM радио, подкасты, голосовое управление и lo-fi.","Наслаждайтесь прямым эфиром тысяч мировых радиостанций, популярными подкастами и расслабляющей ло-фи музыкой с NeoTune. Ищите станции по жанру, стране или языку с высоким качеством звука. Включает кастомные темы, эквалайзер, таймер сна, автомобильный режим и экранную заставку.
+Находите AM/FM и интернет-станции по жанру, стране или языку, добавляйте свои RSS-ленты подкастов и слушайте на телефоне, планшете, в автомобиле и на Android TV.
 
-ОСОБЕННОСТИ:
-• Голосовое управление без рук в режиме Авто и на Android TV.
-• Умные рекомендации станций по времени суток (утро, работа, вечер, сон).
-• Синхронизированный текст песен и главы Podcast 2.0.
-• Android TV Leanback с визуализатором звука и поддержкой пульта.
-• Режим для авто с крупными кнопками и 5-полосный DSP-эквалайзер.
-• 100% Бесплатно, конфиденциально и Без рекламы."
-"sk","NeoTune: Rádio a Podcasty","Počúvajte svetové AM/FM rádiá, podcasty a relaxačné lo-fi.","Zažite svetové rádio naživo, populárne podcasty a relaxačnú lo-fi hudbu s aplikáciou NeoTune. Prehliadajte tisíce AM/FM staníc podľa žánru, krajiny alebo jazyka s vysokou kvalitou zvuku. Ponúka vlastné témy, ekvalizér, časovač vypnutia, režim do auta a šetrič obrazovky.
+ВОЗМОЖНОСТИ:
+• Про-аудио для подкастов: Пропуск тишины, усиление голоса, память скорости для шоу и настройка перемотки.
+• Офлайн-подкасты и прогресс: Скачивайте выпуски с индикатором прогресса, остатком времени, фильтром прослушанных и очередью.
+• Свои RSS и OPML: Добавляйте RSS-ленты с предпросмотром и импортируйте/экспортируйте OPML.
+• Статистика за 7 дней: Интерактивный график, любимые станции, жанры и серия дней прямо на устройстве.
+• Радиобудильник и таймер сна: Повтор по дням недели, плавная громкость и остановка в конце выпуска.
+• 5-полосный EQ, Авторежим и ТВ: Точный эквалайзер, крупные кнопки для дороги, виджет и интерфейс Android TV 16:9.
+• Локальный бэкап v3: Экспорт и восстановление избранного, прогресса, EQ и будильников в JSON."
+"ja","NeoTune: ラジオ＆ポッドキャスト","広告なしAM/FMラジオ、オフライン再生、無音スキップ、音声強調、EQ、TV対応。","NeoTuneで世界中のライブラジオ、ポッドキャスト、リラックス音楽を快適に。広告ゼロ・高音質・シンプルな操作性を追求したオーディオプレーヤーです。
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"sl","NeoTune: Radio in Podcasti","Poslušajte svetovni AM/FM radio, podcaste in sproščujoč lo-fi.","Uvajte v svetovnem radiu v živo, priljubljenih podcastih in sproščujoči lo-fi glasbi z NeoTune. Brskajte po tisočih AM/FM postajah glede na žanr, državo ali jezik z vrhunskim zvokom. Vključuje prilagodljive teme, izenačevalnik, časovnik spanja, avtomobilski način in ohranjevalnik zaslona.
+ジャンル・国・言語からAM/FMやネットラジオを簡単に検索。お気に入りのRSSフィード追加や、スマホ・タブレット・車載・Android TVでの快適な再生に対応します。
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"sr","NeoTune: Радио и Подкасти","Слушајте светски AM/FM радио, подкасте и опуштајући lo-fi.","Уживајте у светском радију уживо, популарним подкастима и опуштајућој ло-фи музици уз NeoTune. Претражујте хиљаде AM/FM станица по жанру, земљи или језику са врхунским квалитетом звука. Садржи прилагодљиве теме, еквилајзер, тајмер за спавање, режим за аутомобил и чувар екрана.
+主な機能：
+• プロ向けポッドキャスト音声：無音スキップ、音声ブースト、番組ごとの再生速度記憶、カスタム早送り/巻き戻し。
+• オフライン保存と進捗管理：エピソードをダウンロードし、再生バー・残り時間・再生済み非表示・再生キューに対応。
+• カスタムRSS＆OPML：プレビュー付きでRSSフィードを追加、OPMLインポート/エクスポート対応。
+• 7日間の視聴インサイト：インタラクティブな傾向グラフ、よく聴く局、ジャンル、連続日数を端末内で集計。
+• ラジオアラーム＆スリープ：曜日指定の繰り返し、フェードイン音量、エピソード終了時スリープタイマー。
+• 5バンドEQ・カーモード・TV対応：細かな音質調整、運転しやすい大型ボタン、ウィジェット、Android TVリモコン操作。
+• ローカルバックアップv3：お気に入り・進捗・EQ・アラームをJSON形式で安全に保存・復元。"
+"ko","NeoTune: 라이브 라디오 & 팟캐스트","광고 없는 라디오, 오프라인 팟캐스트, 무음 건너뛰기, 음성 강조, EQ, TV.","NeoTune으로 전 세계 라이브 라디오, 팟캐스트, 편안한 음악 채널을 광고 없이 선명한 음질로 감상하세요. 빠르고 직관적인 인터페이스를 제공합니다.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"sv","NeoTune: Radio & Podcasts","Lyssna på global AM/FM-radio, podcasts och avslappnande lo-fi.","Upplev global liveradio, populära podcasts och avslappnande lo-fi-musik med NeoTune. Bläddra bland tusentals AM/FM-stationer efter genre, land eller språk med fantastisk ljudkvalitet. Innehåller anpassade teman, equalizer, sleep-timer, billäge och skärmsläckare.
+장르, 국가, 언어별로 AM/FM 및 인터넷 라디오를 탐색하고, 나만의 팟캐스트 RSS 피드를 추가하여 휴대폰, 태블릿, 차량, Android TV에서 이어서 들을 수 있습니다.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"sw","NeoTune: Redio na Podcast","Sikiliza redio ya AM/FM ya kimataifa, podcast na lo-fi ya kutuliza.","Furahia redio ya moja kwa moja ya kimataifa, podikasti maarufu na muziki wa lo-fi wa kutuliza ukitumia NeoTune. Vinjari maelfu ya stesheni za AM/FM kulingana na aina, nchi, au lugha kwa sauti ya hali ya juu. Inajumuisha mandhari maalum, kusawazisha sauti, kipima muda cha kulala, na modi ya gari.
+주요 기능:
+• 프로 팟캐스트 오디오: 무음 건너뛰기, 음성 강조, 쇼별 재생 속도 기억, 사용자 지정 건너뛰기 간격.
+• 오프라인 저장 및 진행 관리: 에피소드 다운로드, 진행 바, 남은 시간 표시, 들은 항목 숨기기 및 재생 대기열 지원.
+• 커스텀 RSS & OPML: 실시간 미리보기로 RSS 피드 추가 및 OPML 가져오기/내보내기.
+• 7일 청취 통계: 기기 내 그래프, 많이 들은 방송국, 선호 장르, 연속 청취 기록 확인.
+• 라디오 알람 & 취침 타이머: 요일별 반복 알람, 부드러운 페이드인, 에피소드 종료 시 자동 정지.
+• 5밴드 EQ, 차량 모드 & TV: 정밀한 이퀄라이저, 운전용 큰 버튼, 홈 위젯, Android TV D-pad UI 지원.
+• 로컬 백업 v3: 즐겨찾기, 진행 상태, EQ, 알람을 JSON으로 안전하게 백업 및 복원."
+"zh-CN","NeoTune: 直播电台与播客","无广告网络电台、离线播客、跳过静音、人声增强、均衡器与电视模式。","使用 NeoTune 畅听全球直播电台、点播播客与舒缓音乐频道，享受纯净音质与全程无广告的流畅收听体验。
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ta","NeoTune: ரேடியோ & ಪಾட்காஸ்ட்","உலகளாவிய AM/FM ரேடியோ, பாட்காஸ்ட்கள் மற்றும் லோ-ஃபை கேளுங்கள்.","NeoTune மூலம் உலகெங்கிலும் உள்ள நேரடி வானொலி நிலையங்கள், பிரபலமான பாட்காஸ்ட்கள் மற்றும் நிதானமான லோ-ஃபை இசையை அனுபவிக்கவும். வகை, நாடு அல்லது மொழியின் மூலம் நிலையங்களைக் கண்டறியலாம். இதில் தனிப்பயன் தீம்கள், ஈக்வலைசர், ஸ்லீп டைமர் ಮತ್ತು கார் ಮೋಡ್ உள்ளது.
+按流派、国家或语言浏览 AM/FM 与网络电台，支持添加自定义播客 RSS 订阅源，并在手机、平板、车载与 Android TV 上顺畅播放。
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"te","NeoTune: రేడియో & పాడ్‌కాస్ట్","ప్రపంచవ్యాప్త AM/FM రేడియో, పాడ్‌కాస్ట్‌లు మరియు లో-ఫై వినండి.","NeoTuneతో ప్రపంచవ్యాప్త లైవ్ రేడియో, ప్రసిద్ధ పాడ్‌కాస్ట్‌లు మరియు ప్రశాಂತమైన లో-ఫై సంగీతాన్ని ఆస్వాదించండి. జానర్, దేశం లేదా భాష ఆధారంగా స్టేషన్‌లను కనుగొనండి. ఇందులో కస్టమ్ థీమ్‌లు, ఈక్వలైজার, స్లీప్ టైమర్ మరియు కార్ మోడ్ ఉన్నాయి.
+核心功能：
+• 专业播客音频：自动跳过静音、人声清晰增强、按节目记忆倍速与自定义快进/快退间隔。
+• 离线播客与进度：本地下载剧集，提供进度条、剩余时长、隐藏已听与待播队列。
+• 自定义 RSS 与 OPML：支持实时预览添加 RSS 订阅源，并可导入导出 OPML。
+• 7 天收听统计：交互式趋势图、常听电台、热门流派与连续收听天数，全部本地计算。
+• 收音机闹钟与定时：支持周一至周日重复、渐强音量唤醒与单集结束自动停止。
+• 5 段均衡器、车载与 TV：精准 EQ 预设、驾驶大按钮界面、桌面小组件与 Android TV 遥控布局。
+• 本地备份 v3：将收藏、稍后听、播客进度、EQ 与闹钟以 JSON 形式私有备份恢复。"
+"zh-TW","NeoTune: 即時電台與播客","無廣告網路電台、離線播客、略過靜音、人聲增強、等化器與電視模式。","使用 NeoTune 聆聽全球即時電台、隨選播客與放鬆音樂頻道，享受清晰音質與全程無廣告的專注收聽體驗。
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"th","NeoTune: วิทยุและพอดแคสต์","ฟังวิทยุ AM/FM ทั่วโลก พอดแคสต์ และเพลง lo-fi แสนผ่อนคลาย","สัมผัสประสบการณ์วิทยุสดทั่วโลก พอดแคสต์ยอดนิยม และเพลง lo-fi ที่ผ่อนคลายกับ NeoTune ค้นหาสถานี AM/FM นับพันตามประเภท ประเทศ หรือภาษาด้วยคุณภาพเสียงระดับสูง มาพร้อมธีมที่ปรับแต่งได้, อีควอไลเซอร์, ตัวตั้งเวลาปิด และโหมดใช้งานในรถยนต์
+依類型、國家或語言瀏覽 AM/FM 與網路電台，支援新增自訂播客 RSS 來源，並在手機、平板、車載與 Android TV 上順暢播放。
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"tr","NeoTune: Radyo & Podcast","Küresel AM/FM radyo, podcast ve rahatlatıcı lo-fi dinleyin.","NeoTune ile dünya genelinden canlı AM/FM radyoları, popüler podcast'leri ve dinlendirici lo-fi müzikleri keşfedin. Tarza, ülkeye veya dile göre binlerce istasyonu yüksek ses kalitesiyle dinleyin. Özel temalar, ekolayzır, uyku zamanlayıcısı, araç modu ve ekran koruyucu içerir.
+核心功能：
+• 專業播客音訊：自動略過靜音、人聲清晰增強、依節目記憶倍速與自訂快轉/倒轉秒數。
+• 離線播客與進度：下載單集並顯示進度條、剩餘時間、隱藏已聽與待播佇列。
+• 自訂 RSS 與 OPML：支援即時預覽新增 RSS 來源，並可匯入與匯出 OPML。
+• 7 天收聽統計：互動式趨勢圖、常聽電台、熱門類型與連續天數，全程本機處理。
+• 廣播鬧鐘與睡眠定時：支援每日重複、漸進音量喚醒與單集結束自動停止。
+• 5 段等化器、車載與 TV：精準 EQ 預設、行車大按鍵介面、桌面小工具與 Android TV 遙控介面。
+• 本機備份 v3：將收藏、稍後收聽、播客進度、EQ 與鬧鐘以 JSON 形式安全備份與還原。"
+"vi","NeoTune: Radio & Podcast","Radio không quảng cáo, podcast offline, bỏ qua im lặng, EQ và Android TV.","Nghe radio trực tiếp toàn cầu, podcast theo yêu cầu và nhạc thư giãn với NeoTune — âm thanh rõ nét, thao tác mượt mà và hoàn toàn không quảng cáo.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"uk","NeoTune: Радіо та Подкасти","Слухайте світове AM/FM-радіо, подкасти та розслабляючий lo-fi.","Насолоджуйтесь прямим ефіром тисяч світових радіостанцій, популярними подкастами та заспокійливою ло-фі музикою з NeoTune. Шукайте станції за жанром, країною або мовою з високою якістю звуку. Включає індивідуальні теми, еквалайзер, таймер сну, автомобільний режим та скрінсейвер.
+Khám phá đài AM/FM và internet theo thể loại, quốc gia hoặc ngôn ngữ, thêm nguồn RSS podcast riêng và phát ổn định trên điện thoại, máy tính bảng, ô tô và Android TV.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"ur","NeoTune: ریڈیو اور پوڈ کاسٹ","عالمی AM/FM ریڈیو، پوڈ کاسٹ اور پرسکون لو-فائی سنیں۔","NeoTune کے ساتھ دنیا بھر کے ہزاروں لائیو ریڈیو اسٹیشنز، مقبول پوڈ کاسٹ اور پرسکون لو-فائی موسیقی سے لطف اندوز ہوں۔ صنف، ملک یا زبان کے لحاظ سے اسٹیشنز تلاش کریں۔ اس میں حسب ضرورت تھیمز، ایکولائزر، سلیپ ٹائمر اور کار مڈ شامل ہیں۔
+TÍNH NĂNG:
+• Âm thanh Podcast Pro: Tự động bỏ qua im lặng, tăng cường giọng nói, nhớ tốc độ theo chương trình và tùy chỉnh tua nhanh/lùi.
+• Podcast ngoại tuyến & tiến độ: Tải tập về máy kèm thanh tiến trình, thời gian còn lại, ẩn tập đã nghe và hàng chờ Tiếp theo.
+• RSS tùy chỉnh & OPML: Thêm nguồn RSS xem trước trực tiếp, hỗ trợ nhập và xuất OPML.
+• Thống kê nghe 7 ngày: Biểu đồ tương tác, đài nghe nhiều, thể loại yêu thích và chuỗi ngày ngay trên thiết bị.
+• Báo thức Radio & hẹn giờ ngủ: Lặp lại theo ngày, tăng âm lượng nhẹ nhàng và dừng khi hết tập.
+• EQ 5 băng tần, Chế độ lái xe & TV: Tinh chỉnh âm thanh chính xác, nút lớn an toàn khi lái, widget và giao diện D-pad cho Android TV.
+• Sao lưu cục bộ v3: Xuất và khôi phục yêu thích, tiến độ podcast, EQ và báo thức qua tệp JSON riêng tư."
+"id","NeoTune: Radio & Podcast","Radio tanpa iklan, podcast offline, lewati hening, suara, EQ & Android TV.","Dengarkan radio langsung dari seluruh dunia, podcast on-demand, dan musik santai dengan NeoTune — audio jernih, cepat, dan sepenuhnya tanpa iklan.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"uz","NeoTune: Radio va Podkastlar","Global AM/FM radio, podkastlar va tinchlantiruvchi lo-fi tinglang.","NeoTune yordamida dunyo bo'ylab jonli AM/FM radiostantsiyalar, mashhur podkastlar va tinchlantiruvchi lo-fi musiqasidan bahramand bo'ling. Janr, mamlakat yoki til bo'yicha stantsiyalarni qidiring. Maxsus mavzular, ekvalayzer, uyqu taymeri va avtomobil rejimi mavjud.
+Jelajahi stasiun AM/FM dan internet berdasarkan genre, negara, atau bahasa, tambahkan feed RSS podcast kustom, dan nikmati pemutaran mulus di ponsel, tablet, mobil, serta Android TV.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"vi","NeoTune: Radio & Podcast","Radio AM/FM trực tiếp, podcast, tìm kiếm giọng nói & lo-fi.","Trải nghiệm phát thanh trực tiếp toàn cầu, podcast phổ biến và nhạc lo-fi thư giãn cùng NeoTune. Khám phá hàng ngàn kênh AM/FM theo thể loại, quốc gia hoặc ngôn ngữ với âm thanh chất lượng cao. Tích hợp giao diện tùy biến, bộ chỉnh âm equalizer, hẹn giờ tắt, chế độ lái xe ô tô và màn hình chờ động.
+FITUR:
+• Audio Podcast Pro: Lewati hening otomatis, penguat vokal, memori kecepatan per acara, dan interval lompat kustom.
+• Podcast offline & progres: Unduh episode lengkap dengan bilah progres, sisa waktu, sembunyikan yang sudah diputar, dan antrean Berikutnya.
+• RSS kustom & OPML: Tambahkan feed RSS dengan pratinjau langsung serta impor dan ekspor OPML.
+• Statistik 7 hari: Grafik tren interaktif, stasiun favorit, genre teratas, dan rentetan harian di perangkat Anda.
+• Alarm radio & pengatur tidur: Jadwal Senin–Minggu dengan volume lembut dan berhenti di akhir episode.
+• EQ 5-band, Mode Mobil & TV: Preset equalizer presisi, tombol besar untuk berkendara, widget, dan antarmuka D-pad Android TV.
+• Cadangan lokal v3: Ekspor dan pulihkan favorit, progres podcast, EQ, dan alarm sebagai JSON pribadi."
+"ar","NeoTune: راديو وبودكاست مباشر","راديو بلا إعلانات، بودكاست دون اتصال، تخطي الصمت، معادل صوت ووضع التلفاز.","استمع إلى الراديو المباشر من حول العالم والبودكاست عند الطلب والموسيقى الهادئة مع NeoTune — صوت نقي، تصفح سريع، وتجربة خالية تماماً من الإعلانات.
 
-TÍNH NĂNG NỔI BẬT:
-• Điều khiển & tìm kiếm giọng nói rảnh tay trên Chế độ Xe hơi và Android TV.
-• Gợi ý thông minh theo thời gian trong ngày: Buổi sáng, làm việc, thư giãn và giấc ngủ.
-• Lời bài hát đồng bộ thời gian thực và Podcast 2.0 đầy đủ chương.
-• Trải nghiệm Android TV Leanback với giao diện 16:9 và sóng nhạc sống động.
-• Chế độ lái xe chống chói và bộ cân bằng âm thanh DSP 5 băng tần.
-• 100% Miễn phí, tôn trọng quyền riêng tư và Không có quảng cáo."
-"zh-rCN","NeoTune: 全球广播与播客","收听全球AM/FM收音机、热门播客和放空Lo-Fi音乐。","通过 NeoTune 体验全球直播电台、热门播客和令人放松的 Lo-Fi 音乐。按流派、国家或语言浏览数千个 live AM/FM 电台，享受无缝高清音质。支持自定义主题、均衡器、睡眠定时器、驾驶车载模式和精美屏幕保护程序。
+تصفح محطات AM/FM والإنترنت حسب التصنيف أو الدولة أو اللغة، وأضف خلاصات RSS المخصصة للبودكاست مع تشغيل سلس على الهاتف والجهاز اللوحي والسيارة وAndroid TV.
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
-"zh-rTW","NeoTune: 全球廣播與播客","收聽全球AM/FM收音機、熱門播客和放鬆Lo-Fi音樂。","透過 NeoTune 體驗全球直播電台、熱門播客和放鬆身心的 Lo-Fi 音樂。按流派、國家或語言瀏覽數千个 live AM/FM 电台，享受無縫高清音質。支援自訂主題、等化器、睡眠定時器、駕駛車載模式和精美螢幕保護程式。
+المميزات:
+• صوت بودكاست احترافي: تخطي الصمت تلقائياً، تعزيز وضوح الصوت، حفظ السرعة لكل برنامج، وتخصيص فواصل الترجيع والتقديم.
+• بودكاست دون اتصال وتتبع التقدم: تنزيل الحلقات مع شريط التقدم والوقت المتبقي وإخفاء ما تم تشغيله وقائمة الانتظار.
+• خلاصات RSS وOPML: إضافة خلاصات RSS مع معاينة مباشرة واستيراد وتصدير OPML.
+• إحصائيات 7 أيام: رسم بياني تفاعلي وأكثر المحطات والتصنيفات استماعاً وسلسلة الأيام محلياً على جهازك.
+• منبه راديو ومؤقت نوم: تكرار يومي، رفع صوت تدريجي لطيف، وإيقاف تلقائي في نهاية الحلقة.
+• معادل 5 نطاقات ووضع السيارة والتلفاز: ضبط صوت دقيق، أزرار كبيرة للقيادة، أداة شاشة رئيسية، وواجهة Android TV.
+• نسخ احتياطي محلي v3: تصدير واستعادة المفضلة وتقدم البودكاست ومعادل الصوت والمنبه بصيغة JSON."
+"hi","NeoTune: रेडियो और पॉडकास्ट","विज्ञापन-मुक्त रेडियो, ऑफ़लाइन पॉडकास्ट, मौन छोड़ें, वॉइस बूस्ट, EQ व TV.","NeoTune के साथ दुनिया भर के लाइव रेडियो, ऑन-डिमांड पॉडकास्ट और सुकून भरा संगीत सुनें — साफ़ ऑडियो, तेज़ खोज और बिना किसी विज्ञापन के।
 
-NEW FEATURES:
-• Hands-Free Voice Tuning: Speak station names or commands in Car Mode & Android TV.
-• Smart Time-of-Day Picks: Contextual stations for morning, focus, chill & sleep.
-• Synced Lyrics & Transcripts: Real-time song lyrics and Podcast 2.0 chapters.
-• Android TV Leanback: Full 16:9 D-pad navigation with live visualizers.
-• Car Mode & DSP EQ: Anti-glare driving cockpit, 5-band EQ and stream recorder.
-• 100% Free, Private & Ad-Free."
+शैली, देश या भाषा के अनुसार AM/FM और इंटरनेट स्टेशन खोजें, अपने कस्टम पॉडकास्ट RSS फ़ीड जोड़ें और फ़ोन, टैबलेट, कार व Android TV पर सहजता से सुनें।
+
+मुख्य विशेषताएँ:
+• प्रो पॉडकास्ट ऑडियो: मौन छोड़ें, वॉइस बूस्ट स्पष्टता, हर शो के लिए गति स्मृति और कस्टम स्किप अंतराल।
+• ऑफ़लाइन पॉडकास्ट व प्रगति: एपिसोड डाउनलोड करें, प्रगति बार, शेष समय, सुने हुए छिपाएँ और अगला कतार देखें।
+• कस्टम RSS और OPML: लाइव पूर्वावलोकन के साथ RSS जोड़ें और OPML आयात/निर्यात करें।
+• 7-दिवसीय आँकड़े: इंटरैक्टिव चार्ट, पसंदीदा स्टेशन, शीर्ष शैलियाँ और दैनिक स्ट्रीक सीधे डिवाइस पर।
+• रेडियो अलार्म और स्लीप टाइमर: सोमवार–रविवार शेड्यूल, धीमी फ़ेड-इन आवाज़ और एपिसोड समाप्त होने पर स्टॉप।
+• 5-बैंड EQ, कार मोड और TV: सटीक इक्वलाइज़र, ड्राइविंग के लिए बड़े बटन, विजेट और Android TV रिमोट लेआउट।
+• स्थानीय बैकअप v3: पसंदीदा, प्रगति, EQ और अलार्म को JSON में सुरक्षित रूप से बैकअप व रीस्टोर करें।"
+"tr","NeoTune: Radyo ve Podcast","Reklamsız radyo, çevrimdışı podcast, sessizlik atlama, ses, EQ ve TV modu.","NeoTune ile dünya genelindeki canlı radyoları, isteğe bağlı podcast'leri ve rahatlatıcı müzik kanallarını reklamsız ve net ses kalitesiyle dinleyin.
+
+AM/FM ve internet istasyonlarını türe, ülkeye veya dile göre keşfedin, özel podcast RSS akışları ekleyin ve telefon, tablet, araç ve Android TV'de kesintisiz dinleyin.
+
+ÖZELLİKLER:
+• Pro Podcast Sesi: Sessizliği otomatik atlama, ses güçlendirme, program başına hız hafızası ve özel atlama aralıkları.
+• Çevrimdışı Podcast ve İlerleme: Bölümleri indirin; ilerleme çubuğu, kalan süre, dinlenenleri gizle ve sıradaki listesiyle takip edin.
+• Özel RSS ve OPML: Canlı önizlemeyle RSS ekleyin ve OPML içe/dışa aktarın.
+• 7 Günlük Dinleme İstatistikleri: Etkileşimli grafik, en çok dinlenen istasyonlar, türler ve günlük seri cihazınızda.
+• Radyo Alarmı ve Uyku Zamanlayıcısı: Haftalık tekrar, yumuşak ses artışı ve bölüm sonunda otomatik durdurma.
+• 5 Bant EQ, Araç Modu ve TV: Hassas ekolayzer, sürüşe uygun büyük düğmeler, widget ve Android TV kumanda düzeni.
+• Yerel Yedekleme v3: Favorileri, ilerlemeyi, EQ ve alarmları özel JSON olarak yedekleyin ve geri yükleyin."
+"pl","NeoTune: Radio i Podcasty","Radio bez reklam, podcasty offline, pomijanie ciszy, głos, EQ i Android TV.","Słuchaj radia na żywo z całego świata, podcastów na żądanie i relaksującej muzyki w NeoTune — czysty dźwięk, szybkie wyszukiwanie i zero reklam.
+
+Przeglądaj stacje AM/FM oraz internetowe według gatunku, kraju lub języka, dodawaj własne kanały RSS podcastów i korzystaj na telefonie, tablecie, w aucie i na Android TV.
+
+FUNKCJE:
+• Dźwięk Podcast Pro: Pomijanie ciszy, wzmocnienie głosu, pamięć prędkości dla każdego programu i własne skoki przewijania.
+• Podcasty offline i postęp: Pobieraj odcinki z paskiem postępu, pozostałym czasem, ukrywaniem odsłuchanych i kolejką.
+• Własne RSS i OPML: Dodawaj kanały RSS z podglądem na żywo oraz importuj i eksportuj OPML.
+• Statystyki 7 dni: Interaktywny wykres, ulubione stacje, gatunki i seria dni zapisywane lokalnie.
+• Budzik radiowy i wyłącznik: Powtarzanie w wybrane dni, łagodne narastanie głośności i stop po odcinku.
+• Korektor 5-pasmowy, Auto i TV: Precyzyjny EQ, duże przyciski do jazdy, widżet i interfejs D-pad dla Android TV.
+• Kopia lokalna v3: Eksportuj i przywracaj ulubione, postęp, EQ oraz budziki jako prywatny plik JSON."
+"nl","NeoTune: Radio & Podcasts","Reclamevrije radio, offline podcasts, stilte overslaan, stem, EQ en TV.","Luister naar live radio van over de hele wereld, podcasts on-demand en ontspannende muziek met NeoTune — helder geluid, snel zoeken en volledig zonder advertenties.
+
+Ontdek AM/FM- en internetzenders per genre, land of taal, voeg eigen podcast RSS-feeds toe en speel naadloos af op telefoon, tablet, in de auto en op Android TV.
+
+FUNCTIES:
+• Pro Podcast-audio: Stilte overslaan, stemversterking, snelheidsgeheugen per show en eigen sprongintervallen.
+• Offline podcasts & voortgang: Download afleveringen met voortgangsbalk, resterende tijd, verberg beluisterd en wachtrij.
+• Eigen RSS & OPML: Voeg RSS-feeds toe met live voorbeeld en importeer of exporteer OPML.
+• 7-daagse statistieken: Interactieve grafiek, favoriete zenders, genres en reeks lokaal op je apparaat.
+• Radiowekker & slaaptimer: Herhalende wekker (ma–zo) met rustige fade-in en stop aan het eind van de aflevering.
+• 5-bands EQ, Automodus & TV: Nauwkeurige equalizer, grote knoppen voor onderweg, widget en D-pad Android TV-indeling.
+• Lokale back-up v3: Exporteer en herstel favorieten, voortgang, EQ en wekkers privé als JSON."
+"uk","NeoTune: Радіо та подкасти","Радіо без реклами, офлайн-подкасти, пропуск тиші, голос, EQ та ТБ.","Слухайте світове онлайн-радіо, подкасти на запит і спокійну музику в NeoTune — чистий звук, швидкий пошук і жодної реклами.
+
+Знаходьте AM/FM та інтернет-станції за жанром, країною чи мовою, додавайте власні RSS-стрічки подкастів і слухайте на телефоні, планшеті, в авто та на Android TV.
+
+МОЖЛИВОСТІ:
+• Про-аудіо для подкастів: Пропуск тиші, підсилення голосу, пам'ять швидкості для шоу та налаштування перемотування.
+• Офлайн-подкасти й прогрес: Завантажуйте епізоди з прогрес-баром, залишком часу, фільтром прослуханих і чергою.
+• Власні RSS і OPML: Додавайте RSS-стрічки з попереднім переглядом та імпортуйте/експортуйте OPML.
+• Статистика за 7 днів: Інтерактивний графік, улюблені станції, жанри та серія днів локально на пристрої.
+• Радіобудильник і таймер сну: Повтор за днями тижня, плавна гучність і зупинка наприкінці епізоду.
+• 5-смуговий EQ, Авторежим і ТБ: Точний еквалайзер, великі кнопки для дороги, віджет та інтерфейс Android TV 16:9.
+• Локальна копія v3: Експорт і відновлення обраного, прогресу, EQ та будильників у JSON."
+"th","NeoTune: วิทยุและพอดแคสต์","วิทยุไร้โฆษณา พอดแคสต์ออฟไลน์ ข้ามความเงียบ ขยายเสียงพูด EQ และ Android TV","ฟังวิทยุสดทั่วโลก พอดแคสต์ตามต้องการ และเพลงผ่อนคลายกับ NeoTune — เสียงคมชัด ค้นหาไว และไม่มีโฆษณารบกวนตลอดการใช้งาน
+
+เลือกฟังสถานี AM/FM และวิทยุอินเทอร์เน็ตตามแนวเพลง ประเทศ หรือภาษา เพิ่มฟีด RSS พอดแคสต์ได้เอง และเล่นต่อเนื่องบนมือถือ แท็บเล็ต รถยนต์ และ Android TV
+
+ฟีเจอร์เด่น:
+• เสียงพอดแคสต์ระดับโปร: ข้ามความเงียบอัตโนมัติ ขยายเสียงพูด จำความเร็วแยกตามรายการ และตั้งระยะกดข้ามได้เอง
+• พอดแคสต์ออฟไลน์และความคืบหน้า: ดาวน์โหลดตอนไว้ฟังพร้อมแถบความคืบหน้า เวลาที่เหลือ ซ่อนตอนที่ฟังแล้ว และคิวถัดไป
+• RSS กำหนดเองและ OPML: เพิ่มฟีด RSS พร้อมดูตัวอย่างทันที และนำเข้า/ส่งออก OPML ได้
+• สถิติการฟัง 7 วัน: กราฟแนวโน้มแบบโต้ตอบ สถานีโปรด แนวเพลงยอดนิยม และวันต่อเนื่องแบบประมวลผลบนเครื่อง
+• นาฬิกาปลุกวิทยุและตั้งเวลาปิด: ปลุกซ้ำตามวันในสัปดาห์ ค่อยๆ เพิ่มเสียง และหยุดเมื่อจบตอน
+• EQ 5 ย่าน โหมดรถยนต์ และ TV: ปรับเสียงแม่นยำ ปุ่มใหญ่เหมาะกับการขับรถ วิดเจ็ต และรองรับรีโมต Android TV
+• สำรองข้อมูลในเครื่อง v3: ส่งออกและกู้คืนรายการโปรด ความคืบหน้า EQ และปลุกเป็นไฟล์ JSON ส่วนตัว"

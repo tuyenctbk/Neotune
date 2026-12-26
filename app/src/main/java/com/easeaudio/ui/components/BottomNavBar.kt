@@ -39,7 +39,7 @@ sealed class NavRoute(
     object Home : NavRoute("home", R.string.nav_radio, Icons.Filled.Radio, Icons.Outlined.Radio, "nav_radio")
     object Radio : NavRoute("radio", R.string.nav_radio, Icons.Filled.Radio, Icons.Outlined.Radio, "nav_radio")
     object Podcast : NavRoute("podcast", R.string.nav_podcast, Icons.Filled.Mic, Icons.Outlined.Mic, "nav_podcast")
-    object Favorites : NavRoute("favorites", R.string.nav_favorites, Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder, "nav_favorites")
+    object Favorites : NavRoute("favorites", R.string.favorites, Icons.Filled.Favorite, Icons.Outlined.FavoriteBorder, "nav_favorites")
     object Settings : NavRoute("settings", R.string.nav_settings, Icons.Filled.Settings, Icons.Outlined.Settings, "nav_settings")
     object Screensaver : NavRoute("screensaver", R.string.nav_dock, Icons.Filled.Bedtime, Icons.Outlined.Bedtime, "nav_screensaver")
     object Onboarding : NavRoute("onboarding", R.string.nav_onboarding, Icons.Filled.Explore, Icons.Outlined.Explore, "nav_onboarding")

@@ -203,6 +203,84 @@ class RadioPlayerManager(context: Context) {
     private val knownStations = mutableMapOf<String, RadioStation>()
     private var silentCheckJob: Job? = null
 
+    val upNextQueueManager = com.easeaudio.data.UpNextQueueManager.getInstance(context)
+    val upNextQueue: StateFlow<List<com.easeaudio.data.QueuedEpisode>> = upNextQueueManager.queue
+    val isAutoAdvanceEnabled: StateFlow<Boolean> = upNextQueueManager.autoAdvanceEnabled
+
+    val audioComfortManager = com.easeaudio.data.AudioComfortManager.getInstance(context)
+    val isSkipSilenceEnabled: StateFlow<Boolean> = audioComfortManager.isSkipSilenceEnabled
+    val isVoiceBoostEnabled: StateFlow<Boolean> = audioComfortManager.isVoiceBoostEnabled
+    val skipBackSeconds: StateFlow<Int> = audioComfortManager.skipBackSeconds
+    val skipForwardSeconds: StateFlow<Int> = audioComfortManager.skipForwardSeconds
+
+    private val _currentPodcastEpisode = MutableStateFlow<com.easeaudio.data.PodcastEpisode?>(null)
+    val currentPodcastEpisode: StateFlow<com.easeaudio.data.PodcastEpisode?> = _currentPodcastEpisode.asStateFlow()
+
+    @Volatile
+    private var currentShowEpisodesList: List<com.easeaudio.data.PodcastEpisode> = emptyList()
+
+    fun updateShowEpisodes(episodes: List<com.easeaudio.data.PodcastEpisode>) {
+        currentShowEpisodesList = episodes
+    }
+
+    fun enqueueEpisode(show: RadioStation, episode: com.easeaudio.data.PodcastEpisode): Boolean {
+        return upNextQueueManager.enqueue(show, episode)
+    }
+
+    fun playEpisodeNext(show: RadioStation, episode: com.easeaudio.data.PodcastEpisode) {
+        upNextQueueManager.playNext(show, episode)
+    }
+
+    fun removeQueuedEpisode(episodeId: String) {
+        upNextQueueManager.remove(episodeId)
+    }
+
+    fun moveQueuedEpisodeUp(index: Int) {
+        upNextQueueManager.moveUp(index)
+    }
+
+    fun moveQueuedEpisodeDown(index: Int) {
+        upNextQueueManager.moveDown(index)
+    }
+
+    fun clearUpNextQueue() {
+        upNextQueueManager.clear()
+    }
+
+    fun setAutoAdvanceEnabled(enabled: Boolean) {
+        upNextQueueManager.setAutoAdvanceEnabled(enabled)
+    }
+
+    fun playNextInUpNextQueue(): Boolean {
+        val nextQueued = upNextQueueManager.popNext() ?: return false
+        playPodcastEpisode(nextQueued.show, nextQueued.episode)
+        return true
+    }
+
+    private fun handlePodcastEpisodeEnded(
+        endedShow: RadioStation,
+        endedEpisode: com.easeaudio.data.PodcastEpisode?
+    ) {
+        if (endedEpisode != null && endedEpisode.id.isNotBlank()) {
+            com.easeaudio.data.PodcastProgressManager.markFinished(context, endedEpisode.id, finished = true)
+        }
+        if (!upNextQueueManager.autoAdvanceEnabled.value) return
+        val nextQueued = upNextQueueManager.popNext()
+        if (nextQueued != null) {
+            Log.i(TAG, "Auto-advancing to queued episode: '${nextQueued.episode.title}'")
+            playPodcastEpisode(nextQueued.show, nextQueued.episode)
+            return
+        }
+        val nextInShow = com.easeaudio.data.UpNextQueueLogic.findNextShowEpisode(
+            showEpisodes = currentShowEpisodesList,
+            currentEpisodeId = endedEpisode?.id
+        )
+        if (nextInShow != null) {
+            Log.i(TAG, "Auto-advancing to next show episode: '${nextInShow.title}'")
+            playPodcastEpisode(endedShow, nextInShow)
+        }
+    }
+
     fun updateStationList(list: List<RadioStation>) {
         currentStationList = list
         list.forEach { station ->
@@ -324,10 +402,6 @@ class RadioPlayerManager(context: Context) {
     private var positionPollingJob: Job? = null
 
     init {
-        // Pre-seed known stations from curated list immediately so MediaBrowser is never empty
-        CuratedStationsService.defaultCuratedStations.forEach { st ->
-            knownStations[st.id] = st
-        }
         // Apply persisted EQ preset or custom 5-band curve on startup
         if (_activeEqPresetState.value == "Custom") {
             parametricEqProcessor.setCustomBands(_eqBandGains.value)
@@ -338,14 +412,13 @@ class RadioPlayerManager(context: Context) {
         setupPlayer()
         observeNetworkChanges()
         startSilentChecking()
-        // Async background pre-warm of stations from database and curated service
+        // Async background pre-warm of real cached stations from Room database
         scope.launch(Dispatchers.IO) {
             try {
                 val dbStations = RadioDatabase.getDatabase(context).radioDao().getAllStationsDirect()
                 dbStations.forEach { st -> knownStations[st.id] = st }
-                if (currentStationList.isEmpty()) {
-                    val list = if (dbStations.isNotEmpty()) dbStations else CuratedStationsService.defaultCuratedStations
-                    currentStationList = list
+                if (currentStationList.isEmpty() && dbStations.isNotEmpty()) {
+                    currentStationList = dbStations
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Background pre-warm error: ${e.message}")
@@ -486,6 +559,8 @@ class RadioPlayerManager(context: Context) {
             }
         }
 
+        parametricEqProcessor.setVoiceBoostEnabled(audioComfortManager.isVoiceBoostEnabled.value)
+
         exoPlayer = ExoPlayer.Builder(context.applicationContext, renderersFactory)
             .setMediaSourceFactory(defaultFactory)
             .setAudioAttributes(audioAttributes, true)
@@ -494,6 +569,7 @@ class RadioPlayerManager(context: Context) {
             .setWakeMode(C.WAKE_MODE_NETWORK)
             .build().apply {
                 volume = _volume.value
+                skipSilenceEnabled = audioComfortManager.isSkipSilenceEnabled.value
                 addListener(object : Player.Listener {
                     override fun onAudioSessionIdChanged(audioSessionId: Int) {
                         if (audioSessionId != C.AUDIO_SESSION_ID_UNSET) {
@@ -572,6 +648,10 @@ class RadioPlayerManager(context: Context) {
                             Player.STATE_ENDED -> {
                                 _isPlaying.value = false
                                 _isLoading.value = false
+                                val endedStation = _currentStation.value
+                                if (endedStation?.isPodcast == true) {
+                                    handlePodcastEpisodeEnded(endedStation, _currentPodcastEpisode.value)
+                                }
                             }
                             Player.STATE_IDLE -> {
                                 _isLoading.value = false
@@ -959,9 +1039,6 @@ class RadioPlayerManager(context: Context) {
                                             val favList = knownStations.values.filter { it.isFavorite }
                                             if (favList.isNotEmpty()) {
                                                 items.addAll(favList.map { stationToMediaItem(it) })
-                                            } else {
-                                                // If user has no starred favorites yet, show top curated stations
-                                                items.addAll(CuratedStationsService.defaultCuratedStations.take(10).map { stationToMediaItem(it) })
                                             }
                                         }
                                     }
@@ -970,7 +1047,7 @@ class RadioPlayerManager(context: Context) {
                                             currentStationList.isNotEmpty() -> currentStationList
                                             else -> {
                                                 val dbStations = RadioDatabase.getDatabase(context).radioDao().getAllStationsDirect()
-                                                val list = if (dbStations.isNotEmpty()) dbStations else CuratedStationsService.defaultCuratedStations
+                                                val list = if (dbStations.isNotEmpty()) dbStations else CuratedStationsService.getCuratedStations()
                                                 currentStationList = list
                                                 list.forEach { knownStations[it.id] = it }
                                                 list
@@ -983,8 +1060,6 @@ class RadioPlayerManager(context: Context) {
                                         if (recents.isNotEmpty()) {
                                             recents.forEach { knownStations[it.id] = it }
                                             items.addAll(recents.map { stationToMediaItem(it) })
-                                        } else {
-                                            items.addAll(CuratedStationsService.defaultCuratedStations.take(10).map { stationToMediaItem(it) })
                                         }
                                     }
                                     "folder_genres" -> {
@@ -1008,9 +1083,7 @@ class RadioPlayerManager(context: Context) {
                                         })
                                     }
                                     "folder_podcasts" -> {
-                                        val podcasts = knownStations.values.filter { it.isPodcast }.ifEmpty {
-                                            CuratedStationsService.defaultCuratedStations.filter { it.isPodcast }
-                                        }
+                                        val podcasts = knownStations.values.filter { it.isPodcast }
                                         items.addAll(podcasts.map { stationToMediaItem(it) })
                                     }
                                     else -> {
@@ -1022,14 +1095,9 @@ class RadioPlayerManager(context: Context) {
                                             }.toMutableList()
 
                                             if (matching.isEmpty()) {
-                                                val curatedMatches = CuratedStationsService.defaultCuratedStations.filter {
-                                                    it.genre.contains(genreKeyword, ignoreCase = true) ||
-                                                    it.name.contains(genreKeyword, ignoreCase = true)
-                                                }
-                                                matching.addAll(curatedMatches)
-                                            }
-                                            if (matching.isEmpty()) {
-                                                matching.addAll(CuratedStationsService.defaultCuratedStations.take(10))
+                                                val liveMatches = com.easeaudio.data.RadioBrowserService.fetchTopStations(limit = 20, genreTag = genreKeyword)
+                                                liveMatches.forEach { knownStations[it.id] = it }
+                                                matching.addAll(liveMatches)
                                             }
                                             items.addAll(matching.distinctBy { it.id }.take(30).map { stationToMediaItem(it) })
                                         }
@@ -1333,7 +1401,7 @@ class RadioPlayerManager(context: Context) {
 
     private suspend fun searchStationsAsync(query: String): List<RadioStation> = withContext(Dispatchers.IO) {
         val q = query.trim().lowercase()
-        if (q.isBlank()) return@withContext (if (currentStationList.isNotEmpty()) currentStationList else CuratedStationsService.defaultCuratedStations).take(20)
+        if (q.isBlank()) return@withContext (if (currentStationList.isNotEmpty()) currentStationList else CuratedStationsService.getCachedStations()).take(20)
         val localMatches = knownStations.values.filter {
             it.name.lowercase().contains(q) ||
             it.genre.lowercase().contains(q) ||
@@ -1650,6 +1718,9 @@ class RadioPlayerManager(context: Context) {
     private var playbackJob: Job? = null
 
     fun playStation(station: RadioStation) {
+        if (!station.isPodcast) {
+            _currentPodcastEpisode.value = null
+        }
         if (_failedStationIds.value.contains(station.id)) {
             _currentStation.value = station
             _isLoading.value = true
@@ -1672,15 +1743,52 @@ class RadioPlayerManager(context: Context) {
         }
     }
 
+    private var alarmFadeInJob: Job? = null
+
+    fun playStationWithFadeIn(station: RadioStation, fadeInSeconds: Int) {
+        alarmFadeInJob?.cancel()
+        if (fadeInSeconds <= 0) {
+            playStation(station)
+            return
+        }
+        val targetVolume = _volume.value.coerceIn(0.2f, 1.0f)
+        playStation(station)
+        alarmFadeInJob = scope.launch {
+            val steps = (fadeInSeconds * 4).coerceAtLeast(8)
+            val stepDelayMs = (fadeInSeconds * 1000L) / steps
+            val startVol = (targetVolume * 0.08f).coerceAtLeast(0.05f)
+            exoPlayer?.volume = startVol
+            for (step in 1..steps) {
+                delay(stepDelayMs)
+                if (!isActive) return@launch
+                val fraction = step.toFloat() / steps.toFloat()
+                // Ease-in curve for gentle wake-up
+                val eased = fraction * fraction
+                val vol = (startVol + (targetVolume - startVol) * eased).coerceIn(0.05f, targetVolume)
+                exoPlayer?.volume = vol
+            }
+            exoPlayer?.volume = targetVolume
+        }
+    }
+
     fun playPodcastEpisode(show: RadioStation, episode: com.easeaudio.data.PodcastEpisode) {
         _currentStation.value = show
+        _currentPodcastEpisode.value = episode
         _streamTitle.value = episode.title
+        // Remove from Up Next queue if this exact episode was already queued
+        upNextQueueManager.remove(episode.id)
+        val localUri = com.easeaudio.data.PodcastDownloadManager.getInstance(context).getLocalFileUri(episode.id)
+        val playbackUrl = localUri ?: episode.audioUrl
+        if (localUri != null) {
+            Log.i(TAG, "Playing downloaded offline episode '${episode.title}' from $localUri")
+        }
         playStationWithUrl(
             station = show.copy(
                 imageUrl = episode.artworkUrl.ifBlank { show.imageUrl }
             ),
-            targetUrl = episode.audioUrl,
-            isFallback = false
+            targetUrl = playbackUrl,
+            isFallback = false,
+            initialTitle = episode.title
         )
     }
 
@@ -1698,7 +1806,8 @@ class RadioPlayerManager(context: Context) {
         targetUrl: String,
         isFallback: Boolean,
         forceProgressive: Boolean = false,
-        forceHls: Boolean = false
+        forceHls: Boolean = false,
+        initialTitle: String? = null
     ) {
         // Guard: if ExoPlayer was released (e.g. after a release/reinit cycle or rapid config
         // change), the coroutine's exoPlayer?.let{} block below silently does nothing.
@@ -1712,12 +1821,13 @@ class RadioPlayerManager(context: Context) {
         playbackJob?.cancel()
         artworkFetchJob?.cancel()
         
+        val displayTitle = initialTitle?.takeIf { it.isNotBlank() } ?: station.name
         _currentStation.value = station
         _failedStationIds.value = _failedStationIds.value - station.id
         _hasActiveSession.value = true
         _playbackError.value = null
         _isLoading.value = true
-        _streamTitle.value = station.name
+        _streamTitle.value = displayTitle
         _trackArtworkUrl.value = null
         _currentLyrics.value = null
         isFallbackAttempt = isFallback
@@ -1740,15 +1850,16 @@ class RadioPlayerManager(context: Context) {
         }
 
         playbackJob = scope.launch {
-            val resolvedUrl = resolveDirectStreamUrl(targetUrl, station)
+            val isLocalFile = targetUrl.startsWith("file://", ignoreCase = true)
+            val resolvedUrl = if (isLocalFile) targetUrl else resolveDirectStreamUrl(targetUrl, station)
             exoPlayer?.let { player ->
                 val artworkUri = if (station.imageUrl.isNotBlank()) {
                     try { Uri.parse(station.imageUrl) } catch (_: Exception) { null }
                 } else null
 
                 val mediaMetadata = MediaMetadata.Builder()
-                    .setTitle(station.name)
-                    .setArtist(station.genre)
+                    .setTitle(displayTitle)
+                    .setArtist(if (station.isPodcast) station.name else station.genre)
                     .setSubtitle(if (station.isPodcast) "Podcast" else station.country)
                     .setArtworkUri(artworkUri)
                     .setIsPlayable(true)
@@ -1756,12 +1867,14 @@ class RadioPlayerManager(context: Context) {
 
                 val parsedUri = try { Uri.parse(resolvedUrl) } catch (_: Exception) { null }
                 val urlPath = parsedUri?.path ?: ""
-                val isHlsDetected = resolvedUrl.contains(".m3u8", ignoreCase = true) ||
+                val isHlsDetected = !isLocalFile && (
+                        resolvedUrl.contains(".m3u8", ignoreCase = true) ||
                         urlPath.endsWith("/hls", ignoreCase = true) ||
                         urlPath.contains("/hls/", ignoreCase = true) ||
                         urlPath.contains("/zhls/", ignoreCase = true)
+                )
 
-                val isHlsStream = if (forceProgressive) false else if (forceHls) true else isHlsDetected
+                val isHlsStream = if (isLocalFile || forceProgressive) false else if (forceHls) true else isHlsDetected
                 isCurrentAttemptHls = isHlsStream
                 isCurrentAttemptForcedProgressive = forceProgressive
 
@@ -1776,15 +1889,19 @@ class RadioPlayerManager(context: Context) {
 
                 val mediaItem = mediaItemBuilder.build()
 
-                val mediaSource: MediaSource = if (isHlsStream) {
-                    hlsMediaSourceFactory?.createMediaSource(mediaItem)
+                val mediaSource: MediaSource = when {
+                    isLocalFile -> ProgressiveMediaSource.Factory(DefaultDataSource.Factory(context.applicationContext)).createMediaSource(mediaItem)
+                    isHlsStream -> hlsMediaSourceFactory?.createMediaSource(mediaItem)
                         ?: HlsMediaSource.Factory(DefaultDataSource.Factory(context.applicationContext)).createMediaSource(mediaItem)
-                } else {
-                    progressiveMediaSourceFactory?.createMediaSource(mediaItem)
+                    else -> progressiveMediaSourceFactory?.createMediaSource(mediaItem)
                         ?: ProgressiveMediaSource.Factory(DefaultDataSource.Factory(context.applicationContext)).createMediaSource(mediaItem)
                 }
 
-                val sourceTypeStr = if (isHlsStream) "HLS (.m3u8)" else "Progressive (Sniffed)"
+                val sourceTypeStr = when {
+                    isLocalFile -> "Local Offline File"
+                    isHlsStream -> "HLS (.m3u8)"
+                    else -> "Progressive (Sniffed)"
+                }
 
                 val logMsg = "Media3 setMediaSource -> Station: '${station.name}' [ID: ${station.id}], SourceType: $sourceTypeStr, Resolved URI: '$resolvedUrl' (IsFallback: $isFallback, ForceProg: $forceProgressive, ForceHls: $forceHls), Target URL: '$targetUrl', MetadataTitle: '${mediaMetadata.title}'"
                 Log.i(TAG, logMsg)
@@ -1793,11 +1910,14 @@ class RadioPlayerManager(context: Context) {
                 player.setMediaSource(mediaSource)
                 player.prepare()
                 if (station.isPodcast) {
-                    val progress = com.easeaudio.data.PodcastProgressManager.getProgress(context, station.streamUrl.ifBlank { station.id })
-                    if (progress != null && progress.positionMs > 3000L) {
+                    val progressKey = _currentPodcastEpisode.value?.id?.takeIf { it.isNotBlank() }
+                        ?: station.streamUrl.ifBlank { station.id }
+                    val progress = com.easeaudio.data.PodcastProgressManager.getProgress(context, progressKey)
+                    val isFinished = com.easeaudio.data.PodcastProgressManager.isFinished(context, progressKey)
+                    if (!isFinished && progress != null && progress.positionMs > 3000L) {
                         player.seekTo(progress.positionMs)
                         _currentPosition.value = progress.positionMs
-                        Log.i(TAG, "Resumed podcast '${station.name}' at position ${progress.positionMs / 1000}s")
+                        Log.i(TAG, "Resumed podcast '$displayTitle' at position ${progress.positionMs / 1000}s")
                     }
                 }
                 player.play()
@@ -1859,7 +1979,7 @@ class RadioPlayerManager(context: Context) {
             stationList.isNotEmpty() -> stationList
             currentStationList.isNotEmpty() -> currentStationList
             knownStations.isNotEmpty() -> knownStations.values.toList()
-            else -> CuratedStationsService.defaultCuratedStations
+            else -> CuratedStationsService.getCachedStations()
         }
         if (list.isEmpty()) return
         val current = _currentStation.value ?: return playStation(list.first())
@@ -1873,7 +1993,7 @@ class RadioPlayerManager(context: Context) {
             stationList.isNotEmpty() -> stationList
             currentStationList.isNotEmpty() -> currentStationList
             knownStations.isNotEmpty() -> knownStations.values.toList()
-            else -> CuratedStationsService.defaultCuratedStations
+            else -> CuratedStationsService.getCachedStations()
         }
         if (list.isEmpty()) return
         val current = _currentStation.value ?: return playStation(list.last())
@@ -1884,8 +2004,14 @@ class RadioPlayerManager(context: Context) {
 
     fun seekRelative(offsetMs: Long) {
         exoPlayer?.let { player ->
-            val targetPos = (player.currentPosition + offsetMs).coerceAtLeast(0L)
+            val durationMs = player.duration.takeIf { it > 0L } ?: 0L
+            val targetPos = com.easeaudio.data.PodcastAudioLogic.computeSeekTarget(
+                currentMs = player.currentPosition,
+                deltaMs = offsetMs,
+                durationMs = durationMs
+            )
             player.seekTo(targetPos)
+            _currentPosition.value = targetPos
         }
     }
 
@@ -2157,16 +2283,33 @@ class RadioPlayerManager(context: Context) {
     private val _isAudioBoosterEnabled = MutableStateFlow(true)
     val isAudioBoosterEnabled: StateFlow<Boolean> = _isAudioBoosterEnabled.asStateFlow()
 
+    private fun syncLoudnessEnhancer() {
+        val voiceBoost = audioComfortManager.isVoiceBoostEnabled.value
+        val booster = _isAudioBoosterEnabled.value
+        val shouldEnable = booster || voiceBoost
+        val targetGainMb = when {
+            voiceBoost && booster -> 900 // +9dB combined vocal & loudness lift
+            voiceBoost -> 750            // +7.5dB vocal clarity boost
+            else -> 600                  // +6dB standard stream normalizer
+        }
+        try {
+            loudnessEnhancer?.apply {
+                setTargetGain(targetGainMb)
+                enabled = shouldEnable
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Error syncing LoudnessEnhancer: ${e.message}")
+        }
+    }
+
     @OptIn(UnstableApi::class)
     private fun initLoudnessEnhancer(audioSessionId: Int) {
         try {
             if (audioSessionId == C.AUDIO_SESSION_ID_UNSET) return
             loudnessEnhancer?.release()
-            loudnessEnhancer = android.media.audiofx.LoudnessEnhancer(audioSessionId).apply {
-                setTargetGain(600) // +6dB gain normalization for streams
-                enabled = _isAudioBoosterEnabled.value
-            }
-            Log.d(TAG, "LoudnessEnhancer initialized for audioSessionId=$audioSessionId, enabled=${_isAudioBoosterEnabled.value}")
+            loudnessEnhancer = android.media.audiofx.LoudnessEnhancer(audioSessionId)
+            syncLoudnessEnhancer()
+            Log.d(TAG, "LoudnessEnhancer initialized for audioSessionId=$audioSessionId, booster=${_isAudioBoosterEnabled.value}, voiceBoost=${audioComfortManager.isVoiceBoostEnabled.value}")
         } catch (e: Exception) {
             Log.w(TAG, "LoudnessEnhancer not supported: ${e.message}")
         }
@@ -2174,12 +2317,33 @@ class RadioPlayerManager(context: Context) {
 
     fun setAudioBoosterEnabled(enabled: Boolean) {
         _isAudioBoosterEnabled.value = enabled
+        syncLoudnessEnhancer()
+        Log.d(TAG, "Audio booster set to: $enabled")
+    }
+
+    fun setSkipSilenceEnabled(enabled: Boolean) {
+        audioComfortManager.setSkipSilenceEnabled(enabled)
         try {
-            loudnessEnhancer?.enabled = enabled
-            Log.d(TAG, "Audio booster set to: $enabled")
+            exoPlayer?.skipSilenceEnabled = enabled
+            Log.d(TAG, "Skip silence set to: $enabled")
         } catch (e: Exception) {
-            Log.w(TAG, "Error toggling LoudnessEnhancer: ${e.message}")
+            Log.w(TAG, "Failed to update skipSilenceEnabled: ${e.message}")
         }
+    }
+
+    fun setVoiceBoostEnabled(enabled: Boolean) {
+        audioComfortManager.setVoiceBoostEnabled(enabled)
+        parametricEqProcessor.setVoiceBoostEnabled(enabled)
+        syncLoudnessEnhancer()
+        Log.d(TAG, "Voice boost set to: $enabled")
+    }
+
+    fun setSkipBackSeconds(seconds: Int) {
+        audioComfortManager.setSkipBackSeconds(seconds)
+    }
+
+    fun setSkipForwardSeconds(seconds: Int) {
+        audioComfortManager.setSkipForwardSeconds(seconds)
     }
 
     @OptIn(UnstableApi::class)
@@ -2311,12 +2475,15 @@ class RadioPlayerManager(context: Context) {
                     if (saveCounter % 3 == 0) {
                         val current = _currentStation.value
                         if (current != null && current.isPodcast && pos > 0L) {
+                            val activeEp = _currentPodcastEpisode.value
+                            val progressKey = activeEp?.id?.takeIf { it.isNotBlank() }
+                                ?: current.streamUrl.ifBlank { current.id }
                             com.easeaudio.data.PodcastProgressManager.saveProgress(
                                 context = context,
-                                stationIdOrUrl = current.streamUrl.ifBlank { current.id },
+                                stationIdOrUrl = progressKey,
                                 positionMs = pos,
-                                durationMs = dur.coerceAtLeast(0L),
-                                episodeTitle = current.name
+                                durationMs = dur.coerceAtLeast(activeEp?.durationMs ?: 0L),
+                                episodeTitle = activeEp?.title ?: current.name
                             )
                         }
                     }

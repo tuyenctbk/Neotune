@@ -92,16 +92,6 @@ object StationLogoResolver {
         val cleanHomepage = homepage.trim()
         val lowerName = name.trim().lowercase()
 
-        // 0. Dedicated Radio Paradise High-Res Audiophile Channels
-        if (lowerName.contains("radio paradise") || cleanFavicon.contains("radioparadise.com", ignoreCase = true)) {
-            return when {
-                lowerName.contains("mellow") -> "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=600&q=80"
-                lowerName.contains("rock") -> "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?auto=format&fit=crop&w=600&q=80"
-                lowerName.contains("global") || lowerName.contains("world") -> "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80"
-                else -> "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80"
-            }
-        }
-
         // 1. Check known broadcaster mappings
         for ((key, domain) in KNOWN_STATION_DOMAINS) {
             if (lowerName == key || lowerName.startsWith("$key ") || lowerName.contains(key)) {
@@ -158,22 +148,5 @@ object StationLogoResolver {
     private fun extractDomainFromStationName(name: String): String? {
         val match = DOMAIN_REGEX.find(name)
         return match?.value
-    }
-
-    fun getRandomDefaultImage(tags: String): String {
-        return when {
-            tags.contains("news", true) || tags.contains("talk", true) || tags.contains("report", true) ->
-                "https://images.unsplash.com/photo-1585829365295-ab7cd400c167?auto=format&fit=crop&w=600&q=80"
-            tags.contains("jazz", true) ->
-                "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=600&q=80"
-            tags.contains("lofi", true) || tags.contains("chill", true) ->
-                "https://images.unsplash.com/photo-1518609878373-06d740f60d8b?auto=format&fit=crop&w=600&q=80"
-            tags.contains("rock", true) ->
-                "https://images.unsplash.com/photo-1498038432885-c6f3f1b912ee?auto=format&fit=crop&w=600&q=80"
-            tags.contains("classical", true) || tags.contains("piano", true) ->
-                "https://images.unsplash.com/photo-1520523839897-bd0b52f945a0?auto=format&fit=crop&w=600&q=80"
-            else ->
-                "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=600&q=80"
-        }
     }
 }

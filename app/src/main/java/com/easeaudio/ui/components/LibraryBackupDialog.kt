@@ -8,6 +8,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -29,21 +30,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.easeaudio.R
+import com.easeaudio.alarm.RadioAlarmManager
+import com.easeaudio.data.BackupPayloadV3
+import com.easeaudio.data.LibraryBackupCodec
+import com.easeaudio.data.PodcastAudioLogic
+import com.easeaudio.data.PodcastProgressManager
 import com.easeaudio.data.RadioStation
-import org.json.JSONArray
-import org.json.JSONObject
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-
-private data class ParsedBackupData(
-    val stations: List<RadioStation>,
-    val listenLater: List<RadioStation>,
-    val eqPreset: String? = null,
-    val eqBandGains: List<Float>? = null,
-    val sleepFadeOutSeconds: Int? = null
-)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -53,75 +50,59 @@ fun LibraryBackupDialog(
     activeEqPreset: String = "Balanced",
     eqBandGains: List<Float> = listOf(0f, 0f, 0f, 0f, 0f),
     sleepFadeOutSeconds: Int = 15,
-    onImportStations: (List<RadioStation>) -> Unit = {},
-    onRestoreBackup: (
-        stations: List<RadioStation>,
-        listenLater: List<RadioStation>,
-        eqPreset: String?,
-        eqBands: List<Float>?,
-        sleepFadeSeconds: Int?
-    ) -> Unit = { stations, _, _, _, _ -> onImportStations(stations) },
+    skipSilenceEnabled: Boolean = false,
+    voiceBoostEnabled: Boolean = false,
+    skipBackSeconds: Int = PodcastAudioLogic.DEFAULT_SKIP_BACK_SECONDS,
+    skipForwardSeconds: Int = PodcastAudioLogic.DEFAULT_SKIP_FORWARD_SECONDS,
+    onRestoreBackupV3: (BackupPayloadV3) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
+    LaunchedEffect(Unit) {
+        PodcastProgressManager.ensureLoaded(context)
+    }
+    val progressMap by PodcastProgressManager.progressMap.collectAsStateWithLifecycle()
+    val finishedIds by PodcastProgressManager.finishedIds.collectAsStateWithLifecycle()
+    val alarmConfig = remember(context) { RadioAlarmManager.getAlarmConfig(context) }
+
     var selectedTab by remember { mutableIntStateOf(0) } // 0: Export, 1: Import
     var importJsonText by remember { mutableStateOf("") }
     var importError by remember { mutableStateOf<String?>(null) }
-    var importedCount by remember { mutableStateOf<Int?>(null) }
+    var importedSummaryText by remember { mutableStateOf<String?>(null) }
 
-    // Generate formatted v2.0 JSON string for export (favorites + listenLater + audio preferences)
-    val exportJson = remember(favorites, listenLater, activeEqPreset, eqBandGains, sleepFadeOutSeconds) {
+    val trackedEpisodesCount = progressMap.size + finishedIds.size
+
+    // Generate formatted v3.0 JSON string for export
+    val exportJson = remember(
+        favorites,
+        listenLater,
+        activeEqPreset,
+        eqBandGains,
+        sleepFadeOutSeconds,
+        skipSilenceEnabled,
+        voiceBoostEnabled,
+        skipBackSeconds,
+        skipForwardSeconds,
+        progressMap,
+        finishedIds,
+        alarmConfig
+    ) {
         try {
-            val jsonArray = JSONArray()
-            favorites.forEach { station ->
-                val obj = JSONObject().apply {
-                    put("id", station.id)
-                    put("name", station.name)
-                    put("genre", station.genre)
-                    put("country", station.country)
-                    put("streamUrl", station.streamUrl)
-                    put("imageUrl", station.imageUrl)
-                    put("bitrate", station.bitrate)
-                    put("codec", station.codec)
-                    put("isCustom", station.isCustom)
-                    put("isPodcast", station.isPodcast)
-                    put("isFavorite", true)
-                }
-                jsonArray.put(obj)
-            }
-            val laterArray = JSONArray()
-            listenLater.forEach { item ->
-                val obj = JSONObject().apply {
-                    put("id", item.id)
-                    put("name", item.name)
-                    put("genre", item.genre)
-                    put("country", item.country)
-                    put("streamUrl", item.streamUrl)
-                    put("imageUrl", item.imageUrl)
-                    put("bitrate", item.bitrate)
-                    put("codec", item.codec)
-                    put("isCustom", item.isCustom)
-                    put("isPodcast", item.isPodcast)
-                }
-                laterArray.put(obj)
-            }
-            val bandsArray = JSONArray()
-            eqBandGains.forEach { bandsArray.put(it.toDouble()) }
-            val prefsObj = JSONObject().apply {
-                put("eqPreset", activeEqPreset)
-                put("eqBandGains", bandsArray)
-                put("sleepFadeOutSeconds", sleepFadeOutSeconds)
-            }
-            val root = JSONObject().apply {
-                put("app", "NeoTune")
-                put("version", "2.0")
-                put("exportedAt", System.currentTimeMillis())
-                put("stations", jsonArray)
-                put("listenLater", laterArray)
-                put("preferences", prefsObj)
-            }
-            root.toString(2)
-        } catch (e: Exception) {
+            LibraryBackupCodec.encodeV3(
+                favorites = favorites,
+                listenLater = listenLater,
+                activeEqPreset = activeEqPreset,
+                eqBandGains = eqBandGains,
+                sleepFadeOutSeconds = sleepFadeOutSeconds,
+                skipSilenceEnabled = skipSilenceEnabled,
+                voiceBoostEnabled = voiceBoostEnabled,
+                skipBackSeconds = skipBackSeconds,
+                skipForwardSeconds = skipForwardSeconds,
+                podcastProgress = progressMap,
+                finishedEpisodeIds = finishedIds,
+                alarmConfig = alarmConfig
+            )
+        } catch (_: Exception) {
             "[]"
         }
     }
@@ -152,7 +133,7 @@ fun LibraryBackupDialog(
                 if (content.isNotBlank()) {
                     importJsonText = content
                     importError = null
-                    importedCount = null
+                    importedSummaryText = null
                     Toast.makeText(context, context.getString(R.string.backup_loaded_file_success), Toast.LENGTH_SHORT).show()
                 }
             } catch (_: Exception) {
@@ -204,15 +185,31 @@ fun LibraryBackupDialog(
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Column {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.backup_restore_title),
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Surface(
+                                    shape = RoundedCornerShape(8.dp),
+                                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.16f)
+                                ) {
+                                    Text(
+                                        text = "v3",
+                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                        color = MaterialTheme.colorScheme.primary,
+                                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                    )
+                                }
+                            }
                             Text(
-                                text = stringResource(R.string.backup_restore_title),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = stringResource(R.string.backup_stats_format, favorites.size, listenLater.size),
+                                text = stringResource(R.string.backup_stats_v3_format, favorites.size, listenLater.size, trackedEpisodesCount),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.75f)
+                                color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f)
                             )
                         }
                     }
@@ -236,6 +233,21 @@ fun LibraryBackupDialog(
                             )
                         }
                     }
+                }
+
+                Spacer(modifier = Modifier.height(12.dp))
+
+                // Backup v3 Contents Summary Pills
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    BackupIncludedPill(text = stringResource(R.string.backup_pill_library))
+                    BackupIncludedPill(text = stringResource(R.string.backup_pill_podcast_progress))
+                    BackupIncludedPill(text = stringResource(R.string.backup_pill_audio_eq))
+                    BackupIncludedPill(text = stringResource(R.string.backup_pill_alarm))
                 }
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -280,7 +292,7 @@ fun LibraryBackupDialog(
                 if (selectedTab == 0) {
                     // EXPORT VIEW
                     Text(
-                        text = stringResource(R.string.backup_export_desc),
+                        text = stringResource(R.string.backup_export_v3_desc),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -315,7 +327,7 @@ fun LibraryBackupDialog(
                         OutlinedButton(
                             onClick = {
                                 val timestamp = SimpleDateFormat("yyyyMMdd_HHmm", Locale.US).format(Date())
-                                saveFileLauncher.launch("neotune_backup_$timestamp.json")
+                                saveFileLauncher.launch("neotune_backup_v3_$timestamp.json")
                             },
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -368,11 +380,11 @@ fun LibraryBackupDialog(
                         onValueChange = {
                             importJsonText = it
                             importError = null
-                            importedCount = null
+                            importedSummaryText = null
                         },
                         placeholder = {
                             Text(
-                                text = "{\n  \"stations\": [\n    {\n      \"name\": \"Station Name\",\n      \"streamUrl\": \"...\"\n    }\n  ]\n}",
+                                text = "{\n  \"version\": \"3.0\",\n  \"stations\": [...],\n  \"podcastProgress\": {...},\n  \"alarm\": {...}\n}",
                                 style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f)
                             )
@@ -394,10 +406,10 @@ fun LibraryBackupDialog(
                         )
                     }
 
-                    importedCount?.let { count ->
+                    importedSummaryText?.let { summary ->
                         Spacer(modifier = Modifier.height(6.dp))
                         Text(
-                            text = stringResource(R.string.backup_import_success_format, count),
+                            text = summary,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -431,7 +443,7 @@ fun LibraryBackupDialog(
                                 if (clip != null && clip.itemCount > 0) {
                                     importJsonText = clip.getItemAt(0).text?.toString() ?: ""
                                     importError = null
-                                    importedCount = null
+                                    importedSummaryText = null
                                 }
                             },
                             shape = RoundedCornerShape(12.dp),
@@ -451,27 +463,20 @@ fun LibraryBackupDialog(
                     Button(
                         onClick = {
                             try {
-                                val parsed = parseBackupPayload(importJsonText.trim())
-                                val totalItems = parsed.stations.size + parsed.listenLater.size
-                                val hasPrefs = parsed.eqPreset != null || parsed.sleepFadeOutSeconds != null
-                                if (totalItems > 0 || hasPrefs) {
-                                    onRestoreBackup(
-                                        parsed.stations,
-                                        parsed.listenLater,
-                                        parsed.eqPreset,
-                                        parsed.eqBandGains,
-                                        parsed.sleepFadeOutSeconds
+                                val parsed = LibraryBackupCodec.decode(importJsonText)
+                                if (parsed.hasRestorableContent) {
+                                    onRestoreBackupV3(parsed)
+                                    val msg = context.getString(
+                                        R.string.backup_restore_v3_success,
+                                        parsed.totalLibraryItems,
+                                        parsed.totalPodcastRecords
                                     )
-                                    importedCount = totalItems
-                                    Toast.makeText(
-                                        context,
-                                        context.getString(R.string.backup_import_success_format, totalItems),
-                                        Toast.LENGTH_SHORT
-                                    ).show()
+                                    importedSummaryText = msg
+                                    Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                                 } else {
                                     importError = context.getString(R.string.backup_import_no_stations)
                                 }
-                            } catch (e: Exception) {
+                            } catch (_: Exception) {
                                 importError = context.getString(R.string.backup_import_invalid_json)
                             }
                         },
@@ -490,83 +495,17 @@ fun LibraryBackupDialog(
     }
 }
 
-private fun parseBackupPayload(trimmed: String): ParsedBackupData {
-    val stationsList = mutableListOf<RadioStation>()
-    val laterList = mutableListOf<RadioStation>()
-    var eqPreset: String? = null
-    var eqBands: List<Float>? = null
-    var sleepFadeSeconds: Int? = null
-
-    if (trimmed.startsWith("[")) {
-        val array = JSONArray(trimmed)
-        for (i in 0 until array.length()) {
-            parseStationJson(array.getJSONObject(i), defaultFavorite = true)?.let {
-                stationsList.add(it)
-            }
-        }
-    } else {
-        val root = JSONObject(trimmed)
-        val stationsArray = root.optJSONArray("stations") ?: JSONArray()
-        for (i in 0 until stationsArray.length()) {
-            parseStationJson(stationsArray.getJSONObject(i), defaultFavorite = true)?.let {
-                stationsList.add(it)
-            }
-        }
-        val laterArray = root.optJSONArray("listenLater") ?: JSONArray()
-        for (i in 0 until laterArray.length()) {
-            parseStationJson(laterArray.getJSONObject(i), defaultFavorite = false)?.let {
-                laterList.add(it)
-            }
-        }
-        root.optJSONObject("preferences")?.let { prefsObj ->
-            val preset = prefsObj.optString("eqPreset", "")
-            if (preset.isNotBlank()) eqPreset = preset
-            val bandsArr = prefsObj.optJSONArray("eqBandGains")
-            if (bandsArr != null && bandsArr.length() == 5) {
-                eqBands = List(5) { idx -> bandsArr.optDouble(idx, 0.0).toFloat().coerceIn(-12f, 12f) }
-            }
-            if (prefsObj.has("sleepFadeOutSeconds")) {
-                sleepFadeSeconds = prefsObj.optInt("sleepFadeOutSeconds", 15).coerceIn(0, 60)
-            }
-        }
-    }
-
-    return ParsedBackupData(
-        stations = stationsList,
-        listenLater = laterList,
-        eqPreset = eqPreset,
-        eqBandGains = eqBands,
-        sleepFadeOutSeconds = sleepFadeSeconds
-    )
-}
-
-private fun parseStationJson(obj: JSONObject, defaultFavorite: Boolean): RadioStation? {
-    val streamUrl = obj.optString("streamUrl", "").trim()
-    if (streamUrl.isBlank()) return null
-    val id = obj.optString("id", "").ifBlank { java.util.UUID.randomUUID().toString() }
-    val name = obj.optString("name", "Restored Station").ifBlank { "Restored Station" }
-    val isPodcastJson = obj.optBoolean("isPodcast", false)
-    val rawBitrate = obj.optString("bitrate", "128 kbps")
-    val resolvedBitrate = if (
-        isPodcastJson &&
-        !rawBitrate.equals("Podcast", ignoreCase = true) &&
-        !id.startsWith("itunes_", ignoreCase = true) &&
-        !id.startsWith("pi_", ignoreCase = true)
+@Composable
+private fun BackupIncludedPill(text: String) {
+    Surface(
+        shape = RoundedCornerShape(10.dp),
+        color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.55f)
     ) {
-        "Podcast"
-    } else {
-        rawBitrate
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+        )
     }
-    return RadioStation(
-        id = id,
-        name = name,
-        genre = obj.optString("genre", "Custom").ifBlank { "Custom" },
-        country = obj.optString("country", "Global").ifBlank { "Global" },
-        streamUrl = streamUrl,
-        imageUrl = obj.optString("imageUrl", ""),
-        bitrate = resolvedBitrate,
-        codec = obj.optString("codec", "AAC/MP3"),
-        isFavorite = if (obj.has("isFavorite")) obj.optBoolean("isFavorite", defaultFavorite) else defaultFavorite,
-        isCustom = obj.optBoolean("isCustom", false)
-    )
 }

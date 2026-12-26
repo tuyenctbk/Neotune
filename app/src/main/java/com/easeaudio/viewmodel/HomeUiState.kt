@@ -58,6 +58,8 @@ data class HomeUiState(
     val currentEpisodesList: List<PodcastEpisode> = emptyList(),
     val currentEpisode: PodcastEpisode? = null,
     val isLoadingEpisodes: Boolean = false,
+    val upNextQueue: List<com.easeaudio.data.QueuedEpisode> = emptyList(),
+    val isAutoAdvanceEnabled: Boolean = true,
     
     // System & Settings
     val sleepTimerRemaining: Int? = null,
@@ -67,6 +69,10 @@ data class HomeUiState(
     val activeEqPreset: String = "Balanced",
     val eqBandGains: List<Float> = listOf(0f, 0f, 0f, 0f, 0f),
     val isAudioBoosterEnabled: Boolean = true,
+    val isSkipSilenceEnabled: Boolean = false,
+    val isVoiceBoostEnabled: Boolean = false,
+    val skipBackSeconds: Int = 15,
+    val skipForwardSeconds: Int = 30,
     val isBatterySaverEnabled: Boolean = false,
     val isAutoPlayOnStartupEnabled: Boolean = true,
     val isAutoScreensaverEnabled: Boolean = false,
@@ -74,6 +80,7 @@ data class HomeUiState(
     val isNightAudioModeEnabled: Boolean = false,
     val todayListeningMinutes: Int = 0,
     val currentStreakDays: Int = 1,
+    val last7DaysListening: List<com.easeaudio.data.DailyListeningEntry> = emptyList(),
     val selectedLauncherIcon: String = "default",
     
     // UI Dialogs

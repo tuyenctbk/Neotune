@@ -415,7 +415,7 @@ fun DonationDialog(
                                 OutlinedButton(
                                     onClick = {
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("PayPal Link", paypalUrl))
+                                        clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.paypal_link_label), paypalUrl))
                                         Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f),
@@ -496,7 +496,7 @@ fun DonationDialog(
                                 OutlinedButton(
                                     onClick = {
                                         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                        clipboard.setPrimaryClip(ClipData.newPlainText("Ko-fi Link", kofiUrl))
+                                        clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.kofi_link_label), kofiUrl))
                                         Toast.makeText(context, context.getString(R.string.copied_to_clipboard), Toast.LENGTH_SHORT).show()
                                     },
                                     modifier = Modifier.weight(1f),

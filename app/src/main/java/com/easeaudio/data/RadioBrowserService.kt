@@ -306,10 +306,6 @@ object RadioBrowserService {
         }
     }
 
-    private fun getRandomDefaultImage(tags: String): String {
-        return com.easeaudio.util.StationLogoResolver.getRandomDefaultImage(tags)
-    }
-
     /**
      * Fetches all countries from the RadioBrowser API, sorted by station count descending.
      * Returns a list of (name, isoCode, stationCount) triples.

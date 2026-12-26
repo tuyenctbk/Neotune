@@ -3,6 +3,6 @@
     <item
         android:width="66dp"
         android:height="66dp"
-        android:drawable="@drawable/img_neotune_icon_1798212134528"
+        android:drawable="@drawable/img_neotune_icon"
         android:gravity="center" />
 </layer-list>

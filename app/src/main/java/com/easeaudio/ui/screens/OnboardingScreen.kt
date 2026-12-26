@@ -57,6 +57,7 @@ private val StatusGreen = Color(0xFF10B981)
 @Composable
 fun OnboardingScreen(
     availableGenres: List<String>,
+    availableCountries: List<com.easeaudio.viewmodel.CountryDisplay> = emptyList(),
     windowSizeClass: WindowSizeClass,
     onGenreSelected: (String) -> Unit,
     onGenresSelected: (Set<String>) -> Unit = {},
@@ -185,6 +186,7 @@ fun OnboardingScreen(
                     )
                     3 -> SlideProAudio()
                     4 -> SlideGenreDiscovery(
+                        availableCountries = availableCountries,
                         selectedCountry = selectedCountry,
                         onCountrySelected = { selectedCountry = it }
                     )
@@ -241,7 +243,7 @@ fun OnboardingScreen(
                             .testTag("btn_onboarding_back")
                     ) {
                         Text(
-                            text = stringResource(R.string.onboarding_back),
+                            text = stringResource(R.string.back),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Medium)
                         )
                     }
@@ -359,7 +361,7 @@ private fun SlidePodcasts() {
                 Spacer(modifier = Modifier.width(48.dp))
                 Column(modifier = Modifier.widthIn(max = 450.dp)) {
                     SlideText(
-                        title = stringResource(R.string.onboarding_podcast_title),
+                        title = stringResource(R.string.podcasts_and_shows),
                         subtitle = stringResource(R.string.onboarding_podcast_subtitle),
                         textAlign = TextAlign.Start
                     )
@@ -382,7 +384,7 @@ private fun SlidePodcasts() {
                 SlideIcon(Icons.Filled.Mic)
                 Spacer(modifier = Modifier.height(32.dp))
                 SlideText(
-                    title = stringResource(R.string.onboarding_podcast_title),
+                    title = stringResource(R.string.podcasts_and_shows),
                     subtitle = stringResource(R.string.onboarding_podcast_subtitle)
                 )
                 Spacer(modifier = Modifier.height(28.dp))
@@ -503,6 +505,7 @@ private fun SlideProAudio() {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun SlideGenreDiscovery(
+    availableCountries: List<com.easeaudio.viewmodel.CountryDisplay>,
     selectedCountry: String,
     onCountrySelected: (String) -> Unit
 ) {
@@ -541,7 +544,7 @@ private fun SlideGenreDiscovery(
                 }
                 
                 Column(modifier = Modifier.weight(1.2f)) {
-                    CountryPickerGrid(selectedCountry, onCountrySelected)
+                    CountryPickerGrid(availableCountries, selectedCountry, onCountrySelected)
                 }
             }
         } else {
@@ -573,7 +576,7 @@ private fun SlideGenreDiscovery(
                     subtitle = stringResource(R.string.onboarding_slide3_subtitle)
                 )
                 Spacer(modifier = Modifier.height(24.dp))
-                CountryPickerGrid(selectedCountry, onCountrySelected)
+                CountryPickerGrid(availableCountries, selectedCountry, onCountrySelected)
             }
         }
     }
@@ -738,21 +741,19 @@ private fun FeatureList() {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CountryPickerGrid(selectedCountry: String, onCountrySelected: (String) -> Unit) {
-    val allCountriesList = remember {
-        listOf(
-            com.easeaudio.viewmodel.CountryDisplay("Global", "🌐", ""),
-            com.easeaudio.viewmodel.CountryDisplay("United States", "🇺🇸", "US"),
-            com.easeaudio.viewmodel.CountryDisplay("United Kingdom", "🇬🇧", "GB"),
-            com.easeaudio.viewmodel.CountryDisplay("Germany", "🇩🇪", "DE"),
-            com.easeaudio.viewmodel.CountryDisplay("France", "🇫🇷", "FR"),
-            com.easeaudio.viewmodel.CountryDisplay("Canada", "🇨🇦", "CA"),
-            com.easeaudio.viewmodel.CountryDisplay("Australia", "🇦🇺", "AU"),
-            com.easeaudio.viewmodel.CountryDisplay("Japan", "🇯🇵", "JP"),
-            com.easeaudio.viewmodel.CountryDisplay("Brazil", "🇧🇷", "BR"),
-            com.easeaudio.viewmodel.CountryDisplay("Vietnam", "🇻🇳", "VN")
-        )
+private fun CountryPickerGrid(
+    availableCountries: List<com.easeaudio.viewmodel.CountryDisplay>,
+    selectedCountry: String,
+    onCountrySelected: (String) -> Unit
+) {
+    val liveCountries = remember(availableCountries) {
+        if (availableCountries.isNotEmpty()) {
+            availableCountries
+        } else {
+            listOf(com.easeaudio.viewmodel.CountryDisplay("Global", "🌐", ""))
+        }
     }
+    val featuredCountries = remember(liveCountries) { liveCountries.take(10) }
 
     var showCountryDialog by remember { mutableStateOf(false) }
 
@@ -761,10 +762,12 @@ private fun CountryPickerGrid(selectedCountry: String, onCountrySelected: (Strin
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        allCountriesList.forEach { country ->
+        featuredCountries.forEach { country ->
             val isSelected = selectedCountry.equals(country.name, ignoreCase = true)
             Box(
                 modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(16.dp))
                     .background(if (isSelected) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else MaterialTheme.colorScheme.surfaceVariant)
                     .border(
@@ -773,7 +776,8 @@ private fun CountryPickerGrid(selectedCountry: String, onCountrySelected: (Strin
                         shape = RoundedCornerShape(16.dp)
                     )
                     .clickable { onCountrySelected(country.name) }
-                    .padding(horizontal = 14.dp, vertical = 8.dp)
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     val isGlobal = country.name.equals("Global", ignoreCase = true) || country.code.isBlank()
@@ -789,42 +793,39 @@ private fun CountryPickerGrid(selectedCountry: String, onCountrySelected: (Strin
                     }
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
-                        text = country.name,
+                        text = if (isGlobal) stringResource(R.string.global_all_stations) else country.name,
                         style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium),
                         color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                     )
-                    if (country.stationCountText.isNotBlank()) {
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(
-                            text = "(${country.stationCountText})",
-                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Bold),
-                            color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
-                    }
                 }
             }
         }
 
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(16.dp))
-                .background(MaterialTheme.colorScheme.surfaceVariant)
-                .border(
-                    width = 1.dp,
-                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
-                    shape = RoundedCornerShape(16.dp)
-                )
-                .clickable { showCountryDialog = true }
-                .padding(horizontal = 14.dp, vertical = 8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(
-                    text = stringResource(R.string.more_countries_label),
-                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.primary
-                )
+        if (liveCountries.size > 1) {
+            Box(
+                modifier = Modifier
+                    .minimumInteractiveComponentSize()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceVariant)
+                    .border(
+                        width = 1.dp,
+                        color = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f),
+                        shape = RoundedCornerShape(16.dp)
+                    )
+                    .clickable { showCountryDialog = true }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Icon(Icons.Filled.Search, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(16.dp))
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.more_countries_label),
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
             }
         }
     }
@@ -832,8 +833,11 @@ private fun CountryPickerGrid(selectedCountry: String, onCountrySelected: (Strin
     if (showCountryDialog) {
         com.easeaudio.ui.components.CountrySelectionDialog(
             selectedCountry = selectedCountry,
-            countries = allCountriesList,
-            onSelectCountry = { onCountrySelected(it) },
+            countries = liveCountries,
+            onSelectCountry = {
+                onCountrySelected(it)
+                showCountryDialog = false
+            },
             onDismiss = { showCountryDialog = false }
         )
     }

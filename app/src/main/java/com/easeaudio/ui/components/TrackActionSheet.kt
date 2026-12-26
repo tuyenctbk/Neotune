@@ -110,18 +110,22 @@ fun TrackActionSheet(
                 }
 
                 IconButton(
-                    onClick = onDismiss,
-                    modifier = Modifier
-                        .size(32.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                    onClick = onDismiss
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.close),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(32.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.close),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
                 }
             }
 
@@ -217,7 +221,7 @@ fun TrackActionSheet(
 
             // Action Item 4: Share Track (with App Download Link)
             val shareTrackMessage = stringResource(R.string.share_track_message, trackTitle, stationName, "https://play.google.com/store/apps/details?id=${context.packageName}")
-            val shareTrackChooserText = stringResource(R.string.share_track_chooser)
+            val shareTrackChooserText = stringResource(R.string.share_track)
             TrackActionItem(
                 icon = Icons.Filled.Share,
                 label = stringResource(R.string.share_track),

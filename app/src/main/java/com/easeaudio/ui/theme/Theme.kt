@@ -1,10 +1,14 @@
 package com.easeaudio.ui.theme
 
 import android.app.Activity
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalView
 import androidx.core.view.WindowCompat
 
@@ -12,20 +16,28 @@ import androidx.core.view.WindowCompat
 fun TuneveTheme(
     content: @Composable () -> Unit
 ) {
-    // App is always dark. No system-theme tracking or light-mode logic.
+    val animSpec = tween<androidx.compose.ui.graphics.Color>(durationMillis = 360, easing = FastOutSlowInEasing)
+    val animatedPrimary by animateColorAsState(NeonCyan, animSpec, label = "theme_primary")
+    val animatedSecondary by animateColorAsState(NeonPurple, animSpec, label = "theme_secondary")
+    val animatedTertiary by animateColorAsState(NeonPink, animSpec, label = "theme_tertiary")
+    val animatedBackground by animateColorAsState(DarkBackground, animSpec, label = "theme_background")
+    val animatedSurface by animateColorAsState(DarkSurface, animSpec, label = "theme_surface")
+    val animatedSurfaceVariant by animateColorAsState(DarkSurfaceVariant, animSpec, label = "theme_surface_variant")
+
+    // App is always dark. Smooth color crossfade across theme studio presets.
     val colorScheme = darkColorScheme(
-        primary = NeonCyan,
-        onPrimary = DarkBackground,
+        primary = animatedPrimary,
+        onPrimary = animatedBackground,
         primaryContainer = ActivePill,
-        onPrimaryContainer = NeonCyan,
-        secondary = NeonPurple,
+        onPrimaryContainer = animatedPrimary,
+        secondary = animatedSecondary,
         onSecondary = TextPrimary,
-        tertiary = NeonPink,
-        background = DarkBackground,
+        tertiary = animatedTertiary,
+        background = animatedBackground,
         onBackground = TextPrimary,
-        surface = DarkSurface,
+        surface = animatedSurface,
         onSurface = TextPrimary,
-        surfaceVariant = DarkSurfaceVariant,
+        surfaceVariant = animatedSurfaceVariant,
         onSurfaceVariant = TextSecondary,
         outline = CardBorder
     )
@@ -64,4 +76,3 @@ fun rememberIsTv(): Boolean {
         isTvMode || hasLeanback || hasTvHardware
     }
 }
-

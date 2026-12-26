@@ -31,6 +31,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeMute
@@ -88,9 +89,9 @@ object CarPresetsStore {
     private const val PREFS_NAME = "neotune_car_presets"
     private const val KEY_PRESET_PREFIX = "preset_slot_"
 
-    fun loadPresets(context: Context, favorites: List<RadioStation>): List<RadioStation> {
+    fun loadPresets(context: Context, favorites: List<RadioStation>, fallbackStations: List<RadioStation> = emptyList()): List<RadioStation> {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        val defaultList = (favorites + CuratedStationsService.defaultCuratedStations).distinctBy { it.id }.take(6)
+        val defaultList = (favorites + fallbackStations).distinctBy { it.id }.take(6)
         val result = mutableListOf<RadioStation>()
         for (i in 0 until 6) {
             val json = prefs.getString("$KEY_PRESET_PREFIX$i", null)
@@ -160,6 +161,7 @@ fun CarModeScreen(
     onOpenSleepTimer: (() -> Unit)? = null,
     onOpenEqualizer: (() -> Unit)? = null,
     onOpenEpisodes: (() -> Unit)? = null,
+    onOpenQueue: (() -> Unit)? = null,
     eqPresets: List<EqPresetDisplay> = emptyList(),
     waveAmplitudes: List<Float> = emptyList(),
     onExitCarMode: () -> Unit
@@ -200,13 +202,13 @@ fun CarModeScreen(
 
     // Car Presets state
     var carPresets by remember {
-        mutableStateOf(CarPresetsStore.loadPresets(context, uiState.favoriteStations))
+        mutableStateOf(CarPresetsStore.loadPresets(context, uiState.favoriteStations, uiState.stations))
     }
 
-    // Update presets when favorites change if empty
-    LaunchedEffect(uiState.favoriteStations) {
+    // Update presets when favorites or discovered stations change if empty
+    LaunchedEffect(uiState.favoriteStations, uiState.stations) {
         if (carPresets.isEmpty()) {
-            carPresets = CarPresetsStore.loadPresets(context, uiState.favoriteStations)
+            carPresets = CarPresetsStore.loadPresets(context, uiState.favoriteStations, uiState.stations)
         }
     }
 
@@ -312,6 +314,7 @@ fun CarModeScreen(
                                             onOpenSleepTimer = onOpenSleepTimer,
                                             onOpenEqualizer = onOpenEqualizer,
                                             onOpenEpisodes = onOpenEpisodes,
+                                            onOpenQueue = onOpenQueue,
                                             eqPresets = eqPresets,
                                             carPresets = carPresets,
                                             onSelectPreset = { station ->
@@ -319,7 +322,7 @@ fun CarModeScreen(
                                             },
                                             onSavePreset = { slotIndex, station ->
                                                 CarPresetsStore.savePreset(context, slotIndex, station)
-                                                carPresets = CarPresetsStore.loadPresets(context, uiState.favoriteStations)
+                                                carPresets = CarPresetsStore.loadPresets(context, uiState.favoriteStations, uiState.stations)
                                                 Toast.makeText(
                                                     context,
                                                     context.getString(R.string.car_preset_saved_format, slotIndex + 1),
@@ -501,20 +504,25 @@ private fun CarWidescreenHeader(
         // Night Anti-Glare Dimmer Toggle
         IconButton(
             onClick = onToggleAntiGlare,
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(
-                    if (isAntiGlare) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                )
+            modifier = Modifier.testTag("car_widescreen_anti_glare_button")
         ) {
-            Icon(
-                imageVector = if (isAntiGlare) Icons.Filled.DarkMode else Icons.Filled.LightMode,
-                contentDescription = stringResource(R.string.car_anti_glare_night),
-                tint = if (isAntiGlare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isAntiGlare) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isAntiGlare) Icons.Filled.DarkMode else Icons.Filled.LightMode,
+                    contentDescription = stringResource(R.string.car_anti_glare_night),
+                    tint = if (isAntiGlare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
@@ -538,17 +546,22 @@ private fun CarSideNav(
             ) {
                 IconButton(
                     onClick = onExit,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f))
+                    modifier = Modifier.testTag("car_side_exit_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Close,
-                        contentDescription = stringResource(R.string.exit_car_mode),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Close,
+                            contentDescription = stringResource(R.string.exit_car_mode),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
             }
         },
@@ -613,35 +626,45 @@ private fun CarSideNav(
             ) {
                 IconButton(
                     onClick = onToggleAntiGlare,
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(
-                            if (isAntiGlare) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                            else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
-                        )
+                    modifier = Modifier.testTag("car_side_anti_glare_button")
                 ) {
-                    Icon(
-                        imageVector = if (isAntiGlare) Icons.Filled.DarkMode else Icons.Filled.LightMode,
-                        contentDescription = stringResource(R.string.car_anti_glare_night),
-                        tint = if (isAntiGlare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(20.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(40.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(
+                                if (isAntiGlare) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                                else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+                            ),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = if (isAntiGlare) Icons.Filled.DarkMode else Icons.Filled.LightMode,
+                            contentDescription = stringResource(R.string.car_anti_glare_night),
+                            tint = if (isAntiGlare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
                 }
 
                 IconButton(
                     onClick = onCountryClick,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+                    modifier = Modifier.testTag("car_side_country_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Language,
-                        contentDescription = "${stringResource(R.string.select_country)} ($selectedCountry)",
-                        tint = MaterialTheme.colorScheme.primary,
-                        modifier = Modifier.size(22.dp)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .size(44.dp)
+                            .clip(RoundedCornerShape(12.dp))
+                            .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            imageVector = Icons.Filled.Language,
+                            contentDescription = "${stringResource(R.string.select_country)} ($selectedCountry)",
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(22.dp)
+                        )
+                    }
                 }
             }
         }
@@ -724,54 +747,65 @@ private fun CarTopNav(
         // Anti-Glare HUD Mode Toggle
         IconButton(
             onClick = onToggleAntiGlare,
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(
-                    if (isAntiGlare) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
-                    else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
-                )
+            modifier = Modifier.testTag("car_top_anti_glare_button")
         ) {
-            Icon(
-                imageVector = if (isAntiGlare) Icons.Filled.DarkMode else Icons.Filled.LightMode,
-                contentDescription = stringResource(R.string.car_anti_glare_night),
-                tint = if (isAntiGlare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(
+                        if (isAntiGlare) MaterialTheme.colorScheme.primary.copy(alpha = 0.25f)
+                        else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)
+                    ),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = if (isAntiGlare) Icons.Filled.DarkMode else Icons.Filled.LightMode,
+                    contentDescription = stringResource(R.string.car_anti_glare_night),
+                    tint = if (isAntiGlare) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.width(4.dp))
 
         IconButton(
             onClick = onCountryClick,
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            modifier = Modifier.testTag("car_top_country_button")
         ) {
-            Icon(
-                imageVector = Icons.Filled.Language,
-                contentDescription = stringResource(R.string.country),
-                tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(18.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Language,
+                    contentDescription = stringResource(R.string.country),
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
-
-        Spacer(modifier = Modifier.width(4.dp))
 
         IconButton(
             onClick = onExit,
-            modifier = Modifier
-                .size(38.dp)
-                .clip(CircleShape)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f))
+            modifier = Modifier.testTag("car_top_exit_button")
         ) {
-            Icon(
-                imageVector = Icons.Filled.Close,
-                contentDescription = stringResource(R.string.exit_car_mode),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(18.dp)
-            )
+            Box(
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f)),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = stringResource(R.string.exit_car_mode),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
         }
     }
 }
@@ -795,6 +829,7 @@ private fun AutomotiveHeroPlayer(
     onOpenSleepTimer: (() -> Unit)?,
     onOpenEqualizer: (() -> Unit)?,
     onOpenEpisodes: (() -> Unit)?,
+    onOpenQueue: (() -> Unit)? = null,
     eqPresets: List<EqPresetDisplay>,
     carPresets: List<RadioStation>,
     onSelectPreset: (RadioStation) -> Unit,
@@ -980,16 +1015,21 @@ private fun AutomotiveHeroPlayer(
                                     },
                                     modifier = Modifier
                                         .align(Alignment.TopEnd)
-                                        .padding(4.dp)
-                                        .size(30.dp)
-                                        .background(Color.Black.copy(alpha = 0.6f), CircleShape)
+                                        .testTag("car_wide_favorite_button")
                                 ) {
-                                    Icon(
-                                        imageVector = if (currentStation.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                        contentDescription = stringResource(R.string.favorites),
-                                        tint = if (currentStation.isFavorite) FavoriteHeartColor else Color.White,
-                                        modifier = Modifier.size(16.dp)
-                                    )
+                                    Box(
+                                        modifier = Modifier
+                                            .size(32.dp)
+                                            .background(Color.Black.copy(alpha = 0.6f), CircleShape),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Icon(
+                                            imageVector = if (currentStation.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                            contentDescription = stringResource(R.string.favorites),
+                                            tint = if (currentStation.isFavorite) FavoriteHeartColor else Color.White,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
                                 }
                             }
                         }
@@ -1244,10 +1284,11 @@ private fun AutomotiveHeroPlayer(
                         }
 
                         if (isPodcast && onSeekRelative != null) {
+                            val backSec = uiState.skipBackSeconds
                             IconButton(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onSeekRelative(-10000L)
+                                    onSeekRelative(-backSec * 1000L)
                                 },
                                 modifier = Modifier
                                     .size(50.dp)
@@ -1255,8 +1296,8 @@ private fun AutomotiveHeroPlayer(
                                     .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f))
                             ) {
                                 Icon(
-                                    imageVector = Icons.Filled.Replay10,
-                                    contentDescription = stringResource(R.string.rewind_10s),
+                                    imageVector = if (backSec == 30) Icons.Filled.Replay30 else Icons.Filled.Replay10,
+                                    contentDescription = stringResource(R.string.skip_back_seconds_desc, backSec),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(26.dp)
                                 )
@@ -1298,10 +1339,11 @@ private fun AutomotiveHeroPlayer(
                         }
 
                         if (isPodcast && onSeekRelative != null) {
+                            val fwdSec = uiState.skipForwardSeconds
                             IconButton(
                                 onClick = {
                                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                                    onSeekRelative(30000L)
+                                    onSeekRelative(fwdSec * 1000L)
                                 },
                                 modifier = Modifier
                                     .size(50.dp)
@@ -1310,7 +1352,7 @@ private fun AutomotiveHeroPlayer(
                             ) {
                                 Icon(
                                     imageVector = Icons.Filled.Forward30,
-                                    contentDescription = stringResource(R.string.forward_30s),
+                                    contentDescription = stringResource(R.string.skip_forward_seconds_desc, fwdSec),
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(26.dp)
                                 )
@@ -1369,43 +1411,65 @@ private fun AutomotiveHeroPlayer(
                         // Driver Volume Controls (Mute / Down / Up)
                         if (audioManager != null) {
                             Surface(
-                                shape = RoundedCornerShape(8.dp),
+                                shape = RoundedCornerShape(12.dp),
                                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                modifier = Modifier.height(34.dp)
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Row(
                                     verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.padding(horizontal = 4.dp)
+                                    modifier = Modifier.padding(horizontal = 2.dp)
                                 ) {
                                     IconButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, AudioManager.FLAG_SHOW_UI)
                                         },
-                                        modifier = Modifier.size(30.dp)
+                                        modifier = Modifier.testTag("car_volume_down_button")
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.VolumeDown, contentDescription = stringResource(R.string.car_volume_down), modifier = Modifier.size(16.dp))
+                                        Icon(Icons.AutoMirrored.Filled.VolumeDown, contentDescription = stringResource(R.string.car_volume_down), modifier = Modifier.size(20.dp))
                                     }
                                     IconButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_TOGGLE_MUTE, AudioManager.FLAG_SHOW_UI)
                                         },
-                                        modifier = Modifier.size(30.dp)
+                                        modifier = Modifier.testTag("car_volume_mute_button")
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.VolumeMute, contentDescription = stringResource(R.string.car_volume_mute), modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
+                                        Icon(Icons.AutoMirrored.Filled.VolumeMute, contentDescription = stringResource(R.string.car_volume_mute), modifier = Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
                                     }
                                     IconButton(
                                         onClick = {
                                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                             audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, AudioManager.FLAG_SHOW_UI)
                                         },
-                                        modifier = Modifier.size(30.dp)
+                                        modifier = Modifier.testTag("car_volume_up_button")
                                     ) {
-                                        Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.car_volume_up), modifier = Modifier.size(16.dp))
+                                        Icon(Icons.AutoMirrored.Filled.VolumeUp, contentDescription = stringResource(R.string.car_volume_up), modifier = Modifier.size(20.dp))
                                     }
                                 }
                             }
+                        }
+
+                        if (onOpenQueue != null) {
+                            val queueSize = uiState.upNextQueue.size
+                            AssistChip(
+                                onClick = onOpenQueue,
+                                modifier = Modifier.testTag("car_up_next_chip"),
+                                label = {
+                                    Text(
+                                        if (queueSize > 0) "${stringResource(R.string.up_next_title)} ($queueSize)"
+                                        else stringResource(R.string.up_next_title)
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.PlaylistPlay,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            )
                         }
 
                         if (isPodcast && onPlaybackSpeedChange != null) {
@@ -1419,7 +1483,7 @@ private fun AutomotiveHeroPlayer(
                                     }
                                     onPlaybackSpeedChange(nextSpeed)
                                 },
-                                 label = { Text(stringResource(R.string.speed_format, uiState.playbackSpeed.toString())) },
+                                label = { Text(stringResource(R.string.speed_format, uiState.playbackSpeed.toString())) },
                                 leadingIcon = { Icon(Icons.Filled.Speed, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
                             )
                         }
@@ -1781,16 +1845,21 @@ private fun AutomotiveHeroPlayer(
                             onClick = { onToggleFavorite(currentStation) },
                             modifier = Modifier
                                 .align(Alignment.TopEnd)
-                                .padding(4.dp)
-                                .size(32.dp)
-                                .background(Color.Black.copy(alpha = 0.5f), CircleShape)
+                                .testTag("car_portrait_favorite_button")
                         ) {
-                            Icon(
-                                imageVector = if (currentStation.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
-                                contentDescription = stringResource(R.string.favorites),
-                                tint = if (currentStation.isFavorite) FavoriteHeartColor else Color.White,
-                                modifier = Modifier.size(18.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .background(Color.Black.copy(alpha = 0.55f), CircleShape),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (currentStation.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                                    contentDescription = stringResource(R.string.favorites),
+                                    tint = if (currentStation.isFavorite) FavoriteHeartColor else Color.White,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -1904,8 +1973,14 @@ private fun AutomotiveHeroPlayer(
                     }
 
                     if (isPodcast && onSeekRelative != null) {
-                        IconButton(onClick = { onSeekRelative(-10000L) }, modifier = Modifier.size(50.dp)) {
-                            Icon(Icons.Filled.Replay10, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                        val backSec = uiState.skipBackSeconds
+                        IconButton(onClick = { onSeekRelative(-backSec * 1000L) }, modifier = Modifier.size(50.dp)) {
+                            Icon(
+                                imageVector = if (backSec == 30) Icons.Filled.Replay30 else Icons.Filled.Replay10,
+                                contentDescription = stringResource(R.string.skip_back_seconds_desc, backSec),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(26.dp)
+                            )
                         }
                     }
 
@@ -1922,8 +1997,14 @@ private fun AutomotiveHeroPlayer(
                     }
 
                     if (isPodcast && onSeekRelative != null) {
-                        IconButton(onClick = { onSeekRelative(30000L) }, modifier = Modifier.size(50.dp)) {
-                            Icon(Icons.Filled.Forward30, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
+                        val fwdSec = uiState.skipForwardSeconds
+                        IconButton(onClick = { onSeekRelative(fwdSec * 1000L) }, modifier = Modifier.size(50.dp)) {
+                            Icon(
+                                imageVector = Icons.Filled.Forward30,
+                                contentDescription = stringResource(R.string.skip_forward_seconds_desc, fwdSec),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(26.dp)
+                            )
                         }
                     }
 
@@ -1934,7 +2015,71 @@ private fun AutomotiveHeroPlayer(
                             .clip(CircleShape)
                             .background(MaterialTheme.colorScheme.surfaceVariant)
                     ) {
-                        Icon(Icons.Filled.SkipNext, null, modifier = Modifier.size(30.dp))
+                        Icon(Icons.Filled.SkipNext, contentDescription = stringResource(R.string.next_station), modifier = Modifier.size(30.dp))
+                    }
+                }
+
+                // Compact Portrait Quick Actions Row (Up Next / Episodes / EQ / Timer)
+                if (onOpenQueue != null || onOpenSleepTimer != null || onOpenEqualizer != null || (isPodcast && onOpenEpisodes != null)) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        if (onOpenQueue != null) {
+                            val queueSize = uiState.upNextQueue.size
+                            AssistChip(
+                                onClick = onOpenQueue,
+                                modifier = Modifier.testTag("car_portrait_up_next_chip"),
+                                label = {
+                                    Text(
+                                        if (queueSize > 0) "${stringResource(R.string.up_next_title)} ($queueSize)"
+                                        else stringResource(R.string.up_next_title)
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.AutoMirrored.Filled.PlaylistPlay,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp),
+                                        tint = MaterialTheme.colorScheme.primary
+                                    )
+                                }
+                            )
+                        }
+                        if (isPodcast && onOpenEpisodes != null) {
+                            AssistChip(
+                                onClick = onOpenEpisodes,
+                                label = { Text(stringResource(R.string.episodes_label)) },
+                                leadingIcon = { Icon(Icons.AutoMirrored.Filled.QueueMusic, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
+                            )
+                        }
+                        if (!isPodcast && onOpenEqualizer != null) {
+                            val activePresetLabel = eqPresets.find { it.key == uiState.activeEqPreset }?.labelResId?.let { stringResource(it) } ?: uiState.activeEqPreset
+                            AssistChip(
+                                onClick = onOpenEqualizer,
+                                label = { Text(stringResource(R.string.eq_label, activePresetLabel)) },
+                                leadingIcon = { Icon(Icons.Filled.Tune, null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary) }
+                            )
+                        }
+                        if (onOpenSleepTimer != null) {
+                            val isTimerActive = uiState.sleepTimerRemaining != null
+                            AssistChip(
+                                onClick = onOpenSleepTimer,
+                                label = { Text(if (isTimerActive) "${uiState.sleepTimerRemaining}m" else stringResource(R.string.timer_label)) },
+                                leadingIcon = {
+                                    Icon(
+                                        Icons.Filled.Bedtime,
+                                        null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = if (isTimerActive) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.primary
+                                    )
+                                },
+                                colors = if (isTimerActive) AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primaryContainer) else AssistChipDefaults.assistChipColors()
+                            )
+                        }
                     }
                 }
             }
@@ -1975,7 +2120,7 @@ private fun AutomotivePresetsRow(
                 },
                 modifier = Modifier
                     .weight(1f)
-                    .height(38.dp),
+                    .heightIn(min = 48.dp),
                 shape = RoundedCornerShape(8.dp),
                 color = if (isCurrent) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
                 else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
@@ -2086,14 +2231,13 @@ private fun AutomotiveStationList(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onToggleFavorite(station)
-                        },
-                        modifier = Modifier.size(32.dp)
+                        }
                     ) {
                         Icon(
                             imageVector = if (station.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                             contentDescription = stringResource(R.string.favorites),
                             tint = if (station.isFavorite) FavoriteHeartColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.5f),
-                            modifier = Modifier.size(18.dp)
+                            modifier = Modifier.size(20.dp)
                         )
                     }
                 }
@@ -2184,9 +2328,10 @@ private fun AutomotiveDiscoveryPanel(
             }
         }
 
-        // Curated Audiophile Feeds (Radio Paradise & SomaFM) in Live Radio mode
-        if (!isPodcastTab && uiState.searchQuery.isEmpty()) {
+        // Live Curated Audiophile Feeds in Live Radio mode
+        if (!isPodcastTab && uiState.searchQuery.isEmpty() && uiState.curatedAudiophileStations.isNotEmpty()) {
             CuratedAudiophileCarRow(
+                curatedStations = uiState.curatedAudiophileStations,
                 onStationSelect = onStationSelect,
                 onToggleFavorite = onToggleFavorite
             )
@@ -2242,10 +2387,10 @@ private fun AutomotiveDiscoveryPanel(
 
 @Composable
 private fun CuratedAudiophileCarRow(
+    curatedStations: List<RadioStation>,
     onStationSelect: (RadioStation) -> Unit,
     onToggleFavorite: (RadioStation) -> Unit
 ) {
-    val curatedStations = remember { CuratedStationsService.defaultCuratedStations }
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
@@ -2552,8 +2697,7 @@ private fun AutomotiveGrid(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onToggleFavorite(station)
-                        },
-                        modifier = Modifier.size(44.dp)
+                        }
                     ) {
                         Icon(
                             imageVector = if (station.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
@@ -2664,7 +2808,7 @@ private fun CarMiniPlayer(
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                     onNext()
                 },
-                modifier = Modifier.size(38.dp)
+                modifier = Modifier.testTag("car_mini_player_next_button")
             ) {
                 Icon(
                     imageVector = Icons.Filled.SkipNext,
@@ -2674,8 +2818,6 @@ private fun CarMiniPlayer(
                 )
             }
 
-            Spacer(modifier = Modifier.width(4.dp))
-
             // Play/Pause button
             Surface(
                 onClick = {
@@ -2684,7 +2826,9 @@ private fun CarMiniPlayer(
                 },
                 shape = CircleShape,
                 color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(44.dp)
+                modifier = Modifier
+                    .size(48.dp)
+                    .testTag("car_mini_player_play_pause")
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     if (isLoading) {

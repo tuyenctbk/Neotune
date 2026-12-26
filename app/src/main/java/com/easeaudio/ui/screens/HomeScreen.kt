@@ -92,6 +92,7 @@ import androidx.compose.ui.res.stringResource
 import com.easeaudio.R
 import com.easeaudio.data.RadioStation
 import com.easeaudio.ui.components.StationCard
+import com.easeaudio.ui.components.StationCardShimmerPlaceholder
 import com.easeaudio.ui.theme.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -1058,55 +1059,60 @@ fun HomeScreen(
 
                 // Empty or Initial Loading State
                 if (uiState.stations.isEmpty()) {
-                    item(span = { GridItemSpan(maxLineSpan) }) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            if (uiState.isDiscoveringOnline) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    CircularProgressIndicator(
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(32.dp),
-                                        strokeWidth = 3.dp
-                                    )
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Text(
-                                        text = stringResource(R.string.loading_more_stations),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                            } else if (uiState.isDiscoveryError) {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Icon(
-                                        imageVector = Icons.Filled.Warning,
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                        modifier = Modifier.size(48.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(12.dp))
-                                    Text(
-                                        text = stringResource(R.string.network_error_title),
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Button(
-                                        onClick = onRetryDiscovery,
-                                        colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
-                                        shape = RoundedCornerShape(12.dp)
-                                    ) {
-                                        Text(stringResource(R.string.retry_discovery), color = MaterialTheme.colorScheme.background)
+                    if (uiState.isDiscoveringOnline) {
+                        items(6) { idx ->
+                            StationCardShimmerPlaceholder(
+                                modifier = Modifier.animateItem(
+                                    fadeInSpec = tween(220),
+                                    fadeOutSpec = tween(160)
+                                )
+                            )
+                        }
+                    } else {
+                        item(span = { GridItemSpan(maxLineSpan) }) {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(32.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                if (uiState.isDiscoveryError) {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Warning,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                            modifier = Modifier.size(48.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        Text(
+                                            text = stringResource(R.string.network_error_title),
+                                            style = MaterialTheme.typography.titleMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                                        )
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Button(
+                                            onClick = onRetryDiscovery,
+                                            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary),
+                                            shape = RoundedCornerShape(12.dp),
+                                            modifier = Modifier.heightIn(min = 48.dp)
+                                        ) {
+                                            Text(stringResource(R.string.retry_discovery), color = MaterialTheme.colorScheme.background)
+                                        }
                                     }
-                                }
-                            } else {
-                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text(stringResource(R.string.no_stations_found), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    Spacer(modifier = Modifier.height(6.6.dp))
-                                    Text(stringResource(R.string.add_station_prompt), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f))
+                                } else {
+                                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                        Icon(
+                                            imageVector = Icons.Filled.Search,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.65f),
+                                            modifier = Modifier.size(44.dp)
+                                        )
+                                        Spacer(modifier = Modifier.height(12.dp))
+                                        Text(stringResource(R.string.no_stations_found), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Spacer(modifier = Modifier.height(8.dp))
+                                        Text(stringResource(R.string.add_station_prompt), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f), textAlign = TextAlign.Center)
+                                    }
                                 }
                             }
                         }
@@ -1118,21 +1124,28 @@ fun HomeScreen(
                     val isSelected = uiState.currentStation?.id == station.id
                     val isUnreachable = uiState.failedStationIds.contains(station.id)
                     val isSavedToLater = uiState.listenLaterItems.any { it.id == station.id }
-                    StationCard(
-                        station = station,
-                        isSelected = isSelected,
-                        isPlaying = isSelected && uiState.isPlaying,
-                        isDemoted = uiState.demotedStationIds.contains(station.id),
-                        isLoading = isSelected && uiState.isLoading,
-                        isUnreachable = isUnreachable,
-                        isListenLater = isSavedToLater,
-                        onSelect = { onStationSelect(station) },
-                        onToggleFavorite = { onToggleFavorite(station) },
-                        onToggleListenLater = { onToggleListenLater(station) },
-                        onBlockStation = { onBlockStation(station) },
-                        onDemoteStation = { onDemoteStation(station) },
-                        onUndemoteStation = { onUndemoteStation(station) }
-                    )
+                    Box(
+                        modifier = Modifier.animateItem(
+                            fadeInSpec = tween(240),
+                            placementSpec = spring(stiffness = Spring.StiffnessMediumLow)
+                        )
+                    ) {
+                        StationCard(
+                            station = station,
+                            isSelected = isSelected,
+                            isPlaying = isSelected && uiState.isPlaying,
+                            isDemoted = uiState.demotedStationIds.contains(station.id),
+                            isLoading = isSelected && uiState.isLoading,
+                            isUnreachable = isUnreachable,
+                            isListenLater = isSavedToLater,
+                            onSelect = { onStationSelect(station) },
+                            onToggleFavorite = { onToggleFavorite(station) },
+                            onToggleListenLater = { onToggleListenLater(station) },
+                            onBlockStation = { onBlockStation(station) },
+                            onDemoteStation = { onDemoteStation(station) },
+                            onUndemoteStation = { onUndemoteStation(station) }
+                        )
+                    }
                 }
 
                 if (uiState.isLoadingMore) {

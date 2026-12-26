@@ -72,14 +72,13 @@ fun UpdateAppDialog(
                     )
                     if (!updateInfo.isForceUpdate) {
                         IconButton(
-                            onClick = onDismiss,
-                            modifier = Modifier.size(28.dp)
+                            onClick = onDismiss
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = stringResource(R.string.close),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(20.dp)
                             )
                         }
                     }

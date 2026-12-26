@@ -18,6 +18,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.QueueMusic
 import androidx.compose.material.icons.automirrored.filled.VolumeDown
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
@@ -116,7 +117,15 @@ fun PlayerScreen(
     totalDuration: Long = 0L,
     playbackSpeed: Float = 1.0f,
     onPlaybackSpeedChange: ((Float) -> Unit)? = null,
+    isSkipSilenceEnabled: Boolean = false,
+    onToggleSkipSilence: ((Boolean) -> Unit)? = null,
+    isVoiceBoostEnabled: Boolean = false,
+    onToggleVoiceBoost: ((Boolean) -> Unit)? = null,
+    skipBackSeconds: Int = 15,
+    skipForwardSeconds: Int = 30,
     onOpenEpisodes: (() -> Unit)? = null,
+    upNextCount: Int = 0,
+    onOpenQueue: (() -> Unit)? = null,
     sharedTransitionScope: SharedTransitionScope? = null,
     animatedVisibilityScope: AnimatedVisibilityScope? = null,
     onBack: () -> Unit
@@ -511,6 +520,12 @@ fun PlayerScreen(
                                 currentPosition = currentPosition,
                                 totalDuration = totalDuration,
                                 playbackSpeed = playbackSpeed,
+                                isSkipSilenceEnabled = isSkipSilenceEnabled,
+                                onToggleSkipSilence = onToggleSkipSilence,
+                                isVoiceBoostEnabled = isVoiceBoostEnabled,
+                                onToggleVoiceBoost = onToggleVoiceBoost,
+                                skipBackSeconds = skipBackSeconds,
+                                skipForwardSeconds = skipForwardSeconds,
                                 onVolumeChange = onVolumeChange,
                                 onTogglePlay = onTogglePlay,
                                 onRetryStream = onRetryStream,
@@ -520,6 +535,8 @@ fun PlayerScreen(
                                 onSeekRelative = onSeekRelative,
                                 onPlaybackSpeedChange = onPlaybackSpeedChange,
                                 onOpenEpisodes = onOpenEpisodes,
+                                upNextCount = upNextCount,
+                                onOpenQueue = onOpenQueue,
                                 onOpenSleepTimer = onOpenSleepTimer,
                                 onOpenEqualizer = onOpenEqualizer,
                                 onOpenLyrics = {
@@ -595,6 +612,12 @@ fun PlayerScreen(
                             currentPosition = currentPosition,
                             totalDuration = totalDuration,
                             playbackSpeed = playbackSpeed,
+                            isSkipSilenceEnabled = isSkipSilenceEnabled,
+                            onToggleSkipSilence = onToggleSkipSilence,
+                            isVoiceBoostEnabled = isVoiceBoostEnabled,
+                            onToggleVoiceBoost = onToggleVoiceBoost,
+                            skipBackSeconds = skipBackSeconds,
+                            skipForwardSeconds = skipForwardSeconds,
                             onVolumeChange = onVolumeChange,
                             onTogglePlay = onTogglePlay,
                             onRetryStream = onRetryStream,
@@ -604,6 +627,8 @@ fun PlayerScreen(
                             onSeekRelative = onSeekRelative,
                             onPlaybackSpeedChange = onPlaybackSpeedChange,
                             onOpenEpisodes = onOpenEpisodes,
+                            upNextCount = upNextCount,
+                            onOpenQueue = onOpenQueue,
                             onOpenSleepTimer = onOpenSleepTimer,
                             onOpenEqualizer = onOpenEqualizer,
                             onOpenLyrics = {
@@ -637,6 +662,12 @@ private fun PlayerContent(
     currentPosition: Long,
     totalDuration: Long,
     playbackSpeed: Float,
+    isSkipSilenceEnabled: Boolean = false,
+    onToggleSkipSilence: ((Boolean) -> Unit)? = null,
+    isVoiceBoostEnabled: Boolean = false,
+    onToggleVoiceBoost: ((Boolean) -> Unit)? = null,
+    skipBackSeconds: Int = 15,
+    skipForwardSeconds: Int = 30,
     onVolumeChange: (Float) -> Unit,
     onTogglePlay: () -> Unit,
     onRetryStream: () -> Unit,
@@ -646,6 +677,8 @@ private fun PlayerContent(
     onSeekRelative: ((Long) -> Unit)?,
     onPlaybackSpeedChange: ((Float) -> Unit)?,
     onOpenEpisodes: (() -> Unit)?,
+    upNextCount: Int = 0,
+    onOpenQueue: (() -> Unit)? = null,
     onOpenSleepTimer: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenLyrics: () -> Unit = {},
@@ -982,10 +1015,29 @@ private fun PlayerContent(
                 IconButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onSeekRelative(-15000L)
-                    }
+                        onSeekRelative(-skipBackSeconds * 1000L)
+                    },
+                    modifier = Modifier.testTag("btn_player_skip_back")
                 ) {
-                    Icon(Icons.Filled.Replay10, null, tint = MaterialTheme.colorScheme.primary)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = when (skipBackSeconds) {
+                                10 -> Icons.Filled.Replay10
+                                30 -> Icons.Filled.Replay30
+                                else -> Icons.Filled.FastRewind
+                            },
+                            contentDescription = stringResource(R.string.skip_back_seconds_desc, skipBackSeconds),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        if (skipBackSeconds != 10 && skipBackSeconds != 30) {
+                            Text(
+                                text = "-${skipBackSeconds}s",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             }
 
@@ -1057,10 +1109,28 @@ private fun PlayerContent(
                 IconButton(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                        onSeekRelative(30000L)
-                    }
+                        onSeekRelative(skipForwardSeconds * 1000L)
+                    },
+                    modifier = Modifier.testTag("btn_player_skip_forward")
                 ) {
-                    Icon(Icons.Filled.Forward30, null, tint = MaterialTheme.colorScheme.primary)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Icon(
+                            imageVector = when (skipForwardSeconds) {
+                                30 -> Icons.Filled.Forward30
+                                else -> Icons.Filled.FastForward
+                            },
+                            contentDescription = stringResource(R.string.skip_forward_seconds_desc, skipForwardSeconds),
+                            tint = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        if (skipForwardSeconds != 30) {
+                            Text(
+                                text = "+${skipForwardSeconds}s",
+                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.primary
+                            )
+                        }
+                    }
                 }
             }
 
@@ -1160,6 +1230,25 @@ private fun PlayerContent(
                         .scale(if (isEpFocused) 1.08f else 1.0f)
                 )
             }
+            if (onOpenQueue != null) {
+                var isQueueFocused by remember { mutableStateOf(false) }
+                val queueLabel = if (upNextCount > 0) {
+                    "${stringResource(R.string.up_next_title)} ($upNextCount)"
+                } else {
+                    stringResource(R.string.up_next_title)
+                }
+                AssistChip(
+                    onClick = onOpenQueue,
+                    label = { Text(queueLabel) },
+                    leadingIcon = { Icon(Icons.AutoMirrored.Filled.PlaylistPlay, null, modifier = Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary) },
+                    colors = if (upNextCount > 0) AssistChipDefaults.assistChipColors(containerColor = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.5f)) else AssistChipDefaults.assistChipColors(),
+                    border = if (isQueueFocused) BorderStroke(2.dp, MaterialTheme.colorScheme.primary) else null,
+                    modifier = Modifier
+                        .onFocusChanged { isQueueFocused = it.isFocused }
+                        .scale(if (isQueueFocused) 1.08f else 1.0f)
+                        .testTag("chip_player_up_next")
+                )
+            }
             if (isPodcast && onPlaybackSpeedChange != null) {
                 var isSpeedFocused by remember { mutableStateOf(false) }
                 AssistChip(
@@ -1179,6 +1268,38 @@ private fun PlayerContent(
                     modifier = Modifier
                         .onFocusChanged { isSpeedFocused = it.isFocused }
                         .scale(if (isSpeedFocused) 1.08f else 1.0f)
+                )
+            }
+            if (isPodcast && onToggleSkipSilence != null) {
+                FilterChip(
+                    selected = isSkipSilenceEnabled,
+                    onClick = { onToggleSkipSilence(!isSkipSilenceEnabled) },
+                    label = { Text(stringResource(R.string.skip_silence_title)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.GraphicEq,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (isSkipSilenceEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    modifier = Modifier.testTag("chip_player_skip_silence")
+                )
+            }
+            if (onToggleVoiceBoost != null) {
+                FilterChip(
+                    selected = isVoiceBoostEnabled,
+                    onClick = { onToggleVoiceBoost(!isVoiceBoostEnabled) },
+                    label = { Text(stringResource(R.string.voice_boost_title)) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.RecordVoiceOver,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                            tint = if (isVoiceBoostEnabled) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary
+                        )
+                    },
+                    modifier = Modifier.testTag("chip_player_voice_boost")
                 )
             }
             val activePresetLabel = eqPresets.find { it.key == activeEqPreset }?.labelResId?.let { stringResource(it) } ?: activeEqPreset

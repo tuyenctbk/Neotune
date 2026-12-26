@@ -28,11 +28,32 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     val audioComfortManager = com.easeaudio.data.AudioComfortManager.getInstance(application)
     private var onlineDiscoveryJob: Job? = null
 
-    // Audio Comfort & Habits flows
+    // Audio Comfort, Pro Audio & Habits flows
     val isVolumeSafetyEnabled: StateFlow<Boolean> = audioComfortManager.isVolumeSafetyEnabled
     val isNightAudioModeEnabled: StateFlow<Boolean> = audioComfortManager.isNightAudioModeEnabled
+    val isSkipSilenceEnabled: StateFlow<Boolean> = audioComfortManager.isSkipSilenceEnabled
+    val isVoiceBoostEnabled: StateFlow<Boolean> = audioComfortManager.isVoiceBoostEnabled
+    val skipBackSeconds: StateFlow<Int> = audioComfortManager.skipBackSeconds
+    val skipForwardSeconds: StateFlow<Int> = audioComfortManager.skipForwardSeconds
     val todayListeningMinutes: StateFlow<Int> = audioComfortManager.todayListeningMinutes
     val currentStreakDays: StateFlow<Int> = audioComfortManager.currentStreakDays
+    val last7DaysListening: StateFlow<List<com.easeaudio.data.DailyListeningEntry>> = audioComfortManager.last7DaysListening
+
+    fun setSkipSilenceEnabled(enabled: Boolean) {
+        playerManager.setSkipSilenceEnabled(enabled)
+    }
+
+    fun setVoiceBoostEnabled(enabled: Boolean) {
+        playerManager.setVoiceBoostEnabled(enabled)
+    }
+
+    fun setSkipBackSeconds(seconds: Int) {
+        playerManager.setSkipBackSeconds(seconds)
+    }
+
+    fun setSkipForwardSeconds(seconds: Int) {
+        playerManager.setSkipForwardSeconds(seconds)
+    }
 
     fun toggleVolumeSafety() {
         val next = !audioComfortManager.isVolumeSafetyEnabled.value
@@ -90,7 +111,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     val currentLyrics: StateFlow<SongLyrics?> = playerManager.currentLyrics
     val isLoadingLyrics: StateFlow<Boolean> = playerManager.isLoadingLyrics
 
-    private val _curatedAudiophileStations = MutableStateFlow<List<RadioStation>>(CuratedStationsService.defaultCuratedStations)
+    private val _curatedAudiophileStations = MutableStateFlow<List<RadioStation>>(emptyList())
     val curatedAudiophileStations: StateFlow<List<RadioStation>> = _curatedAudiophileStations.asStateFlow()
 
     fun fetchLyricsForCurrentTrack() {
@@ -114,8 +135,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private val _currentEpisodesList = MutableStateFlow<List<PodcastEpisode>>(emptyList())
     val currentEpisodesList: StateFlow<List<PodcastEpisode>> = _currentEpisodesList.asStateFlow()
 
-    private val _currentEpisode = MutableStateFlow<PodcastEpisode?>(null)
-    val currentEpisode: StateFlow<PodcastEpisode?> = _currentEpisode.asStateFlow()
+    val currentEpisode: StateFlow<PodcastEpisode?> = playerManager.currentPodcastEpisode
+    val upNextQueue: StateFlow<List<com.easeaudio.data.QueuedEpisode>> = playerManager.upNextQueue
+    val isAutoAdvanceEnabled: StateFlow<Boolean> = playerManager.isAutoAdvanceEnabled
 
     private val _isLoadingEpisodes = MutableStateFlow(false)
     val isLoadingEpisodes: StateFlow<Boolean> = _isLoadingEpisodes.asStateFlow()
@@ -133,9 +155,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             try {
                 val episodes = PodcastEpisodeService.fetchEpisodes(show, maxEpisodes = 1000)
                 _currentEpisodesList.value = episodes
-                if (_currentEpisode.value == null && episodes.isNotEmpty()) {
-                    _currentEpisode.value = episodes.firstOrNull()
-                }
+                playerManager.updateShowEpisodes(episodes)
             } catch (e: Exception) {
                 android.util.Log.e("RadioViewModel", "Failed to load episodes: ${e.message}")
             } finally {
@@ -145,11 +165,59 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playEpisode(show: RadioStation, episode: PodcastEpisode) {
-        _currentEpisode.value = episode
         playerManager.playPodcastEpisode(show, episode)
         viewModelScope.launch {
             repository.recordStationListened(show)
             snackbarMessage.emit(getApplication<Application>().getString(R.string.playing_episode_format, episode.title))
+        }
+    }
+
+    fun enqueueEpisode(show: RadioStation, episode: PodcastEpisode) {
+        val added = playerManager.enqueueEpisode(show, episode)
+        viewModelScope.launch {
+            val msgRes = if (added) R.string.queue_added_format else R.string.queue_already_added
+            val msg = if (added) {
+                getApplication<Application>().getString(msgRes, episode.title)
+            } else {
+                getApplication<Application>().getString(msgRes)
+            }
+            snackbarMessage.emit(msg)
+        }
+    }
+
+    fun playEpisodeNext(show: RadioStation, episode: PodcastEpisode) {
+        playerManager.playEpisodeNext(show, episode)
+        viewModelScope.launch {
+            snackbarMessage.emit(getApplication<Application>().getString(R.string.queue_play_next_format, episode.title))
+        }
+    }
+
+    fun removeQueuedEpisode(episodeId: String) {
+        playerManager.removeQueuedEpisode(episodeId)
+    }
+
+    fun moveQueuedEpisodeUp(index: Int) {
+        playerManager.moveQueuedEpisodeUp(index)
+    }
+
+    fun moveQueuedEpisodeDown(index: Int) {
+        playerManager.moveQueuedEpisodeDown(index)
+    }
+
+    fun clearUpNextQueue() {
+        playerManager.clearUpNextQueue()
+        viewModelScope.launch {
+            snackbarMessage.emit(getApplication<Application>().getString(R.string.queue_cleared))
+        }
+    }
+
+    fun setAutoAdvanceEnabled(enabled: Boolean) {
+        playerManager.setAutoAdvanceEnabled(enabled)
+    }
+
+    fun playNextInQueue() {
+        if (!playerManager.playNextInUpNextQueue()) {
+            playNextStation()
         }
     }
 
@@ -159,56 +227,13 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private val _selectedCountry = MutableStateFlow("Global")
     val selectedCountry: StateFlow<String> = _selectedCountry.asStateFlow()
 
-    // ---- Country Discovery ----
+    // ---- Country Discovery (live from RadioBrowser API, zero hardcoded lists) ----
 
-    /** Fallback countries shown instantly while the API call loads (sorted by station count desc) */
-    private val fallbackCountries = listOf(
-        CountryDisplay("Global",         "🌐", "",   50000, "> 50k Radio stations"),
-        CountryDisplay("United States",  "🇺🇸", "US", 5000,  "> 5,000 Radio stations"),
-        CountryDisplay("Germany",        "🇩🇪", "DE", 3000,  "> 3,000 Radio stations"),
-        CountryDisplay("United Kingdom", "🇬🇧", "GB", 2000,  "> 2,000 Radio stations"),
-        CountryDisplay("France",         "🇫🇷", "FR", 2000,  "> 2,000 Radio stations"),
-        CountryDisplay("Spain",          "🇪🇸", "ES", 1000,  "> 1,000 Radio stations"),
-        CountryDisplay("Italy",          "🇮🇹", "IT", 1000,  "> 1,000 Radio stations"),
-        CountryDisplay("Canada",         "🇨🇦", "CA", 800,   "> 800 Radio stations"),
-        CountryDisplay("Brazil",         "🇧🇷", "BR", 800,   "> 800 Radio stations"),
-        CountryDisplay("Australia",      "🇦🇺", "AU", 500,   "> 500 Radio stations"),
-        CountryDisplay("Mexico",         "🇲🇽", "MX", 500,   "> 500 Radio stations"),
-        CountryDisplay("Argentina",      "🇦🇷", "AR", 400,   "> 400 Radio stations"),
-        CountryDisplay("Netherlands",    "🇳🇱", "NL", 400,   "> 400 Radio stations"),
-        CountryDisplay("Poland",         "🇵🇱", "PL", 400,   "> 400 Radio stations"),
-        CountryDisplay("Ukraine",        "🇺🇦", "UA", 300,   "> 300 Radio stations"),
-        CountryDisplay("Switzerland",    "🇨🇭", "CH", 300,   "> 300 Radio stations"),
-        CountryDisplay("Austria",        "🇦🇹", "AT", 300,   "> 300 Radio stations"),
-        CountryDisplay("Belgium",        "🇧🇪", "BE", 300,   "> 300 Radio stations"),
-        CountryDisplay("Turkey",         "🇹🇷", "TR", 200,   "> 200 Radio stations"),
-        CountryDisplay("Sweden",         "🇸🇪", "SE", 200,   "> 200 Radio stations"),
-        CountryDisplay("Japan",          "🇯🇵", "JP", 200,   "> 200 Radio stations"),
-        CountryDisplay("India",          "🇮🇳", "IN", 200,   "> 200 Radio stations"),
-        CountryDisplay("Norway",         "🇳🇴", "NO", 150,   "> 150 Radio stations"),
-        CountryDisplay("Czech Republic", "🇨🇿", "CZ", 150,   "> 150 Radio stations"),
-        CountryDisplay("Portugal",       "🇵🇹", "PT", 150,   "> 150 Radio stations"),
-        CountryDisplay("Greece",         "🇬🇷", "GR", 150,   "> 150 Radio stations"),
-        CountryDisplay("Ireland",        "🇮🇪", "IE", 100,   "> 100 Radio stations"),
-        CountryDisplay("Chile",          "🇨🇱", "CL", 100,   "> 100 Radio stations"),
-        CountryDisplay("Colombia",       "🇨🇴", "CO", 100,   "> 100 Radio stations"),
-        CountryDisplay("South Africa",   "🇿🇦", "ZA", 100,   "> 100 Radio stations"),
-        CountryDisplay("New Zealand",    "🇳🇿", "NZ", 80,    "> 80 Radio stations"),
-        CountryDisplay("Saudi Arabia",   "🇸🇦", "SA", 50,    "~50 Radio stations"),
-        CountryDisplay("Indonesia",      "🇮🇩", "ID", 50,    "> 50 Radio stations"),
-        CountryDisplay("United Arab Emirates", "🇦🇪", "AE", 40, "~40 Radio stations"),
-        CountryDisplay("Thailand",       "🇹🇭", "TH", 40,    "> 40 Radio stations"),
-        CountryDisplay("Qatar",          "🇶🇦", "QA", 30,    "~30 Radio stations"),
-        CountryDisplay("Philippines",    "🇵🇭", "PH", 30,    "> 30 Radio stations"),
-        CountryDisplay("Malaysia",       "🇲🇾", "MY", 30,    "> 30 Radio stations"),
-        CountryDisplay("Israel",         "🇮🇱", "IL", 30,    "~30 Radio stations"),
-        CountryDisplay("Singapore",      "🇸🇬", "SG", 20,    "~20 Radio stations"),
-        CountryDisplay("South Korea",    "🇰🇷", "KR", 20,    "~20 Radio stations"),
-        CountryDisplay("Nigeria",        "🇳🇬", "NG", 20,    "~20 Radio stations"),
-        CountryDisplay("Egypt",          "🇪🇬", "EG", 15,    "~15 Radio stations")
+    private val initialGlobalCountry = listOf(
+        CountryDisplay("Global", "🌐", "", 0, "")
     )
 
-    private val _availableCountries = MutableStateFlow(fallbackCountries)
+    private val _availableCountries = MutableStateFlow(initialGlobalCountry)
     val availableCountries: StateFlow<List<CountryDisplay>> = _availableCountries.asStateFlow()
 
     val isLoadingCountries: StateFlow<Boolean>
@@ -222,23 +247,20 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 val apiData = com.easeaudio.data.RadioBrowserService.fetchCountries()
                 if (apiData.isEmpty()) return@launch
 
-                // Build the Global entry first (always at top)
+                val app = getApplication<Application>()
+                val totalStations = apiData.sumOf { it.third }
                 val globalEntry = CountryDisplay(
                     name = "Global",
                     flag = "🌐",
                     code = "",
-                    stationCount = apiData.sumOf { it.third },
-                    stationCountText = getApplication<Application>().getString(R.string.radio_stations_count_text)
+                    stationCount = totalStations,
+                    stationCountText = app.getString(R.string.stations_count_format, "%,d".format(totalStations))
                 )
 
-                // Convert API triples -> CountryDisplay, sorted by stationCount descending
                 val discovered = apiData
                     .map { (name, isoCode, count) ->
                         val flag = com.easeaudio.data.RadioBrowserService.isoToFlagEmoji(isoCode)
-                        val countText = when {
-                            count >= 1000 -> "${"%,d".format(count)} Radio stations"
-                            else          -> "$count Radio stations"
-                        }
+                        val countText = app.getString(R.string.stations_count_format, "%,d".format(count))
                         CountryDisplay(
                             name = name,
                             flag = flag,
@@ -252,8 +274,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 _availableCountries.value = listOf(globalEntry) + discovered
                 android.util.Log.i("RadioViewModel", "Country list updated: ${discovered.size} countries discovered.")
             } catch (e: Exception) {
-                android.util.Log.w("RadioViewModel", "discoverCountries failed, keeping fallback: ${e.message}")
-                // Keep fallback list — no UI disruption
+                android.util.Log.w("RadioViewModel", "discoverCountries failed: ${e.message}")
             } finally {
                 _isLoadingCountries.value = false
             }
@@ -261,7 +282,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val availableGenres = listOf(
-        GenreDisplay("All", R.string.genre_all),
+        GenreDisplay("All", R.string.all),
         GenreDisplay("80s & 90s", R.string.genre_80s_90s),
         GenreDisplay("News & Talk", R.string.genre_news_talk),
         GenreDisplay("Lo-Fi & Chill", R.string.lofi_chill),
@@ -279,7 +300,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     )
 
     val availablePodcastTopics = listOf(
-        GenreDisplay("All", R.string.genre_all),
+        GenreDisplay("All", R.string.all),
         GenreDisplay("Technology", R.string.topic_technology),
         GenreDisplay("True Crime", R.string.topic_true_crime),
         GenreDisplay("Business", R.string.topic_business),
@@ -332,8 +353,6 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         val failedIds: Set<String>,
         val filterConfig: com.easeaudio.data.StationFilterConfig
     )
-
-    private val defaultStationIds = setOf("bbc_world_service", "jazz_groove", "lofi_girl_radio")
 
     private val filterStateFlow = combine(
         combine(_searchQuery, _selectedGenre, _selectedCountry) { q, g, c -> Triple(q, g, c) },
@@ -636,18 +655,6 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
 
-    companion object {
-        val defaultPopularStation = RadioStation(
-            id = "101_smooth_jazz",
-            name = "101 SMOOTH JAZZ",
-            genre = "Jazz & Blues",
-            country = "The United States Of America",
-            streamUrl = "https://stream.zeno.fm/f3wvbbqmdg8uv",
-            imageUrl = "https://images.unsplash.com/photo-1511192336575-5a79af67a629?auto=format&fit=crop&w=600&q=80",
-            bitrate = "128 kbps"
-        )
-    }
-
     fun autoResumeLastPlayedStation() {
         viewModelScope.launch {
             try {
@@ -946,8 +953,46 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         val listenLaterItems: List<com.easeaudio.data.ListenLaterItem>,
         // OPT-D: curatedAudiophileStations included here so homeUiState reacts
         // reactively when the curated list updates (instead of reading .value snapshot).
-        val curatedAudiophileStations: List<RadioStation>
+        val curatedAudiophileStations: List<RadioStation>,
+        val upNextQueue: List<com.easeaudio.data.QueuedEpisode>,
+        val isAutoAdvanceEnabled: Boolean
     )
+
+    private data class ComfortAndProAudio(
+        val isVolumeSafetyEnabled: Boolean,
+        val isNightAudioModeEnabled: Boolean,
+        val todayListeningMinutes: Int,
+        val currentStreakDays: Int,
+        val last7DaysListening: List<com.easeaudio.data.DailyListeningEntry>,
+        val isSkipSilenceEnabled: Boolean,
+        val isVoiceBoostEnabled: Boolean,
+        val skipBackSeconds: Int,
+        val skipForwardSeconds: Int
+    )
+
+    private val comfortAndProAudio: Flow<ComfortAndProAudio> = combine(
+        combine(isVolumeSafetyEnabled, isNightAudioModeEnabled, todayListeningMinutes, currentStreakDays, last7DaysListening) {
+            safety, night, today, streak, weekly ->
+            listOf<Any?>(safety, night, today, streak, weekly)
+        },
+        combine(isSkipSilenceEnabled, isVoiceBoostEnabled, skipBackSeconds, skipForwardSeconds) {
+            skipSil, voiceBoost, backSec, fwdSec ->
+            listOf<Any?>(skipSil, voiceBoost, backSec, fwdSec)
+        }
+    ) { habits, pro ->
+        @Suppress("UNCHECKED_CAST")
+        ComfortAndProAudio(
+            isVolumeSafetyEnabled = habits[0] as Boolean,
+            isNightAudioModeEnabled = habits[1] as Boolean,
+            todayListeningMinutes = habits[2] as Int,
+            currentStreakDays = habits[3] as Int,
+            last7DaysListening = habits[4] as List<com.easeaudio.data.DailyListeningEntry>,
+            isSkipSilenceEnabled = pro[0] as Boolean,
+            isVoiceBoostEnabled = pro[1] as Boolean,
+            skipBackSeconds = pro[2] as Int,
+            skipForwardSeconds = pro[3] as Int
+        )
+    }
 
     val homeUiState: StateFlow<HomeUiState> = combine(
         combine(
@@ -983,8 +1028,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             isAutoScreensaverEnabled,
             combine(showAppearanceDialog, showAttributionDialog, listenLaterItems, curatedAudiophileStations) {
                 app, attr, later, curated -> listOf<Any?>(app, attr, later, curated)
-            }
-        ) { boost, autoPlay, autoScreensaver, dialogs ->
+            },
+            combine(upNextQueue, isAutoAdvanceEnabled) { q, autoAdv -> q to autoAdv }
+        ) { boost, autoPlay, autoScreensaver, dialogs, queuePair ->
             @Suppress("UNCHECKED_CAST")
             SettingsData(
                 isAudioBoosterEnabled      = boost,
@@ -993,7 +1039,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 showAppearanceDialog       = dialogs[0] as Boolean,
                 showAttributionDialog      = dialogs[1] as Boolean,
                 listenLaterItems           = dialogs[2] as List<com.easeaudio.data.ListenLaterItem>,
-                curatedAudiophileStations  = dialogs[3] as List<RadioStation>
+                curatedAudiophileStations  = dialogs[3] as List<RadioStation>,
+                upNextQueue                = queuePair.first,
+                isAutoAdvanceEnabled       = queuePair.second
             )
         },
         combine(
@@ -1001,9 +1049,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             playbackDetail,
             dialogState,
             discoveryState,
-            combine(isVolumeSafetyEnabled, isNightAudioModeEnabled, todayListeningMinutes, currentStreakDays) { safety, night, today, streak ->
-                listOf<Any?>(safety, night, today, streak)
-            }
+            comfortAndProAudio
         ) { ps, pd, ds, disc, comfort ->
             listOf<Any?>(ps, pd, ds, disc, comfort)
         }
@@ -1013,7 +1059,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         val pd = stateGroups[1] as PlaybackDetail
         val ds = stateGroups[2] as DialogState
         val disc = stateGroups[3] as DiscoveryState
-        val comfort = stateGroups[4] as List<Any?>
+        val comfort = stateGroups[4] as ComfortAndProAudio
 
         HomeUiState(
             stations                  = stationData.stations,
@@ -1030,19 +1076,26 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             currentEpisodesList       = metaData.currentEpisodesList,
             currentEpisode            = metaData.currentEpisode,
             isLoadingEpisodes         = configData.isLoadingEpisodes,
+            upNextQueue               = settingsData.upNextQueue,
+            isAutoAdvanceEnabled      = settingsData.isAutoAdvanceEnabled,
             networkStatus             = configData.networkStatus,
             remoteConfig              = configData.remoteConfig,
             isBatterySaverEnabled     = configData.isBatterySaverEnabled,
             selectedLauncherIcon      = configData.selectedLauncherIcon,
             isAudioBoosterEnabled     = settingsData.isAudioBoosterEnabled,
+            isSkipSilenceEnabled      = comfort.isSkipSilenceEnabled,
+            isVoiceBoostEnabled       = comfort.isVoiceBoostEnabled,
+            skipBackSeconds           = comfort.skipBackSeconds,
+            skipForwardSeconds        = comfort.skipForwardSeconds,
             isAutoPlayOnStartupEnabled = settingsData.isAutoPlayOnStartupEnabled,
             isAutoScreensaverEnabled  = settingsData.isAutoScreensaverEnabled,
             showAppearanceDialog      = settingsData.showAppearanceDialog,
             showAttributionDialog     = settingsData.showAttributionDialog,
-            isVolumeSafetyEnabled     = comfort[0] as Boolean,
-            isNightAudioModeEnabled   = comfort[1] as Boolean,
-            todayListeningMinutes     = comfort[2] as Int,
-            currentStreakDays         = comfort[3] as Int,
+            isVolumeSafetyEnabled     = comfort.isVolumeSafetyEnabled,
+            isNightAudioModeEnabled   = comfort.isNightAudioModeEnabled,
+            todayListeningMinutes     = comfort.todayListeningMinutes,
+            currentStreakDays         = comfort.currentStreakDays,
+            last7DaysListening        = comfort.last7DaysListening,
             // Player state (from typed PlayerSnapshot)
             currentStation            = ps.currentStation,
             isPlaying                 = ps.isPlaying,
@@ -1093,7 +1146,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         HomeUiState(
             availableGenres = availableGenres,
             availablePodcastTopics = availablePodcastTopics,
-            availableCountries = fallbackCountries
+            availableCountries = initialGlobalCountry
         )
     )
 
@@ -1279,13 +1332,13 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 _isLoadingEpisodes.value = true
                 val episodes = PodcastEpisodeService.fetchEpisodes(station, maxEpisodes = 1000)
                 _currentEpisodesList.value = episodes
+                playerManager.updateShowEpisodes(episodes)
                 _isLoadingEpisodes.value = false
 
-                val targetEpisode = _currentEpisode.value?.takeIf { ep -> episodes.any { it.id == ep.id } }
+                val targetEpisode = currentEpisode.value?.takeIf { ep -> episodes.any { it.id == ep.id } }
                     ?: episodes.firstOrNull()
 
                 if (targetEpisode != null) {
-                    _currentEpisode.value = targetEpisode
                     playerManager.playPodcastEpisode(station, targetEpisode)
                     repository.recordStationListened(station)
                 } else {
@@ -1382,14 +1435,15 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
 
     fun addCustomStation(name: String, streamUrl: String, genre: String) {
         viewModelScope.launch {
+            val app = getApplication<Application>()
             val station = RadioStation(
                 id = "custom_" + UUID.randomUUID().toString(),
-                name = name.ifBlank { "My Custom Stream" },
-                genre = genre.ifBlank { "Custom" },
-                country = "Personal",
+                name = name.ifBlank { app.getString(R.string.default_custom_stream_name) },
+                genre = genre.ifBlank { app.getString(R.string.custom) },
+                country = app.getString(R.string.country_personal),
                 streamUrl = streamUrl,
-                imageUrl = "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=600&q=80",
-                bitrate = "Custom Stream",
+                imageUrl = "",
+                bitrate = app.getString(R.string.custom_stream_bitrate),
                 codec = "HTTP Live",
                 isCustom = true
             )
@@ -1403,10 +1457,13 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun playNextStation() {
-        val currentEpisodes = _currentEpisodesList.value
-        val curEp = _currentEpisode.value
         val currentShow = playerManager.currentStation.value
-        if (_selectedTab.value == com.easeaudio.ui.screens.HomeTab.Podcast && currentEpisodes.isNotEmpty() && curEp != null && currentShow != null) {
+        if (currentShow?.isPodcast == true && playerManager.playNextInUpNextQueue()) {
+            return
+        }
+        val currentEpisodes = _currentEpisodesList.value
+        val curEp = currentEpisode.value
+        if (currentShow?.isPodcast == true && currentEpisodes.isNotEmpty() && curEp != null) {
             val curIdx = currentEpisodes.indexOfFirst { it.id == curEp.id }
             if (curIdx != -1 && curIdx < currentEpisodes.size - 1) {
                 val nextEp = currentEpisodes[curIdx + 1]
@@ -1420,9 +1477,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
 
     fun playPreviousStation() {
         val currentEpisodes = _currentEpisodesList.value
-        val curEp = _currentEpisode.value
+        val curEp = currentEpisode.value
         val currentShow = playerManager.currentStation.value
-        if (_selectedTab.value == com.easeaudio.ui.screens.HomeTab.Podcast && currentEpisodes.isNotEmpty() && curEp != null && currentShow != null) {
+        if (currentShow?.isPodcast == true && currentEpisodes.isNotEmpty() && curEp != null) {
             val curIdx = currentEpisodes.indexOfFirst { it.id == curEp.id }
             if (curIdx > 0) {
                 val prevEp = currentEpisodes[curIdx - 1]
@@ -1491,16 +1548,11 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         restoreBackup(stations = stations)
     }
 
-    fun restoreBackup(
-        stations: List<RadioStation>,
-        listenLater: List<RadioStation> = emptyList(),
-        eqPreset: String? = null,
-        eqBands: List<Float>? = null,
-        sleepFadeSeconds: Int? = null
-    ) {
+    fun restoreBackupV3(payload: com.easeaudio.data.BackupPayloadV3) {
         viewModelScope.launch {
+            val appCtx = getApplication<Application>()
             val currentFavIds = repository.getFavoriteStations().first().map { it.id }.toMutableSet()
-            stations.forEach { station ->
+            payload.stations.forEach { station ->
                 repository.addCustomStation(station)
                 if (station.isFavorite && station.id !in currentFavIds) {
                     repository.toggleFavorite(station.copy(isFavorite = false))
@@ -1508,24 +1560,74 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                 }
             }
             val currentLaterIds = repository.getListenLaterItems().first().map { it.id }.toMutableSet()
-            listenLater.forEach { item ->
+            payload.listenLater.forEach { item ->
                 if (item.id !in currentLaterIds) {
                     repository.toggleListenLater(item)
                     currentLaterIds.add(item.id)
                 }
             }
-            if (eqPreset == "Custom" && !eqBands.isNullOrEmpty()) {
-                playerManager.setCustomEqBands(eqBands)
-            } else if (!eqPreset.isNullOrBlank()) {
-                playerManager.setEqPreset(eqPreset)
+            if (payload.eqPreset == "Custom" && !payload.eqBandGains.isNullOrEmpty()) {
+                playerManager.setCustomEqBands(payload.eqBandGains)
+            } else if (!payload.eqPreset.isNullOrBlank()) {
+                playerManager.setEqPreset(payload.eqPreset)
             }
-            if (sleepFadeSeconds != null && sleepFadeSeconds in 0..60) {
-                playerManager.setSleepFadeOutSeconds(sleepFadeSeconds)
+            payload.sleepFadeOutSeconds?.let { fadeSec ->
+                if (fadeSec in 0..60) playerManager.setSleepFadeOutSeconds(fadeSec)
             }
+            payload.skipSilenceEnabled?.let { playerManager.setSkipSilenceEnabled(it) }
+            payload.voiceBoostEnabled?.let { playerManager.setVoiceBoostEnabled(it) }
+            payload.skipBackSeconds?.let { playerManager.setSkipBackSeconds(it) }
+            payload.skipForwardSeconds?.let { playerManager.setSkipForwardSeconds(it) }
+
+            if (payload.podcastProgress.isNotEmpty() || payload.finishedEpisodeIds.isNotEmpty()) {
+                com.easeaudio.data.PodcastProgressManager.restoreBackupProgress(
+                    context = appCtx,
+                    progressItems = payload.podcastProgress,
+                    finishedIds = payload.finishedEpisodeIds
+                )
+            }
+
+            payload.alarmConfig?.let { alarm ->
+                com.easeaudio.alarm.RadioAlarmManager.setAlarm(
+                    context = appCtx,
+                    enabled = alarm.enabled,
+                    hour = alarm.hour,
+                    minute = alarm.minute,
+                    stationId = alarm.stationId,
+                    stationName = alarm.stationName,
+                    stationUrl = alarm.stationUrl,
+                    repeatDays = alarm.repeatDays,
+                    fadeInSeconds = alarm.fadeInSeconds
+                )
+            }
+
             refreshStations()
-            val totalRestored = stations.size + listenLater.size
-            snackbarMessage.emit(getApplication<Application>().getString(R.string.imported_stations_format, totalRestored))
+            snackbarMessage.emit(
+                appCtx.getString(
+                    R.string.backup_restore_v3_success,
+                    payload.totalLibraryItems,
+                    payload.totalPodcastRecords
+                )
+            )
         }
+    }
+
+    fun restoreBackup(
+        stations: List<RadioStation>,
+        listenLater: List<RadioStation> = emptyList(),
+        eqPreset: String? = null,
+        eqBands: List<Float>? = null,
+        sleepFadeSeconds: Int? = null
+    ) {
+        restoreBackupV3(
+            com.easeaudio.data.BackupPayloadV3(
+                stations = stations,
+                listenLater = listenLater,
+                eqPreset = eqPreset,
+                eqBandGains = eqBands,
+                sleepFadeOutSeconds = sleepFadeSeconds
+            )
+        )
     }
 
     override fun onCleared() {

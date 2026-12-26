@@ -15,6 +15,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -75,9 +77,15 @@ fun StationCard(
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
     val activeAccent = MaterialTheme.colorScheme.primary
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
     val focusScale by animateFloatAsState(
-        targetValue = if (isFocused) 1.06f else 1.0f,
-        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessLow),
+        targetValue = when {
+            isPressed -> 0.975f
+            isFocused -> 1.05f
+            else -> 1.0f
+        },
+        animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy, stiffness = Spring.StiffnessMediumLow),
         label = "station_card_focus_scale"
     )
 
@@ -120,6 +128,8 @@ fun StationCard(
                 )
                 .clip(RoundedCornerShape(18.dp))
                 .combinedClickable(
+                    interactionSource = interactionSource,
+                    indication = ripple(color = activeAccent.copy(alpha = 0.25f)),
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onSelect()
@@ -295,7 +305,7 @@ fun StationCard(
                                 modifier = Modifier.fillMaxWidth(),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                val genreText = station.genre.ifBlank { "Radio" }
+                                val genreText = station.genre.ifBlank { stringResource(R.string.nav_radio) }
                                 Text(
                                     text = genreText,
                                     style = MaterialTheme.typography.bodySmall.copy(
@@ -442,7 +452,7 @@ fun StationCard(
                     val shareText = context.getString(R.string.share_station_format, station.name, station.genre, station.streamUrl)
                     val shareIntent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "Listen to ${station.name}")
+                        putExtra(Intent.EXTRA_SUBJECT, station.name)
                         putExtra(Intent.EXTRA_TEXT, shareText)
                     }
                     context.startActivity(Intent.createChooser(shareIntent, context.getString(R.string.share_station)))
@@ -476,4 +486,79 @@ private fun rememberStationCardGlow(isActive: Boolean): Float {
     )
     return glowPulse
 }
+
+@Composable
+fun StationCardShimmerPlaceholder(modifier: Modifier = Modifier) {
+    val infiniteTransition = rememberInfiniteTransition(label = "station_shimmer")
+    val shimmerOffset by infiniteTransition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1000f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = FastOutSlowInEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_x"
+    )
+    val baseColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f)
+    val highlightColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.85f)
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(baseColor, highlightColor, baseColor),
+        start = androidx.compose.ui.geometry.Offset(shimmerOffset - 320f, 0f),
+        end = androidx.compose.ui.geometry.Offset(shimmerOffset, 0f)
+    )
+
+    Surface(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(18.dp))
+            .border(
+                width = 1.dp,
+                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                shape = RoundedCornerShape(18.dp)
+            ),
+        color = MaterialTheme.colorScheme.surface
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(68.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(shimmerBrush)
+            )
+            Spacer(modifier = Modifier.width(14.dp))
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.72f)
+                        .height(16.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(shimmerBrush)
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.46f)
+                        .height(12.dp)
+                        .clip(RoundedCornerShape(6.dp))
+                        .background(shimmerBrush)
+                )
+            }
+            Spacer(modifier = Modifier.width(12.dp))
+            Box(
+                modifier = Modifier
+                    .size(28.dp)
+                    .clip(androidx.compose.foundation.shape.CircleShape)
+                    .background(shimmerBrush)
+            )
+        }
+    }
+}
+
 

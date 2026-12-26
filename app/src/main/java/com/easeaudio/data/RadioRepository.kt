@@ -85,16 +85,12 @@ class RadioRepository(
                 genre = genre,
                 country = country
             )
-            val openShows = if (offset == 0) {
-                if (query.isBlank()) {
-                    PodcastIndexService.openPodcasting20Shows
-                } else {
-                    PodcastIndexService.searchOpenPodcasts(query, limit = 10)
-                }
+            val openShows = if (offset == 0 && query.isNotBlank()) {
+                PodcastIndexService.searchOpenPodcasts(query, limit = 10)
             } else {
                 emptyList()
             }
-            val mergedPodcasts = (openShows + result.podcasts).distinctBy { it.id }
+            val mergedPodcasts = (result.podcasts + openShows).distinctBy { it.id }
             val allItems = mergedPodcasts + result.liveRadioStations
             if (allItems.isNotEmpty()) {
                 dao.saveStationsToCache(allItems)
