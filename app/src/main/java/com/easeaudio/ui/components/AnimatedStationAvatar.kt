@@ -13,13 +13,8 @@ import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil.compose.AsyncImagePainter
-import coil.compose.SubcomposeAsyncImage
-import coil.compose.SubcomposeAsyncImageContent
-import coil.request.ImageRequest
 import com.easeaudio.util.StationLogoResolver
 
 /**
@@ -55,7 +50,6 @@ fun AnimatedStationAvatar(
     showVinylCenter: Boolean = false,
     enableRotation: Boolean = false
 ) {
-    val context = LocalContext.current
     val effectiveName = stationName.ifBlank { contentDescription ?: "" }
     val effectiveUrl = remember(imageUrl, effectiveName, genre) {
         val raw = imageUrl?.trim().orEmpty()
@@ -64,13 +58,6 @@ fun AnimatedStationAvatar(
         } else {
             StationLogoResolver.resolveStationLogo(effectiveName, "", "", genre).ifBlank { null }
         }
-    }
-
-    val imageRequest = remember(effectiveUrl) {
-        ImageRequest.Builder(context)
-            .data(effectiveUrl?.ifBlank { null })
-            .crossfade(true)
-            .build()
     }
 
     val activeScale = if (isPlaying) {
