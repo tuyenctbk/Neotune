@@ -54,27 +54,7 @@ import com.easeaudio.data.RadioStation
 
 fun resolveChaptersForEpisode(episode: PodcastEpisode): List<EpisodeChapter> {
     if (episode.chapters.isNotEmpty()) return episode.chapters
-    val parsed = com.easeaudio.data.PodcastEpisodeService.parseChaptersFromDescription(episode.description)
-    if (parsed.isNotEmpty()) return parsed
-
-    val durationMs = if (episode.durationMs > 0L) episode.durationMs else 15 * 60 * 1000L
-    val count = 4
-    val chapterDurationMs = durationMs / count
-    val defaultTitles = listOf(
-        "Introduction & Episode Preview",
-        "Key Topic & Deep Dive",
-        "Host Discussion & Insights",
-        "Summary & Takeaways"
-    )
-    return defaultTitles.mapIndexed { index, title ->
-        val startMs = index * chapterDurationMs
-        val durMins = chapterDurationMs / 1000L / 60L
-        EpisodeChapter(
-            title = title,
-            startTimeMs = startMs,
-            durationText = "${durMins}m"
-        )
-    }
+    return com.easeaudio.data.PodcastEpisodeService.parseChaptersFromDescription(episode.description)
 }
 
 private fun sharePodcastEpisode(context: Context, show: RadioStation, episode: PodcastEpisode) {
@@ -1105,109 +1085,104 @@ fun PodcastEpisodeDetailView(
             }
         }
 
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Column {
+        if (chapters.isNotEmpty()) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
                     Text(
                         text = stringResource(R.string.chapters),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
-                    Text(
-                        text = stringResource(R.string.chapters_auto_generated),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                    )
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.chapter_count, chapters.size),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.primary,
+                            fontWeight = FontWeight.Bold
+                        )
+                    }
                 }
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.15f))
-                        .padding(horizontal = 8.dp, vertical = 2.dp)
-                ) {
-                    Text(
-                        text = stringResource(R.string.chapter_count, chapters.size),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-            }
 
-            Spacer(modifier = Modifier.height(12.dp))
+                Spacer(modifier = Modifier.height(12.dp))
 
-            chapters.forEachIndexed { idx, chapter ->
-                val isActive = idx == activeChapterIndex
+                chapters.forEachIndexed { idx, chapter ->
+                    val isActive = idx == activeChapterIndex
 
-                Surface(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 4.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable {
-                            if (!isSelected) {
-                                onSelectEpisode(episode)
-                            }
-                            onSeek(chapter.startTimeMs)
-                            Toast.makeText(context, context.getString(R.string.seeking_to, chapter.title), Toast.LENGTH_SHORT).show()
-                        }
-                        .border(
-                            width = if (isActive) 1.dp else 0.dp,
-                            color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
-                            shape = RoundedCornerShape(10.dp)
-                        ),
-                    color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent
-                ) {
-                    Row(
+                    Surface(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 10.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(vertical = 4.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .clickable {
+                                if (!isSelected) {
+                                    onSelectEpisode(episode)
+                                }
+                                onSeek(chapter.startTimeMs)
+                                Toast.makeText(context, context.getString(R.string.seeking_to, chapter.title), Toast.LENGTH_SHORT).show()
+                            }
+                            .border(
+                                width = if (isActive) 1.dp else 0.dp,
+                                color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.5f) else Color.Transparent,
+                                shape = RoundedCornerShape(10.dp)
+                            ),
+                        color = if (isActive) MaterialTheme.colorScheme.primary.copy(alpha = 0.08f) else Color.Transparent
                     ) {
-                        Box(
+                        Row(
                             modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .background(if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
-                            contentAlignment = Alignment.Center
+                                .fillMaxWidth()
+                                .padding(horizontal = 10.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Icon(
-                                imageVector = if (isActive && isEpisodePlaying) Icons.AutoMirrored.Filled.VolumeUp else Icons.Filled.PlayArrow,
-                                contentDescription = null,
-                                tint = if (isActive) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .background(if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (isActive && isEpisodePlaying) Icons.AutoMirrored.Filled.VolumeUp else Icons.Filled.PlayArrow,
+                                    contentDescription = null,
+                                    tint = if (isActive) MaterialTheme.colorScheme.background else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(16.dp)
+                                )
+                            }
 
-                        Spacer(modifier = Modifier.width(12.dp))
+                            Spacer(modifier = Modifier.width(12.dp))
 
-                        Column(modifier = Modifier.weight(1f)) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = chapter.title,
+                                    style = MaterialTheme.typography.bodyMedium.copy(
+                                        fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
+                                    ),
+                                    color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = stringResource(R.string.starts_at, formatDurationMs(chapter.startTimeMs)),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                                )
+                            }
+
                             Text(
-                                text = chapter.title,
-                                style = MaterialTheme.typography.bodyMedium.copy(
-                                    fontWeight = if (isActive) FontWeight.Bold else FontWeight.Medium
-                                ),
-                                color = if (isActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Spacer(modifier = Modifier.height(2.dp))
-                            Text(
-                                text = stringResource(R.string.starts_at, formatDurationMs(chapter.startTimeMs)),
-                                style = MaterialTheme.typography.bodySmall,
+                                text = chapter.durationText,
+                                style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
                             )
                         }
-
-                        Text(
-                            text = chapter.durationText,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                        )
                     }
                 }
             }

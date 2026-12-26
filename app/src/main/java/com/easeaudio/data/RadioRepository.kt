@@ -11,14 +11,10 @@ class RadioRepository(
     private val listenLaterDao: ListenLaterDao
 ) : IRadioRepository {
 
-    override val defaultStations = emptyList<RadioStation>()
-
     private fun sanitizeStation(station: RadioStation): RadioStation {
         val currentUrl = station.imageUrl.trim()
         val isBrokenOrIco = currentUrl.isBlank() ||
-                currentUrl.contains(".ico", ignoreCase = true) ||
-                currentUrl.contains("europe1.fr", ignoreCase = true) ||
-                com.easeaudio.util.StationLogoResolver.isKnownBroadcaster(station.name)
+                currentUrl.contains(".ico", ignoreCase = true)
 
         return if (isBrokenOrIco) {
             val resolved = com.easeaudio.util.StationLogoResolver.resolveStationLogo(
@@ -56,8 +52,17 @@ class RadioRepository(
             ).map { sanitizeStation(it) }
             if (onlineList.isNotEmpty()) {
                 dao.saveStationsToCache(onlineList)
+                onlineList
+            } else {
+                // Offline / unreachable fallback: retrieve cached stations from Room database
+                dao.getCachedStations(
+                    query = query,
+                    genre = genre,
+                    country = country,
+                    limit = limit,
+                    offset = offset
+                ).map { sanitizeStation(it) }
             }
-            onlineList
         } catch (e: Exception) {
             // Offline fallback: retrieve cached stations from Room database
             dao.getCachedStations(
@@ -95,7 +100,18 @@ class RadioRepository(
             if (allItems.isNotEmpty()) {
                 dao.saveStationsToCache(allItems)
             }
-            mergedPodcasts
+            if (mergedPodcasts.isNotEmpty()) {
+                mergedPodcasts
+            } else {
+                // Offline / unreachable fallback: retrieve cached podcasts from Room database
+                dao.getCachedStations(
+                    query = query,
+                    genre = genre,
+                    country = country,
+                    limit = limit,
+                    offset = offset
+                ).filter { it.isPodcast }.map { sanitizeStation(it) }
+            }
         } catch (e: Exception) {
             // Offline fallback: retrieve cached podcasts from Room database
             dao.getCachedStations(
@@ -204,6 +220,8 @@ class RadioRepository(
         val existing = dao.getStationById(station.id)
         val currentPlayCount = existing?.playCount ?: station.playCount
         val updated = station.copy(
+            isFavorite = existing?.isFavorite == true || station.isFavorite,
+            isCustom = existing?.isCustom == true || station.isCustom,
             lastListenedTimestamp = System.currentTimeMillis(),
             playCount = currentPlayCount + 1
         )

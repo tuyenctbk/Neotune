@@ -23,7 +23,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.easeaudio.R
 import com.easeaudio.data.RadioStation
-import kotlinx.coroutines.delay
 
 @Composable
 fun DiagnosticsDialog(
@@ -34,15 +33,6 @@ fun DiagnosticsDialog(
     totalDurationMs: Long,
     onDismiss: () -> Unit
 ) {
-    // Dynamic buffer timer ticker
-    var ticker by remember { mutableLongStateOf(0L) }
-    LaunchedEffect(isPlaying) {
-        while (isPlaying) {
-            delay(1000L)
-            ticker++
-        }
-    }
-
     Dialog(onDismissRequest = onDismiss) {
         Surface(
             shape = RoundedCornerShape(24.dp),
@@ -174,17 +164,17 @@ fun DiagnosticsDialog(
                     )
                     DiagnosticRow(
                         label = stringResource(R.string.diag_audio_codec),
-                        value = station?.codec?.ifBlank { "AAC / MP3" } ?: "AAC",
+                        value = station?.codec?.ifBlank { "—" } ?: "—",
                         icon = Icons.Filled.Audiotrack
                     )
                     DiagnosticRow(
                         label = stringResource(R.string.diag_bitrate),
-                        value = station?.bitrate?.ifBlank { "128 kbps" } ?: "128 kbps",
+                        value = station?.bitrate?.ifBlank { "—" } ?: "—",
                         icon = Icons.Filled.GraphicEq
                     )
                     DiagnosticRow(
                         label = stringResource(R.string.diag_playback_engine),
-                        value = "Media3 ExoPlayer v1.5",
+                        value = "Media3 ExoPlayer ${androidx.media3.common.MediaLibraryInfo.VERSION}",
                         icon = Icons.Filled.Memory
                     )
                     DiagnosticRow(

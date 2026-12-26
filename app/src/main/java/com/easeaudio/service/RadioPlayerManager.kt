@@ -198,9 +198,9 @@ class RadioPlayerManager(context: Context) {
 
     private var currentStationList: List<RadioStation> = emptyList()
 
-    private val stationFailureCounts = mutableMapOf<String, Int>()
-    private val nextCheckTime = mutableMapOf<String, Long>()
-    private val knownStations = mutableMapOf<String, RadioStation>()
+    private val stationFailureCounts = java.util.concurrent.ConcurrentHashMap<String, Int>()
+    private val nextCheckTime = java.util.concurrent.ConcurrentHashMap<String, Long>()
+    private val knownStations = java.util.concurrent.ConcurrentHashMap<String, RadioStation>()
     private var silentCheckJob: Job? = null
 
     val upNextQueueManager = com.easeaudio.data.UpNextQueueManager.getInstance(context)
@@ -1495,31 +1495,7 @@ class RadioPlayerManager(context: Context) {
                 }
             }
 
-            // 3. Known reliable network backups
-            val lowerName = station.name.lowercase()
-            if (lowerName.contains("xone")) {
-                val xoneBackup = "https://stream.zeno.fm/dnukwf7q3a0uv"
-                if (xoneBackup != failedUrl && xoneBackup != station.streamUrl) {
-                    return@withContext station.copy(streamUrl = xoneBackup)
-                }
-            }
-
-            if ((lowerName.contains("100 greatest") || lowerName.contains("greatest classical")) &&
-                (lowerName.contains("classical") || lowerName.contains("classic") || station.genre.contains("Classical", ignoreCase = true))
-            ) {
-                val classicalBackups = listOf(
-                    "https://stream.radioparadise.com/mellow-128.mp3",
-                    "https://strm112.1.fm/classical_mobile_mp3",
-                    "https://icecast.walmradio.com:8443/classical"
-                )
-                val activeBackup = classicalBackups.firstOrNull { it != failedUrl && it != station.streamUrl }
-                if (activeBackup != null) {
-                    Log.i(TAG, "Selected verified classical mirror for '${station.name}': $activeBackup")
-                    return@withContext station.copy(streamUrl = activeBackup)
-                }
-            }
-
-            // 4. Genre fallback: If specific station is down, find a working top station in the same genre
+            // 3. Genre fallback: If specific station is down, find a working top station in the same genre
             if (station.genre.isNotBlank() && station.genre != "General") {
                 val genreResults = com.easeaudio.data.RadioBrowserService.fetchTopStations(
                     limit = 5,
@@ -1589,33 +1565,6 @@ class RadioPlayerManager(context: Context) {
         var currentUrl = rawUrl.trim()
         if (currentUrl.startsWith("file:", ignoreCase = true) || currentUrl.startsWith("content:", ignoreCase = true)) {
             return@withContext currentUrl
-        }
-        
-        // Rewrite old/broken VOV (Voice of Vietnam) stream URLs on audio-lss.vov.vn to their working, live formats
-        if (currentUrl.contains("audio-lss.vov.vn", ignoreCase = true)) {
-            val vovMatch = Regex("""\b(vov\d+)\b""", RegexOption.IGNORE_CASE).find(currentUrl)
-            if (vovMatch != null) {
-                val channel = vovMatch.groupValues[1].lowercase()
-                currentUrl = "https://audio-lss.vov.vn/live/$channel.m3u8"
-                Log.d(TAG, "Rewrote old VOV stream URL to active live URL: $currentUrl")
-                return@withContext currentUrl
-            }
-        }
-
-        // Rewrite dead Zing MP3 (zmdcdn.me / zmp3) stream URLs (e.g. XONE FM, Chạm Radio, Zing Bolero) to active live streams
-        if (currentUrl.contains("zmdcdn.me", ignoreCase = true) || currentUrl.contains("zmp3", ignoreCase = true)) {
-            if (station?.name?.contains("xone", ignoreCase = true) == true || currentUrl.contains("e75e51f26db784e9dda6")) {
-                val activeXoneUrl = "https://stream.zeno.fm/dnukwf7q3a0uv"
-                Log.d(TAG, "Rewrote dead Zing MP3 XONE FM URL to active stream: $activeXoneUrl")
-                return@withContext activeXoneUrl
-            }
-        }
-        if (station?.name?.contains("xone fm", ignoreCase = true) == true &&
-            (currentUrl.isBlank() || currentUrl.contains("zmdcdn.me", ignoreCase = true) || currentUrl.contains("zmp3", ignoreCase = true))
-        ) {
-            val activeXoneUrl = "https://stream.zeno.fm/dnukwf7q3a0uv"
-            Log.d(TAG, "Directed XONE FM to verified active stream: $activeXoneUrl")
-            return@withContext activeXoneUrl
         }
 
         val lower = currentUrl.lowercase()
@@ -2016,6 +1965,7 @@ class RadioPlayerManager(context: Context) {
     }
 
     fun setVolume(newVolume: Float) {
+        alarmFadeInJob?.cancel()
         val comfortManager = com.easeaudio.data.AudioComfortManager.getInstance(context)
         val maxCap = if (comfortManager.isVolumeSafetyEnabled.value) {
             com.easeaudio.data.AudioComfortManager.VOLUME_SAFETY_CAP
@@ -2463,8 +2413,10 @@ class RadioPlayerManager(context: Context) {
         positionPollingJob?.cancel()
         positionPollingJob = scope.launch {
             var saveCounter = 0
+            var accumulatedListeningSec = 0
             while (isActive) {
-                delay(if (isBatterySaverMode) 3000L else 1000L)
+                val stepSec = if (isBatterySaverMode) 3 else 1
+                delay(stepSec * 1000L)
                 exoPlayer?.let { p ->
                     val pos = p.currentPosition.coerceAtLeast(0L)
                     _currentPosition.value = pos
@@ -2472,6 +2424,7 @@ class RadioPlayerManager(context: Context) {
                     _totalDuration.value = if (dur > 0L) dur else 0L
 
                     saveCounter++
+                    accumulatedListeningSec += stepSec
                     if (saveCounter % 3 == 0) {
                         val current = _currentStation.value
                         if (current != null && current.isPodcast && pos > 0L) {
@@ -2487,9 +2440,10 @@ class RadioPlayerManager(context: Context) {
                             )
                         }
                     }
-                    if (saveCounter % 10 == 0) {
-                        // Increment listening stats every 10 seconds of active playback
-                        com.easeaudio.data.AudioComfortManager.getInstance(context).addListeningTime(10)
+                    if (accumulatedListeningSec >= 10) {
+                        // Increment listening stats using actual elapsed seconds
+                        com.easeaudio.data.AudioComfortManager.getInstance(context).addListeningTime(accumulatedListeningSec)
+                        accumulatedListeningSec = 0
                     }
                 }
             }

@@ -3,8 +3,6 @@ package com.easeaudio.data
 import kotlinx.coroutines.flow.Flow
 
 interface IRadioRepository {
-    val defaultStations: List<RadioStation>
-
     fun getAllStations(): Flow<List<RadioStation>>
     
     suspend fun discoverOnlineStations(

@@ -411,9 +411,9 @@ object RadioBrowserService {
      * e.g. "US" -> 🇺🇸, "VN" -> 🇻🇳
      */
     fun isoToFlagEmoji(isoCode: String): String {
-        if (isoCode.length != 2) return "🌐"
+        val chars = isoCode.trim().uppercase()
+        if (chars.length != 2 || chars.any { it !in 'A'..'Z' }) return "🌐"
         val base = 0x1F1E6 - 'A'.code
-        val chars = isoCode.uppercase()
         return chars.map { ch ->
             val codePoint = base + ch.code
             String(Character.toChars(codePoint))

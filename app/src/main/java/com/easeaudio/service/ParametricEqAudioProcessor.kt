@@ -26,18 +26,24 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         HIGH_SHELF
     }
 
+    private data class Coeffs(
+        val b0: Double = 1.0,
+        val b1: Double = 0.0,
+        val b2: Double = 0.0,
+        val a1: Double = 0.0,
+        val a2: Double = 0.0,
+        val gainDb: Double = 0.0
+    )
+
     private class BiquadFilter(
         var type: FilterType,
         var frequency: Double,
         var q: Double,
         var gainDb: Double
     ) {
-        // Normalized filter coefficients
-        var b0: Double = 1.0
-        var b1: Double = 0.0
-        var b2: Double = 0.0
-        var a1: Double = 0.0
-        var a2: Double = 0.0
+        // Atomic immutable snapshot of normalized coefficients + gainDb for lock-free audio thread reads
+        @Volatile
+        var coeffs: Coeffs = Coeffs(gainDb = gainDb)
 
         // Transposed Direct Form II state per channel (supports up to 8 channels)
         val s1 = DoubleArray(8)
@@ -55,10 +61,16 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
             val w0 = 2.0 * Math.PI * (f0 / sampleRate)
             val cosW0 = cos(w0)
             val sinW0 = sin(w0)
-            val a = 10.0.pow(gainDb / 40.0)
+            val g = gainDb
+            val a = 10.0.pow(g / 40.0)
             val alpha = sinW0 / (2.0 * q.coerceAtLeast(0.1))
 
+            var b0 = 1.0
+            var b1 = 0.0
+            var b2 = 0.0
             var a0 = 1.0
+            var a1 = 0.0
+            var a2 = 0.0
 
             when (type) {
                 FilterType.PEAKING -> {
@@ -97,17 +109,18 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
                 a1 /= a0
                 a2 /= a0
             }
+            coeffs = Coeffs(b0 = b0, b1 = b1, b2 = b2, a1 = a1, a2 = a2, gainDb = g)
         }
 
-        fun process(channel: Int, x: Double): Double {
+        fun process(channel: Int, x: Double, c: Coeffs): Double {
             // Transposed Direct Form II step:
             // y = b0 * x + s1
             // s1 = b1 * x - a1 * y + s2
             // s2 = b2 * x - a2 * y
             val ch = channel.coerceIn(0, 7)
-            val y = b0 * x + s1[ch]
-            s1[ch] = b1 * x - a1 * y + s2[ch]
-            s2[ch] = b2 * x - a2 * y
+            val y = c.b0 * x + s1[ch]
+            s1[ch] = c.b1 * x - c.a1 * y + s2[ch]
+            s2[ch] = c.b2 * x - c.a2 * y
             return y
         }
     }
@@ -123,6 +136,7 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
     private val userBandGains = DoubleArray(5) { 0.0 }
     private var voiceBoostEnabled: Boolean = false
     private var currentPreset: String = "Balanced"
+    @Volatile
     private var isEnabled: Boolean = true
 
     private val voiceBoostOffsets = doubleArrayOf(-3.5, 1.0, 3.5, 4.0, 1.0)
@@ -265,8 +279,9 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         val buffer = replaceOutputBuffer(remaining)
         val channelCount = inputAudioFormat.channelCount.coerceAtLeast(1)
 
-        // If EQ is disabled or effective gains are all 0 dB, fast copy
-        val isAllZero = filters.all { it.gainDb == 0.0 }
+        // Snapshot coefficients once per buffer for consistent, lock-free filtering
+        val snap = Array(filters.size) { filters[it].coeffs }
+        val isAllZero = snap.all { it.gainDb == 0.0 }
         if (!isEnabled || isAllZero) {
             buffer.put(inputBuffer)
             buffer.flip()
@@ -277,7 +292,6 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
         val byteOrder = inputBuffer.order()
         buffer.order(byteOrder)
 
-        val shortCount = remaining / 2
         var sampleIndex = 0
 
         while (inputBuffer.hasRemaining()) {
@@ -287,7 +301,7 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
 
             // Cascade 5 biquad filter nodes
             for (i in 0 until 5) {
-                sampleVal = filters[i].process(channel, sampleVal)
+                sampleVal = filters[i].process(channel, sampleVal, snap[i])
             }
 
             // Soft-clip limiter: tanh-based saturation rounds peaks smoothly instead

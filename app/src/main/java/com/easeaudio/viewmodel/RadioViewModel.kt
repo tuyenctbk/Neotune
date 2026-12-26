@@ -1214,6 +1214,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             _isDiscoveringOnline.value = true
             _isDiscoveryError.value = false
             _canLoadMore.value = true
+            podcastLoadMoreOffset = 0
             try {
                 val isPodcastMode = _selectedTab.value == com.easeaudio.ui.screens.HomeTab.Podcast || genre.equals("Podcasts", ignoreCase = true) || genre.equals("Podcast", ignoreCase = true)
                 val results = if (isPodcastMode) {
@@ -1238,6 +1239,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
                     (radioBrowserResults + iTunesRadioResults).distinctBy { "${it.name}_${it.streamUrl}" }
                 }
                 _onlineDiscoveredStations.value = results
+                podcastLoadMoreOffset = if (isPodcastMode) results.size else 0
                 _canLoadMore.value = results.size >= 10
                 val countryMatchesGlobal = country == "Global" || country == "All"
                 _isDiscoveryError.value = results.isEmpty() && query.isBlank() && genre == "All" && (isPodcastMode || countryMatchesGlobal)

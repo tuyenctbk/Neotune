@@ -1312,7 +1312,11 @@ fun CuratedStationCard(
                     color = Color.Black.copy(alpha = 0.6f)
                 ) {
                     Text(
-                        text = if (station.id.startsWith("curated_rp_")) stringResource(R.string.badge_flac_master) else stringResource(R.string.badge_somafm),
+                        text = when {
+                            station.id.startsWith("curated_rp_") -> stringResource(R.string.badge_flac_master)
+                            station.id.startsWith("curated_soma_") -> stringResource(R.string.badge_somafm)
+                            else -> station.codec.ifBlank { stringResource(R.string.live_badge) }
+                        },
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold

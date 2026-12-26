@@ -8,9 +8,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
@@ -77,6 +79,7 @@ class PodcastDownloadManager private constructor(private val appContext: Context
     }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val activeJobs = ConcurrentHashMap<String, Job>()
+    private val persistLock = Any()
 
     private val _downloads = MutableStateFlow<Map<String, DownloadedEpisode>>(loadDownloads())
     val downloads: StateFlow<Map<String, DownloadedEpisode>> = _downloads.asStateFlow()
@@ -157,6 +160,7 @@ class PodcastDownloadManager private constructor(private val appContext: Context
                     FileOutputStream(tempFile).use { output ->
                         val buffer = ByteArray(16 * 1024)
                         while (true) {
+                            ensureActive()
                             val read = input.read(buffer)
                             if (read == -1) break
                             output.write(buffer, 0, read)
@@ -189,11 +193,13 @@ class PodcastDownloadManager private constructor(private val appContext: Context
                     fileSizeBytes = finalFile.length(),
                     downloadedAt = System.currentTimeMillis()
                 )
-                val updatedMap = _downloads.value.toMutableMap().apply {
-                    put(episode.id, downloaded)
+                synchronized(persistLock) {
+                    val updatedMap = _downloads.value.toMutableMap().apply {
+                        put(episode.id, downloaded)
+                    }
+                    _downloads.value = updatedMap
+                    persistDownloads(updatedMap)
                 }
-                _downloads.value = updatedMap
-                persistDownloads(updatedMap)
                 withContext(Dispatchers.Main) { onComplete?.invoke(true) }
             } catch (ce: CancellationException) {
                 tempFile.delete()
@@ -229,24 +235,28 @@ class PodcastDownloadManager private constructor(private val appContext: Context
     }
 
     private fun updateProgress(episodeId: String, progress: Float) {
-        _activeProgress.value = _activeProgress.value.toMutableMap().apply {
-            put(episodeId, progress)
+        _activeProgress.update { current ->
+            current.toMutableMap().apply { put(episodeId, progress) }
         }
     }
 
     private fun clearProgress(episodeId: String) {
-        if (_activeProgress.value.containsKey(episodeId)) {
-            _activeProgress.value = _activeProgress.value.toMutableMap().apply {
-                remove(episodeId)
+        _activeProgress.update { current ->
+            if (current.containsKey(episodeId)) {
+                current.toMutableMap().apply { remove(episodeId) }
+            } else {
+                current
             }
         }
     }
 
     private fun removeEntryMetadataOnly(episodeId: String) {
-        if (_downloads.value.containsKey(episodeId)) {
-            val updated = _downloads.value.toMutableMap().apply { remove(episodeId) }
-            _downloads.value = updated
-            persistDownloads(updated)
+        synchronized(persistLock) {
+            if (_downloads.value.containsKey(episodeId)) {
+                val updated = _downloads.value.toMutableMap().apply { remove(episodeId) }
+                _downloads.value = updated
+                persistDownloads(updated)
+            }
         }
     }
 

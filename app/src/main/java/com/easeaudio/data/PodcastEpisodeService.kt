@@ -13,7 +13,7 @@ import java.util.Locale
 object PodcastEpisodeService {
 
     private const val TAG = "PodcastEpisodeService"
-    private val episodeCache = mutableMapOf<String, List<PodcastEpisode>>()
+    private val episodeCache = java.util.concurrent.ConcurrentHashMap<String, List<PodcastEpisode>>()
 
     suspend fun fetchEpisodes(
         show: RadioStation,
@@ -218,7 +218,7 @@ object PodcastEpisodeService {
                                 if (tagName.equals("item", ignoreCase = true)) {
                                     insideItem = false
                                     if (currentTitle.isNotBlank() && currentAudioUrl.isNotBlank()) {
-                                        val episodeId = "ep_${show.id}_${episodes.size}_${currentAudioUrl.hashCode()}"
+                                        val episodeId = "ep_${show.id}_${currentAudioUrl.hashCode().toUInt().toString(16)}"
                                         val initialChapters = if (currentEmbeddedChapters.isNotEmpty()) {
                                             currentEmbeddedChapters
                                         } else {
@@ -314,11 +314,20 @@ object PodcastEpisodeService {
     private fun parseDurationToMs(durationStr: String): Long {
         if (durationStr.isBlank()) return 0L
         return try {
-            val parts = durationStr.split(":")
+            val parts = durationStr.trim().split(":")
             when (parts.size) {
-                3 -> (parts[0].toLong() * 3600 + parts[1].toLong() * 60 + parts[2].toLong()) * 1000L
-                2 -> (parts[0].toLong() * 60 + parts[1].toLong()) * 1000L
-                1 -> parts[0].toLong() * 1000L
+                3 -> {
+                    val hours = parts[0].toLong()
+                    val mins = parts[1].toLong()
+                    val secs = parts[2].toDouble()
+                    ((hours * 3600 + mins * 60) * 1000.0 + secs * 1000.0).toLong()
+                }
+                2 -> {
+                    val mins = parts[0].toLong()
+                    val secs = parts[1].toDouble()
+                    (mins * 60 * 1000.0 + secs * 1000.0).toLong()
+                }
+                1 -> (parts[0].toDouble() * 1000.0).toLong()
                 else -> 0L
             }
         } catch (e: Exception) {
@@ -366,8 +375,9 @@ object PodcastEpisodeService {
         if (episode.chapters.isNotEmpty()) return@withContext episode.chapters
         val urlStr = episode.chaptersUrl
         if (!urlStr.isNullOrBlank()) {
+            var conn: HttpURLConnection? = null
             try {
-                val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+                conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                     connectTimeout = 6000
                     readTimeout = 6000
                     setRequestProperty("User-Agent", "NeoTune/4.4.3")
@@ -401,6 +411,8 @@ object PodcastEpisodeService {
                 }
             } catch (e: Exception) {
                 Log.w(TAG, "Failed to load Podcasting 2.0 chapters JSON from $urlStr: ${e.message}")
+            } finally {
+                try { conn?.disconnect() } catch (_: Exception) {}
             }
         }
         parseChaptersFromDescription(episode.description)
@@ -408,8 +420,9 @@ object PodcastEpisodeService {
 
     suspend fun fetchTranscriptForEpisode(episode: PodcastEpisode): String? = withContext(Dispatchers.IO) {
         val urlStr = episode.transcriptUrl ?: return@withContext null
+        var conn: HttpURLConnection? = null
         try {
-            val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
+            conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
                 connectTimeout = 6000
                 readTimeout = 6000
                 setRequestProperty("User-Agent", "NeoTune/4.4.3")
@@ -424,6 +437,8 @@ object PodcastEpisodeService {
             }
         } catch (e: Exception) {
             Log.w(TAG, "Failed to load Podcasting 2.0 transcript from $urlStr: ${e.message}")
+        } finally {
+            try { conn?.disconnect() } catch (_: Exception) {}
         }
         null
     }

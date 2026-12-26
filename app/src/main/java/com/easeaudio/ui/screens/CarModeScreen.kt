@@ -64,7 +64,6 @@ import coil.compose.SubcomposeAsyncImageContent
 import coil.compose.AsyncImagePainter
 import coil.request.ImageRequest
 import com.easeaudio.R
-import com.easeaudio.data.CuratedStationsService
 import com.easeaudio.data.PodcastEpisode
 import com.easeaudio.data.RadioStation
 import com.easeaudio.ui.components.AudioVisualizerCanvas
@@ -2468,7 +2467,11 @@ private fun CuratedAudiophileCarRow(
                                 overflow = TextOverflow.Ellipsis
                             )
                             Text(
-                                text = if (station.id.startsWith("curated_rp")) stringResource(R.string.badge_flac_master) else stringResource(R.string.badge_somafm),
+                                text = when {
+                                    station.id.startsWith("curated_rp") -> stringResource(R.string.badge_flac_master)
+                                    station.id.startsWith("curated_soma_") -> stringResource(R.string.badge_somafm)
+                                    else -> station.codec.ifBlank { stringResource(R.string.live_badge) }
+                                },
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Bold,
                                     fontSize = 10.sp

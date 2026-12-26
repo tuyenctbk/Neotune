@@ -19,7 +19,7 @@ data class RadioStation(
     val playCount: Int = 0
 ) {
     val isPodcast: Boolean
-        get() = id.startsWith("itunes_", ignoreCase = true) ||
+        get() = (id.startsWith("itunes_", ignoreCase = true) && !id.startsWith("itunes_radio_", ignoreCase = true)) ||
                 id.startsWith("pi_", ignoreCase = true) ||
                 codec.equals("RSS", ignoreCase = true) ||
                 bitrate.equals("Podcast", ignoreCase = true) ||

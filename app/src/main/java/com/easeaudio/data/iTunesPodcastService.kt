@@ -106,8 +106,13 @@ object iTunesPodcastService {
                             val formattedGenre = if (artist.isNotBlank()) "$primaryGenre • $artist" else primaryGenre
                             val isRadio = isLiveRadioBroadcast(name, artist, streamUrl, primaryGenre)
 
+                            val stableKey = when {
+                                collectionId != 0L -> collectionId.toString()
+                                trackId != 0L -> trackId.toString()
+                                else -> streamUrl.hashCode().toUInt().toString(16)
+                            }
                             if (isRadio) {
-                                val id = "itunes_radio_${if (collectionId != 0L) collectionId else trackId}_$i"
+                                val id = "itunes_radio_$stableKey"
                                 liveRadio.add(
                                     RadioStation(
                                         id = id,
@@ -121,7 +126,7 @@ object iTunesPodcastService {
                                     )
                                 )
                             } else {
-                                val id = "itunes_podcast_${if (collectionId != 0L) collectionId else trackId}_$i"
+                                val id = "itunes_podcast_$stableKey"
                                 podcasts.add(
                                     RadioStation(
                                         id = id,

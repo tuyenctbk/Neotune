@@ -1,5 +1,8 @@
 package com.easeaudio.service
 
+import com.easeaudio.data.RadioBrowserService
+import com.easeaudio.data.RadioStation
+import com.easeaudio.util.StationLogoResolver
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -14,28 +17,6 @@ class RadioStreamTest {
                 path.endsWith("/hls", ignoreCase = true) ||
                 path.contains("/hls/", ignoreCase = true) ||
                 path.contains("/zhls/", ignoreCase = true)
-    }
-
-    private fun rewriteStreamUrl(rawUrl: String, stationName: String): String {
-        var currentUrl = rawUrl.trim()
-        if (currentUrl.contains("audio-lss.vov.vn", ignoreCase = true)) {
-            val vovMatch = Regex("""\b(vov\d+)\b""", RegexOption.IGNORE_CASE).find(currentUrl)
-            if (vovMatch != null) {
-                val channel = vovMatch.groupValues[1].lowercase()
-                return "https://audio-lss.vov.vn/live/$channel.m3u8"
-            }
-        }
-        if (currentUrl.contains("zmdcdn.me", ignoreCase = true) || currentUrl.contains("zmp3", ignoreCase = true)) {
-            if (stationName.contains("xone", ignoreCase = true) || currentUrl.contains("e75e51f26db784e9dda6")) {
-                return "https://stream.zeno.fm/dnukwf7q3a0uv"
-            }
-        }
-        if (stationName.contains("xone fm", ignoreCase = true) &&
-            (currentUrl.isBlank() || currentUrl.contains("zmdcdn.me", ignoreCase = true) || currentUrl.contains("zmp3", ignoreCase = true))
-        ) {
-            return "https://stream.zeno.fm/dnukwf7q3a0uv"
-        }
-        return currentUrl
     }
 
     @Test
@@ -66,17 +47,59 @@ class RadioStreamTest {
     }
 
     @Test
-    fun testXoneFmDeadZingStreamIsRewrittenToWorkingLiveStream() {
-        val deadZingUrl = "https://vnno-ne-2-tf-multi-playlist-zmp3.zmdcdn.me/Wbo0diyYozY/zhls/playback-realtime/audio/e75e51f26db784e9dda6/audio.m3u8"
-        val rewritten = rewriteStreamUrl(deadZingUrl, "XONE FM")
-        assertEquals("https://stream.zeno.fm/dnukwf7q3a0uv", rewritten)
+    fun testRadioStationIsPodcastExcludesItunesLiveRadio() {
+        val liveRadio = RadioStation(
+            id = "itunes_radio_12345",
+            name = "Sample Live FM",
+            genre = "Pop",
+            country = "US",
+            streamUrl = "https://example.com/live.mp3",
+            imageUrl = "",
+            bitrate = "Live Radio",
+            codec = "AAC/MP3"
+        )
+        val podcast = RadioStation(
+            id = "itunes_podcast_67890",
+            name = "Tech Show",
+            genre = "Technology",
+            country = "US",
+            streamUrl = "https://example.com/feed.xml",
+            imageUrl = "",
+            bitrate = "Podcast",
+            codec = "AAC/MP3"
+        )
+        val legacyPodcast = RadioStation(
+            id = "itunes_999",
+            name = "Legacy Show",
+            genre = "News",
+            country = "US",
+            streamUrl = "https://example.com/legacy.xml",
+            imageUrl = ""
+        )
+        assertFalse("itunes_radio_ stations must not be classified as podcasts", liveRadio.isPodcast)
+        assertTrue("itunes_podcast_ stations must be classified as podcasts", podcast.isPodcast)
+        assertTrue("legacy itunes_ stations must be classified as podcasts", legacyPodcast.isPodcast)
     }
 
     @Test
-    fun testVovStreamRewrite() {
-        val oldVovUrl = "https://audio-lss.vov.vn/something/vov1/playlist.m3u8"
-        val rewritten = rewriteStreamUrl(oldVovUrl, "VOV1")
-        assertEquals("https://audio-lss.vov.vn/live/vov1.m3u8", rewritten)
+    fun testIsoToFlagEmojiValidatesAsciiLetters() {
+        assertEquals("🇺🇸", RadioBrowserService.isoToFlagEmoji("US"))
+        assertEquals("🇺🇸", RadioBrowserService.isoToFlagEmoji("us"))
+        assertEquals("🌐", RadioBrowserService.isoToFlagEmoji("12"))
+        assertEquals("🌐", RadioBrowserService.isoToFlagEmoji("--"))
+        assertEquals("🌐", RadioBrowserService.isoToFlagEmoji(""))
+        assertEquals("🌐", RadioBrowserService.isoToFlagEmoji("USA"))
+    }
+
+    @Test
+    fun testStationLogoResolverDoesNotMatchUnrelatedBroadcasters() {
+        assertEquals("", StationLogoResolver.resolveStationLogo(name = "Rain Sounds", favicon = ""))
+        assertEquals("", StationLogoResolver.resolveStationLogo(name = "Internet Radio", favicon = ""))
+        assertEquals("", StationLogoResolver.resolveStationLogo(name = "Brain FM", favicon = ""))
+        assertEquals(
+            "https://cdn.example.com/logo.png",
+            StationLogoResolver.resolveStationLogo(name = "Brain FM", favicon = "https://cdn.example.com/logo.png")
+        )
     }
 
     @Test

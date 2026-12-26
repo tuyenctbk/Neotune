@@ -47,17 +47,51 @@ object CuratedStationsService {
                     val img = ch.optString("largeimage", ch.optString("image", "")).trim()
 
                     if (chId.isNotBlank() && title.isNotBlank()) {
-                        val streamUrl = "https://ice6.somafm.com/$chId-256-mp3"
+                        val playlists = ch.optJSONArray("playlists") ?: continue
+                        var chosenUrl = ""
+                        var chosenFormat = ""
+                        var chosenQuality = ""
+                        var bestRank = -1
+
+                        for (p in 0 until playlists.length()) {
+                            val pl = playlists.optJSONObject(p) ?: continue
+                            val plUrl = pl.optString("url", "").trim()
+                            if (plUrl.isBlank()) continue
+                            val format = pl.optString("format", "").trim().lowercase()
+                            val quality = pl.optString("quality", "").trim().lowercase()
+                            val isPreferredFormat = format == "mp3" || format == "aac"
+                            val rank = when {
+                                quality == "highest" && isPreferredFormat -> 4
+                                quality == "highest" -> 3
+                                quality == "high" && isPreferredFormat -> 2
+                                quality == "high" -> 1
+                                else -> 0
+                            }
+                            if (rank > bestRank) {
+                                bestRank = rank
+                                chosenUrl = plUrl
+                                chosenFormat = format
+                                chosenQuality = quality
+                            }
+                        }
+
+                        if (chosenUrl.isBlank()) continue
+
+                        val bitrateMatch = Regex("""\b(64|96|128|130|160|192|256|320)\b""").find(chosenUrl)
+                        val bitrate = bitrateMatch?.let { "${it.groupValues[1]} kbps" }
+                            ?: chosenQuality.replaceFirstChar { it.uppercase() }
+                        val codec = chosenFormat.uppercase()
+
                         dynamicList.add(
                             RadioStation(
                                 id = "curated_soma_$chId",
                                 name = "SomaFM: $title",
                                 genre = genre.ifBlank { "Ambient" },
                                 country = "United States",
-                                streamUrl = streamUrl,
+                                streamUrl = chosenUrl,
                                 imageUrl = img,
-                                bitrate = "256 kbps",
-                                codec = "MP3"
+                                bitrate = bitrate,
+                                codec = codec
                             )
                         )
                     }
