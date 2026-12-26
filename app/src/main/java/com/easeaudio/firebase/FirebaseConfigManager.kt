@@ -3,7 +3,6 @@ package com.easeaudio.firebase
 import android.content.Context
 import android.util.Log
 import com.google.firebase.FirebaseApp
-import com.google.firebase.FirebaseOptions
 import com.google.firebase.remoteconfig.FirebaseRemoteConfig
 import com.google.firebase.remoteconfig.FirebaseRemoteConfigSettings
 import kotlinx.coroutines.CoroutineScope
@@ -42,23 +41,8 @@ class FirebaseConfigManager(private val context: Context) {
     private fun initFirebaseAndRemoteConfig() {
         scope.launch {
             try {
-                val app: FirebaseApp? = try {
-                    if (FirebaseApp.getApps(context).isEmpty()) {
-                        try {
-                            FirebaseApp.initializeApp(context)
-                        } catch (e: Exception) {
-                            initializeFallbackFirebase(context)
-                        }
-                    } else {
-                        FirebaseApp.getInstance()
-                    }
-                } catch (e: Exception) {
-                    try {
-                        initializeFallbackFirebase(context)
-                    } catch (e2: Exception) {
-                        null
-                    }
-                }
+                val app: FirebaseApp? = FirebaseApp.getApps(context).firstOrNull()
+                    ?: FirebaseApp.initializeApp(context)
 
                 if (app != null) {
                     val instance = FirebaseRemoteConfig.getInstance(app)
@@ -75,15 +59,14 @@ class FirebaseConfigManager(private val context: Context) {
                         KEY_LATEST_VERSION_NAME to "1.0.0",
                         KEY_UPDATE_NOTES to ""
                     )
-                    instance.setDefaultsAsync(defaults)
-
                     val configSettings = FirebaseRemoteConfigSettings.Builder()
                         .setMinimumFetchIntervalInSeconds(3600)
                         .build()
-                    instance.setConfigSettingsAsync(configSettings)
 
-                    // Fetch and activate
-                    instance.fetchAndActivate()
+                    // Chain settings -> defaults -> fetchAndActivate to avoid async race conditions
+                    instance.setConfigSettingsAsync(configSettings)
+                        .continueWithTask { instance.setDefaultsAsync(defaults) }
+                        .continueWithTask { instance.fetchAndActivate() }
                         .addOnCompleteListener { task ->
                             if (task.isSuccessful) {
                                 val updated = task.result
@@ -101,15 +84,6 @@ class FirebaseConfigManager(private val context: Context) {
                 Log.d(TAG, "Firebase Remote Config not active: ${e.message}")
             }
         }
-    }
-
-    private fun initializeFallbackFirebase(context: Context): FirebaseApp {
-        val options = FirebaseOptions.Builder()
-            .setApplicationId("1:100000000000:android:easeaudio123")
-            .setApiKey("AIzaSyEaseAudioDemoKeyForRemoteConfig")
-            .setProjectId("easeaudio-app")
-            .build()
-        return FirebaseApp.initializeApp(context, options)
     }
 
     private fun applyRemoteValues(config: FirebaseRemoteConfig, source: String) {

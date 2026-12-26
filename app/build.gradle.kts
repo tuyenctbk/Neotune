@@ -65,7 +65,7 @@ android {
                 "proguard-rules.pro"
             )
             configure<com.google.firebase.crashlytics.buildtools.gradle.CrashlyticsExtension> {
-                mappingFileUploadEnabled = false
+                mappingFileUploadEnabled = file("google-services.json").exists()
             }
         }
     }

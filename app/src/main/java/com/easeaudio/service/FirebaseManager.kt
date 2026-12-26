@@ -3,6 +3,7 @@ package com.easeaudio.service
 import android.content.Context
 import android.os.Bundle
 import android.util.Log
+import com.google.firebase.FirebaseApp
 import com.google.firebase.analytics.FirebaseAnalytics
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.google.firebase.perf.FirebasePerformance
@@ -17,6 +18,15 @@ object FirebaseManager {
 
     fun initialize(context: Context) {
         try {
+            val app = if (FirebaseApp.getApps(context).isEmpty()) {
+                FirebaseApp.initializeApp(context)
+            } else {
+                FirebaseApp.getInstance()
+            }
+            if (app == null) {
+                Log.d(TAG, "Firebase config not present; skipping Analytics/Crashlytics initialization")
+                return
+            }
             analytics = FirebaseAnalytics.getInstance(context)
             // Enable Crashlytics collection
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(true)
@@ -31,6 +41,7 @@ object FirebaseManager {
     /**
      * Start a Firebase Performance trace to monitor radio stream buffering startup time & latency.
      */
+    @Synchronized
     fun startStreamBufferingTrace(stationName: String) {
         try {
             if (activeStreamTrace != null) {
@@ -52,23 +63,26 @@ object FirebaseManager {
     /**
      * Stop the Firebase Performance trace when stream starts playing or fails.
      */
+    @Synchronized
     fun stopStreamBufferingTrace(success: Boolean, reason: String = "Normal") {
         try {
             activeStreamTrace?.let { trace ->
                 val latencyMs = System.currentTimeMillis() - traceStartTimeMs
+                val truncatedReason = reason.take(100)
+                val truncatedStation = (currentTracingStation ?: "Unknown").take(100)
                 trace.putAttribute("buffering_success", success.toString())
-                trace.putAttribute("stop_reason", reason)
+                trace.putAttribute("stop_reason", truncatedReason)
                 trace.putMetric("latency_ms", latencyMs)
                 trace.stop()
 
                 val bundle = Bundle().apply {
-                    putString("station_name", currentTracingStation ?: "Unknown")
+                    putString("station_name", truncatedStation)
                     putBoolean("success", success)
                     putLong("latency_ms", latencyMs)
-                    putString("reason", reason)
+                    putString("reason", truncatedReason)
                 }
                 logEvent("radio_stream_buffering_perf", bundle)
-                Log.d(TAG, "Stopped Firebase Perf trace ($latencyMs ms, success=$success, station=$currentTracingStation)")
+                Log.d(TAG, "Stopped Firebase Perf trace ($latencyMs ms, success=$success, station=$truncatedStation)")
             }
             activeStreamTrace = null
             currentTracingStation = null
