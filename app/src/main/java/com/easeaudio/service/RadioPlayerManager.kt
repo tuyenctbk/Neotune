@@ -247,9 +247,42 @@ class RadioPlayerManager(context: Context) {
     private val _volume = MutableStateFlow(0.85f)
     val volume: StateFlow<Float> = _volume.asStateFlow()
 
+    private val audioEnginePrefs = context.getSharedPreferences("neotune_eq_prefs", Context.MODE_PRIVATE)
+
     // Sleep Timer
     private val _sleepTimerMinutesRemaining = MutableStateFlow<Int?>(null)
     val sleepTimerMinutesRemaining: StateFlow<Int?> = _sleepTimerMinutesRemaining.asStateFlow()
+
+    private val _sleepFadeOutSeconds = MutableStateFlow(
+        audioEnginePrefs.getInt("sleep_fade_out_seconds", 15).coerceIn(0, 60)
+    )
+    val sleepFadeOutSeconds: StateFlow<Int> = _sleepFadeOutSeconds.asStateFlow()
+
+    private val _activeEqPresetState = MutableStateFlow(
+        audioEnginePrefs.getString("active_eq_preset", "Balanced") ?: "Balanced"
+    )
+    val activeEqPresetState: StateFlow<String> = _activeEqPresetState.asStateFlow()
+
+    private val _eqBandGains = MutableStateFlow(loadSavedBandGains())
+    val eqBandGains: StateFlow<List<Float>> = _eqBandGains.asStateFlow()
+
+    private fun loadSavedBandGains(): List<Float> {
+        val raw = audioEnginePrefs.getString("custom_eq_bands", null)
+        if (!raw.isNullOrBlank()) {
+            val parsed = raw.split(",").mapNotNull { it.toFloatOrNull() }
+            if (parsed.size == 5) {
+                return parsed.map { it.coerceIn(-12f, 12f) }
+            }
+        }
+        return listOf(0f, 0f, 0f, 0f, 0f)
+    }
+
+    private fun saveEqState(presetName: String, bands: List<Float>) {
+        audioEnginePrefs.edit()
+            .putString("active_eq_preset", presetName)
+            .putString("custom_eq_bands", bands.joinToString(","))
+            .apply()
+    }
 
     // Podcast playback position (ms) and duration (ms)
     private val _currentPosition = MutableStateFlow(0L)
@@ -294,6 +327,13 @@ class RadioPlayerManager(context: Context) {
         // Pre-seed known stations from curated list immediately so MediaBrowser is never empty
         CuratedStationsService.defaultCuratedStations.forEach { st ->
             knownStations[st.id] = st
+        }
+        // Apply persisted EQ preset or custom 5-band curve on startup
+        if (_activeEqPresetState.value == "Custom") {
+            parametricEqProcessor.setCustomBands(_eqBandGains.value)
+        } else {
+            parametricEqProcessor.setPreset(_activeEqPresetState.value)
+            _eqBandGains.value = parametricEqProcessor.getBandGains()
         }
         setupPlayer()
         observeNetworkChanges()
@@ -1860,38 +1900,89 @@ class RadioPlayerManager(context: Context) {
         exoPlayer?.volume = _volume.value
     }
 
+    fun setSleepFadeOutSeconds(seconds: Int) {
+        val clamped = seconds.coerceIn(0, 60)
+        _sleepFadeOutSeconds.value = clamped
+        audioEnginePrefs.edit().putInt("sleep_fade_out_seconds", clamped).apply()
+    }
+
     fun startSleepTimer(minutes: Int) {
         cancelSleepTimer()
         _sleepTimerMinutesRemaining.value = minutes
 
         sleepTimerJob = scope.launch {
             var remainingSeconds = minutes * 60
-            while (isActive && remainingSeconds > 0) {
+            val fadeSeconds = _sleepFadeOutSeconds.value.coerceIn(0, remainingSeconds)
+            val preFadeSeconds = (remainingSeconds - fadeSeconds).coerceAtLeast(0)
+
+            while (isActive && remainingSeconds > fadeSeconds) {
                 delay(1000L)
                 remainingSeconds--
                 _sleepTimerMinutesRemaining.value = (remainingSeconds + 59) / 60
             }
-            // Timer expired -> fade out and stop playback.
-            // Bug #7: Capture a local reference to avoid accessing a released exoPlayer
-            // across suspension points (delay) if release() is called concurrently.
-            val player = exoPlayer ?: return@launch
-            for (i in 10 downTo 0) {
-                player.volume = (_volume.value * (i / 10.0f))
-                delay(150L)
+
+            // Gentle gradual fade-out across final N seconds
+            val player = exoPlayer
+            if (player != null && fadeSeconds > 0 && isActive) {
+                val steps = fadeSeconds * 5 // 200ms per step for smooth attenuation
+                for (step in steps downTo 0) {
+                    if (!isActive) break
+                    val ratio = step.toFloat() / steps.toFloat()
+                    // Quadratic taper sounds natural to human ears
+                    player.volume = (_volume.value * (ratio * ratio)).coerceIn(0f, 1f)
+                    if (step % 5 == 0) {
+                        val remSec = step / 5
+                        _sleepTimerMinutesRemaining.value = if (remSec > 0) 1 else null
+                    }
+                    delay(200L)
+                }
+            } else if (preFadeSeconds > 0 && fadeSeconds == 0) {
+                // Instant stop when fade-out is disabled
             }
-            player.pause()
-            player.volume = _volume.value
-            _sleepTimerMinutesRemaining.value = null
+
+            if (isActive) {
+                player?.pause()
+                player?.volume = _volume.value
+                _sleepTimerMinutesRemaining.value = null
+            }
         }
     }
 
     private var equalizer: android.media.audiofx.Equalizer? = null
-    private var currentEqPreset: String = "Balanced"
+    private var currentEqPreset: String = audioEnginePrefs.getString("active_eq_preset", "Balanced") ?: "Balanced"
 
     fun setEqPreset(presetName: String) {
         currentEqPreset = presetName
+        _activeEqPresetState.value = presetName
         parametricEqProcessor.setPreset(presetName)
+        val updatedBands = parametricEqProcessor.getBandGains()
+        _eqBandGains.value = updatedBands
+        saveEqState(presetName, updatedBands)
         applyEqPreset(presetName)
+    }
+
+    fun setEqBandGain(bandIndex: Int, gainDb: Float) {
+        currentEqPreset = "Custom"
+        _activeEqPresetState.value = "Custom"
+        parametricEqProcessor.setBandGain(bandIndex, gainDb)
+        val updatedBands = parametricEqProcessor.getBandGains()
+        _eqBandGains.value = updatedBands
+        saveEqState("Custom", updatedBands)
+        applyCustomBandsToHardware(updatedBands)
+    }
+
+    fun setCustomEqBands(gainsDb: List<Float>) {
+        currentEqPreset = "Custom"
+        _activeEqPresetState.value = "Custom"
+        parametricEqProcessor.setCustomBands(gainsDb)
+        val updatedBands = parametricEqProcessor.getBandGains()
+        _eqBandGains.value = updatedBands
+        saveEqState("Custom", updatedBands)
+        applyCustomBandsToHardware(updatedBands)
+    }
+
+    fun resetCustomEq() {
+        setEqPreset("Balanced")
     }
 
     private var audioVisualizer: android.media.audiofx.Visualizer? = null
@@ -2107,6 +2198,10 @@ class RadioPlayerManager(context: Context) {
     }
 
     private fun applyEqPreset(presetName: String) {
+        if (presetName == "Custom") {
+            applyCustomBandsToHardware(_eqBandGains.value)
+            return
+        }
         val eq = equalizer ?: return
         try {
             if (!eq.enabled) eq.enabled = true
@@ -2135,9 +2230,37 @@ class RadioPlayerManager(context: Context) {
         }
     }
 
+    private fun applyCustomBandsToHardware(gainsDb: List<Float>) {
+        val eq = equalizer ?: return
+        try {
+            if (!eq.enabled) eq.enabled = true
+            val numBands = eq.numberOfBands
+            if (numBands == 0.toShort()) return
+            val minLevel = eq.bandLevelRange[0]
+            val maxLevel = eq.bandLevelRange[1]
+            val centerFreqs = arrayOf(80f, 350f, 1200f, 3800f, 9000f)
+
+            for (i in 0 until numBands) {
+                val bandFreqHz = eq.getCenterFreq(i.toShort()) / 1000f
+                // Nearest band mapping from 5 parametric bands to device hardware bands
+                val nearestIdx = centerFreqs.indices.minByOrNull { idx -> kotlin.math.abs(centerFreqs[idx] - bandFreqHz) } ?: 0
+                val normalized = (gainsDb.getOrElse(nearestIdx) { 0f } / 12f).coerceIn(-1f, 1f)
+                val targetLevel = if (normalized >= 0f) {
+                    (normalized * maxLevel).toInt().toShort()
+                } else {
+                    (-normalized * minLevel).toInt().toShort()
+                }
+                eq.setBandLevel(i.toShort(), targetLevel.coerceIn(minLevel, maxLevel))
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to apply custom EQ bands: ${e.message}")
+        }
+    }
+
     fun cancelSleepTimer() {
         sleepTimerJob?.cancel()
         _sleepTimerMinutesRemaining.value = null
+        exoPlayer?.volume = _volume.value
     }
 
     private fun startWaveAnimation() {

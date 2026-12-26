@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Voice command: %1$s</string>
     <string name="voice_tuning_listening">Listening for station or command…</string>
     <string name="voice_tuning_not_available">Voice recognition is not available on this device</string>
+    <string name="iap_coming_soon_badge">即将推出</string>
+    <string name="iap_coming_soon_desc">Google Play 应用内计费目前正在等待 Play Console 启用。您现在就可以通过 PayPal 二维码或 Ko-fi 支持 NeoTune。</string>
+    <string name="iap_switch_to_paypal_kofi">改用 PayPal 或 Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">自定义</string>
+    <string name="eq_bands_title">5 段精密均衡滑块</string>
+    <string name="eq_reset">重置</string>
+    <string name="sleep_fade_out_title">柔和渐隐</string>
+    <string name="sleep_fade_off">关闭</string>
+    <string name="sleep_fade_seconds_abbr">%1$d秒</string>
+    <string name="sleep_timer_cancel">取消定时器</string>
+    <string name="backup_save_file">保存文件</string>
+    <string name="backup_open_file">打开文件</string>
+    <string name="backup_saved_file_success">备份已保存到文件！</string>
+    <string name="backup_loaded_file_success">备份文件已加载，点击“恢复”即可应用。</string>
+    <string name="backup_stats_format">%1$d 个收藏 • %2$d 个稍后收听</string>
 </resources>

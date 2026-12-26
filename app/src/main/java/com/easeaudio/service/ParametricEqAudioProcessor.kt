@@ -124,6 +124,26 @@ class ParametricEqAudioProcessor : BaseAudioProcessor() {
     private var isEnabled: Boolean = true
 
     @Synchronized
+    fun getBandGains(): List<Float> = filters.map { it.gainDb.toFloat() }
+
+    @Synchronized
+    fun setBandGain(bandIndex: Int, gainDb: Float) {
+        if (bandIndex !in filters.indices) return
+        currentPreset = "Custom"
+        filters[bandIndex].gainDb = gainDb.toDouble().coerceIn(-12.0, 12.0)
+        recomputeCoefficients()
+    }
+
+    @Synchronized
+    fun setCustomBands(gainsDb: List<Float>) {
+        currentPreset = "Custom"
+        for (i in filters.indices) {
+            filters[i].gainDb = gainsDb.getOrElse(i) { 0f }.toDouble().coerceIn(-12.0, 12.0)
+        }
+        recomputeCoefficients()
+    }
+
+    @Synchronized
     fun setPreset(presetName: String) {
         currentPreset = presetName
         when (presetName) {

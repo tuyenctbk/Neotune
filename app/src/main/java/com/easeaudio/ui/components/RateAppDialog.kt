@@ -1,6 +1,9 @@
 package com.easeaudio.ui.components
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -16,6 +19,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -69,10 +73,7 @@ fun RateAppDialog(
                         ),
                         color = MaterialTheme.colorScheme.primary
                     )
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(28.dp)
-                    ) {
+                    IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = stringResource(R.string.close),
@@ -126,7 +127,7 @@ fun RateAppDialog(
 
                 // Interactive 5 Star Bar
                 Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     (1..5).forEach { starIndex ->
@@ -135,16 +136,20 @@ fun RateAppDialog(
                             if (isSelected) StarGold else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.3f),
                             label = "starColor"
                         )
+                        val starScale by animateFloatAsState(
+                            targetValue = if (isSelected) 1.08f else 0.94f,
+                            animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                            label = "starScale"
+                        )
 
-                        IconButton(
-                            onClick = { selectedStars = starIndex },
-                            modifier = Modifier.size(40.dp)
-                        ) {
+                        IconButton(onClick = { selectedStars = starIndex }) {
                             Icon(
                                 imageVector = if (isSelected) Icons.Filled.Star else Icons.Outlined.Star,
                                 contentDescription = stringResource(R.string.star_rating_desc, starIndex),
                                 tint = starColor,
-                                modifier = Modifier.size(36.dp)
+                                modifier = Modifier
+                                    .size(34.dp)
+                                    .scale(starScale)
                             )
                         }
                     }

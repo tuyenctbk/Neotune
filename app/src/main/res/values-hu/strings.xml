@@ -582,4 +582,21 @@
     <string name="post_op_recording_saved_card">Stream recorded successfully! Buy dev a coffee if this saved your day ☕</string>
     <string name="support_dev">Support</string>
     <string name="settings_support_dev_desc">Help keep NeoTune 100% free, open-source and ad-free</string>
+    <string name="iap_coming_soon_badge">Hamarosan</string>
+    <string name="iap_coming_soon_desc">A Google Play alkalmazáson belüli számlázás jelenleg a Play Console aktiválására vár. A NeoTune-t már most támogathatod PayPal QR vagy Ko-fi segítségével.</string>
+    <string name="iap_switch_to_paypal_kofi">Használd inkább a PayPal-t vagy a Ko-fi-t</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Egyéni</string>
+    <string name="eq_bands_title">5 sávos precíziós csúszkák</string>
+    <string name="eq_reset">Visszaállítás</string>
+    <string name="sleep_fade_out_title">Finom halkulás</string>
+    <string name="sleep_fade_off">Ki</string>
+    <string name="sleep_fade_seconds_abbr">%1$dmp</string>
+    <string name="sleep_timer_cancel">Időzítő törlése</string>
+    <string name="backup_save_file">Fájl mentése</string>
+    <string name="backup_open_file">Fájl megnyitása</string>
+    <string name="backup_saved_file_success">Biztonsági mentés fájlba mentve!</string>
+    <string name="backup_loaded_file_success">Biztonsági mentés betöltve. Érintse meg a Visszaállítást.</string>
+    <string name="backup_stats_format">%1$d kedvenc • %2$d későbbi meghallgatás</string>
 </resources>

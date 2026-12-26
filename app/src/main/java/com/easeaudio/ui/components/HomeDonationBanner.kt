@@ -98,7 +98,8 @@ fun HomeDonationBanner(
                     Button(
                         onClick = onOpenDonation,
                         modifier = Modifier
-                            .height(32.dp)
+                            .minimumInteractiveComponentSize()
+                            .height(34.dp)
                             .testTag("btn_banner_donate"),
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 0.dp),
                         shape = RoundedCornerShape(10.dp)
@@ -108,18 +109,22 @@ fun HomeDonationBanner(
 
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.1f))
-                            .testTag("btn_dismiss_banner")
+                        modifier = Modifier.testTag("btn_dismiss_banner")
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.close),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                            modifier = Modifier.size(14.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(30.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.12f)),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.close),
+                                tint = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.size(15.dp)
+                            )
+                        }
                     }
                 }
             }

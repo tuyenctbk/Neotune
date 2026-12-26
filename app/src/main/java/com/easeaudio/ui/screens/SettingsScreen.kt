@@ -34,6 +34,10 @@ import com.easeaudio.ui.theme.*
 @Composable
 fun SettingsScreen(
     sleepTimerRemaining: Int?,
+    sleepFadeOutSeconds: Int = 15,
+    activeEqPreset: String = "Balanced",
+    favoritesCount: Int = 0,
+    listenLaterCount: Int = 0,
     onOpenEqualizer: () -> Unit,
     onOpenSleepTimer: () -> Unit,
     onOpenRadioAlarm: () -> Unit,
@@ -247,12 +251,33 @@ fun SettingsScreen(
                 }
 
                 item {
+                    val eqLabel = when (activeEqPreset) {
+                        "Custom" -> stringResource(R.string.eq_custom)
+                        "Balanced" -> stringResource(R.string.balanced)
+                        "Rock" -> stringResource(R.string.rock)
+                        "Jazz" -> stringResource(R.string.jazz)
+                        "Acoustic" -> stringResource(R.string.acoustic)
+                        "Bass Boost" -> stringResource(R.string.bass_boost)
+                        "Chill Lounge" -> stringResource(R.string.chill_lounge)
+                        "Vocal Focus", "Speech" -> stringResource(R.string.vocal_focus)
+                        else -> activeEqPreset
+                    }
+                    val fadeLabel = if (sleepFadeOutSeconds <= 0) {
+                        stringResource(R.string.sleep_fade_off)
+                    } else {
+                        stringResource(R.string.sleep_fade_seconds_abbr, sleepFadeOutSeconds)
+                    }
+                    val sleepSubtitle = if (sleepTimerRemaining != null) {
+                        "${stringResource(R.string.sleeping_in, sleepTimerRemaining)} • ${stringResource(R.string.sleep_fade_out_title)}: $fadeLabel"
+                    } else {
+                        "${stringResource(R.string.sleep_fade_out_title)}: $fadeLabel • ${stringResource(R.string.settings_sleep_timer_desc)}"
+                    }
                     SettingsCard {
                         SettingsItem(
                             icon = Icons.Filled.Equalizer,
                             iconTint = MaterialTheme.colorScheme.primary,
                             title = stringResource(R.string.equalizer),
-                            subtitle = stringResource(R.string.settings_equalizer_desc),
+                            subtitle = "$eqLabel • ${stringResource(R.string.settings_equalizer_desc)}",
                             onClick = onOpenEqualizer,
                             testTag = "setting_equalizer"
                         )
@@ -261,7 +286,7 @@ fun SettingsScreen(
                             icon = Icons.Filled.Bedtime,
                             iconTint = if (sleepTimerRemaining != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                             title = stringResource(R.string.sleep_timer),
-                            subtitle = sleepTimerRemaining?.let { stringResource(R.string.sleeping_in, it) } ?: stringResource(R.string.settings_sleep_timer_desc),
+                            subtitle = sleepSubtitle,
                             onClick = onOpenSleepTimer,
                             testTag = "setting_sleep_timer"
                         )
@@ -381,7 +406,7 @@ fun SettingsScreen(
                             icon = Icons.Filled.Backup,
                             iconTint = MaterialTheme.colorScheme.primary,
                             title = stringResource(R.string.settings_backup_title),
-                            subtitle = stringResource(R.string.settings_backup_desc),
+                            subtitle = stringResource(R.string.backup_stats_format, favoritesCount, listenLaterCount),
                             onClick = onOpenBackup,
                             testTag = "setting_backup_restore"
                         )
@@ -485,6 +510,11 @@ fun SettingsCard(content: @Composable ColumnScope.() -> Unit) {
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+        border = androidx.compose.foundation.BorderStroke(
+            width = 1.dp,
+            color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+        ),
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {

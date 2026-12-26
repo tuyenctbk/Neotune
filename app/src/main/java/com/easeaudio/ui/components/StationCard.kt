@@ -345,13 +345,20 @@ fun StationCard(
                             }
                         }
                     } else {
+                        val favHeartScale by animateFloatAsState(
+                            targetValue = if (station.isFavorite) 1.15f else 1.0f,
+                            animationSpec = spring(
+                                dampingRatio = Spring.DampingRatioMediumBouncy,
+                                stiffness = Spring.StiffnessMediumLow
+                            ),
+                            label = "card_fav_scale"
+                        )
                         IconButton(
                             onClick = {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onToggleFavorite()
                             },
                             modifier = Modifier
-                                .size(38.dp)
                                 .focusProperties { canFocus = false }
                                 .testTag("favorite_button_${station.id}")
                         ) {
@@ -359,7 +366,9 @@ fun StationCard(
                                 imageVector = if (station.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
                                 contentDescription = stringResource(R.string.favorites),
                                 tint = if (station.isFavorite) FavoriteHeartColor else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(20.dp)
+                                modifier = Modifier
+                                    .size(22.dp)
+                                    .scale(favHeartScale)
                             )
                         }
                     }

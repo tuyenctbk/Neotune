@@ -30,39 +30,40 @@ data class UpdateInfo(
 )
 
 object EngagementPolicy {
+    // Quiet Engagement Policy — non-intrusive & high-respect frequency limits:
     // Rating:
-    // - User must have used the app for at least 3 distinct days and 4 sessions
-    // - User must have engaged meaningfully (>= 30 min listening OR >= 2 favorites)
-    // - At least 21 days between rating prompt attempts
-    // - Never prompt again after 2 dismissals
-    const val RATE_MIN_INSTALL_DAYS = 3L
-    const val RATE_MIN_SESSIONS = 4
-    const val RATE_MIN_LISTENING_MINUTES = 30L
-    const val RATE_MIN_FAVORITES = 2
-    const val RATE_COOLDOWN_DAYS = 21L
-    const val RATE_MAX_DISMISS_COUNT = 2
+    // - User must have used the app for at least 7 distinct days and 8 sessions
+    // - User must have engaged deeply (>= 60 min listening OR >= 3 favorites)
+    // - At least 45 days between rating prompt attempts
+    // - Never auto-prompt again once dismissed (1 dismissal opt-out)
+    const val RATE_MIN_INSTALL_DAYS = 7L
+    const val RATE_MIN_SESSIONS = 8
+    const val RATE_MIN_LISTENING_MINUTES = 60L
+    const val RATE_MIN_FAVORITES = 3
+    const val RATE_COOLDOWN_DAYS = 45L
+    const val RATE_MAX_DISMISS_COUNT = 1
 
     // Sharing:
-    // - User must have used the app for at least 5 days and 6 sessions
-    // - High loyalty: >= 60 min listening OR >= 3 favorites
-    // - At least 21 days between share prompt attempts
-    // - Never prompt again after 2 dismissals
-    const val SHARE_MIN_INSTALL_DAYS = 5L
-    const val SHARE_MIN_SESSIONS = 6
-    const val SHARE_MIN_LISTENING_MINUTES = 60L
-    const val SHARE_MIN_FAVORITES = 3
-    const val SHARE_COOLDOWN_DAYS = 21L
-    const val SHARE_MAX_DISMISS_COUNT = 2
+    // - User must have used the app for at least 14 days and 12 sessions
+    // - Strong loyalty: >= 120 min listening OR >= 5 favorites
+    // - At least 60 days between share prompt attempts
+    // - Never auto-prompt again once dismissed
+    const val SHARE_MIN_INSTALL_DAYS = 14L
+    const val SHARE_MIN_SESSIONS = 12
+    const val SHARE_MIN_LISTENING_MINUTES = 120L
+    const val SHARE_MIN_FAVORITES = 5
+    const val SHARE_COOLDOWN_DAYS = 60L
+    const val SHARE_MAX_DISMISS_COUNT = 1
 
     // Optional Update:
-    // - Cooldown: at least 7 days between optional update prompts
-    // - Max 2 dismissals for the exact same target version code
-    const val UPDATE_OPTIONAL_COOLDOWN_DAYS = 7L
-    const val UPDATE_MAX_DISMISS_COUNT_PER_VERSION = 2
+    // - Cooldown: at least 14 days between optional update prompts
+    // - Max 1 dismissal for the exact same target version code
+    const val UPDATE_OPTIONAL_COOLDOWN_DAYS = 14L
+    const val UPDATE_MAX_DISMISS_COUNT_PER_VERSION = 1
 
-    // Global cooldown across all non-force engagement prompts:
-    // Must wait at least 7 days between ANY prompts (Rate, Share, Update)
-    const val GLOBAL_ENGAGEMENT_COOLDOWN_DAYS = 7L
+    // Global cooldown across all non-force engagement prompts (Rate, Share, Update, Milestone, Donation):
+    // Must wait at least 21 days between ANY auto prompts
+    const val GLOBAL_ENGAGEMENT_COOLDOWN_DAYS = 21L
 
     fun shouldPromptRating(
         hasRatedApp: Boolean,
@@ -160,6 +161,7 @@ class SmartEngagementManager private constructor(context: Context) {
         private const val KEY_IS_SUPPORTER = "is_supporter"
         private const val KEY_LAST_DONATION_BANNER_DISMISS = "last_donation_banner_dismiss"
         private const val KEY_LAST_AUTO_DONATION_PROMPT = "last_auto_donation_prompt"
+        private const val KEY_DONATION_DISMISS_COUNT = "donation_dismiss_count"
         private const val KEY_LAST_MILESTONE_SHOWN = "last_milestone_shown"
 
         // Re-export constants for compatibility
@@ -543,7 +545,7 @@ class SmartEngagementManager private constructor(context: Context) {
         val lastDismiss = prefs.getLong(KEY_LAST_DONATION_BANNER_DISMISS, 0L)
         val daysSinceLastDismiss = if (lastDismiss > 0) TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - lastDismiss) else 100L
 
-        val meetsCriteria = ops >= 3 && sessions >= 3 && daysSinceFirstLaunch >= 2 && daysSinceLastDismiss >= 14
+        val meetsCriteria = ops >= 8 && sessions >= 8 && daysSinceFirstLaunch >= 7 && daysSinceLastDismiss >= 30
         _showHomeDonationBanner.value = meetsCriteria
     }
 
@@ -555,30 +557,39 @@ class SmartEngagementManager private constructor(context: Context) {
 
         if (_isSupporter.value) return
 
-        // Check Milestones (10, 25, 50)
+        val now = System.currentTimeMillis()
+        val lastAnyPromptTime = prefs.getLong(KEY_LAST_ANY_PROMPT_TIMESTAMP, 0L)
+        val daysSinceAnyPrompt = if (lastAnyPromptTime > 0) TimeUnit.MILLISECONDS.toDays(now - lastAnyPromptTime) else 100L
+        val respectsGlobalCooldown = !isPromptShownThisSession &&
+            _activePrompt.value == EngagementPromptType.NONE &&
+            daysSinceAnyPrompt >= EngagementPolicy.GLOBAL_ENGAGEMENT_COOLDOWN_DAYS
+
+        // Check major Milestones (25, 100) only when session & global cooldown allow
         val lastMilestone = prefs.getInt(KEY_LAST_MILESTONE_SHOWN, 0)
         val targetMilestone = when {
-            newCount >= 50 && lastMilestone < 50 -> 50
+            newCount >= 100 && lastMilestone < 100 -> 100
             newCount >= 25 && lastMilestone < 25 -> 25
-            newCount >= 10 && lastMilestone < 10 -> 10
             else -> null
         }
 
-        if (targetMilestone != null) {
-            prefs.edit().putInt(KEY_LAST_MILESTONE_SHOWN, targetMilestone).apply()
+        if (targetMilestone != null && respectsGlobalCooldown) {
+            prefs.edit()
+                .putInt(KEY_LAST_MILESTONE_SHOWN, targetMilestone)
+                .putLong(KEY_LAST_ANY_PROMPT_TIMESTAMP, now)
+                .apply()
+            isPromptShownThisSession = true
             _milestoneToCelebrate.value = targetMilestone
             return
         }
 
-        // Check Auto Donation Prompt (7+ ops, 30 days cooldown)
-        if (newCount >= 7 && !isPromptShownThisSession) {
-            val now = System.currentTimeMillis()
+        // Check Auto Donation Prompt (20+ ops, 60 days cooldown, global cooldown, max 1 dismissal)
+        val donationDismissCount = prefs.getInt(KEY_DONATION_DISMISS_COUNT, 0)
+        if (newCount >= 20 && donationDismissCount < 1 && respectsGlobalCooldown) {
             val lastAuto = prefs.getLong(KEY_LAST_AUTO_DONATION_PROMPT, 0L)
             val daysSinceLastAuto = if (lastAuto > 0) TimeUnit.MILLISECONDS.toDays(now - lastAuto) else 100L
-            if (daysSinceLastAuto >= 30) {
-                prefs.edit().putLong(KEY_LAST_AUTO_DONATION_PROMPT, now).apply()
+            if (daysSinceLastAuto >= 60) {
+                markPromptDisplayed(EngagementPromptType.DONATION_PROMPT)
                 _activePrompt.value = EngagementPromptType.DONATION_PROMPT
-                isPromptShownThisSession = true
                 return
             }
         }
@@ -601,6 +612,11 @@ class SmartEngagementManager private constructor(context: Context) {
 
     fun dismissDonationDialog() {
         if (_activePrompt.value == EngagementPromptType.DONATION_PROMPT) {
+            val count = prefs.getInt(KEY_DONATION_DISMISS_COUNT, 0) + 1
+            prefs.edit()
+                .putInt(KEY_DONATION_DISMISS_COUNT, count)
+                .putLong(KEY_LAST_ANY_PROMPT_TIMESTAMP, System.currentTimeMillis())
+                .apply()
             _activePrompt.value = EngagementPromptType.NONE
         }
     }

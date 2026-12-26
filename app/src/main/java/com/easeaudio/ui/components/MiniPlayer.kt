@@ -2,6 +2,9 @@ package com.easeaudio.ui.components
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.core.*
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -61,7 +64,7 @@ import com.easeaudio.R
 import com.easeaudio.data.RadioStation
 import com.easeaudio.ui.theme.*
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun MiniPlayer(
     station: RadioStation?,
@@ -76,6 +79,8 @@ fun MiniPlayer(
     onToggleFavorite: () -> Unit,
     onOpenFullPlayer: () -> Unit,
     onOpenTrackOptions: () -> Unit = {},
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     modifier: Modifier = Modifier
 ) {
     AnimatedVisibility(
@@ -192,7 +197,17 @@ fun MiniPlayer(
                             .padding(start = 10.dp, end = 10.dp, top = 4.dp, bottom = 8.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                    // Station Artwork with AnimatedStationAvatar subtle pulse animation
+                    // Station Artwork with AnimatedStationAvatar subtle pulse animation + Hero Transition
+                    val sharedArtModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                        with(sharedTransitionScope) {
+                            Modifier.sharedElement(
+                                state = rememberSharedContentState(key = "station_art_${station.id}"),
+                                animatedVisibilityScope = animatedVisibilityScope
+                            )
+                        }
+                    } else {
+                        Modifier
+                    }
                     AnimatedStationAvatar(
                         imageUrl = effectiveArtworkUrl,
                         contentDescription = station.name,
@@ -202,6 +217,7 @@ fun MiniPlayer(
                         isPodcast = station.isPodcast,
                         modifier = Modifier
                             .size(48.dp)
+                            .then(sharedArtModifier)
                             .alpha(if (isLoading) loadingAlpha else 1.0f),
                         shape = CircleShape,
                         borderWidth = 1.5.dp,
@@ -216,6 +232,16 @@ fun MiniPlayer(
                     Column(
                         modifier = Modifier.weight(1f)
                     ) {
+                        val sharedTitleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                            with(sharedTransitionScope) {
+                                Modifier.sharedBounds(
+                                    sharedContentState = rememberSharedContentState(key = "station_title_${station.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope
+                                )
+                            }
+                        } else {
+                            Modifier
+                        }
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Text(
                                 text = station.name,
@@ -223,7 +249,9 @@ fun MiniPlayer(
                                 color = MaterialTheme.colorScheme.onSurface,
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
-                                modifier = Modifier.weight(1f, fill = false)
+                                modifier = Modifier
+                                    .weight(1f, fill = false)
+                                    .then(sharedTitleModifier)
                             )
                             Spacer(modifier = Modifier.width(6.dp))
                             // Badge
@@ -323,6 +351,7 @@ fun MiniPlayer(
                             onToggleFavorite()
                         },
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(36.dp)
                             .scale(favScale)
                             .onFocusChanged { isFavFocused = it.isFocused }
@@ -368,6 +397,7 @@ fun MiniPlayer(
                             onOpenFullPlayer()
                         },
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(36.dp)
                             .scale(expandScale)
                             .onFocusChanged { isExpandFocused = it.isFocused }
@@ -418,6 +448,7 @@ fun MiniPlayer(
                             onTogglePlay()
                         },
                         modifier = Modifier
+                            .minimumInteractiveComponentSize()
                             .size(42.dp)
                             .scale(playScale)
                             .onFocusChanged { isPlayFocused = it.isFocused }

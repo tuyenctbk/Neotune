@@ -61,9 +61,11 @@ data class HomeUiState(
     
     // System & Settings
     val sleepTimerRemaining: Int? = null,
+    val sleepFadeOutSeconds: Int = 15,
     val networkStatus: NetworkStatus = NetworkStatus(),
     val remoteConfig: AppRemoteConfig = AppRemoteConfig(),
     val activeEqPreset: String = "Balanced",
+    val eqBandGains: List<Float> = listOf(0f, 0f, 0f, 0f, 0f),
     val isAudioBoosterEnabled: Boolean = true,
     val isBatterySaverEnabled: Boolean = false,
     val isAutoPlayOnStartupEnabled: Boolean = true,

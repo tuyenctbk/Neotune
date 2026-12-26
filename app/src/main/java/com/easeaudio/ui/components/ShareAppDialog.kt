@@ -61,10 +61,7 @@ fun ShareAppDialog(
                         ),
                         color = MaterialTheme.colorScheme.primary
                     )
-                    IconButton(
-                        onClick = onDismiss,
-                        modifier = Modifier.size(28.dp)
-                    ) {
+                    IconButton(onClick = onDismiss) {
                         Icon(
                             imageVector = Icons.Filled.Close,
                             contentDescription = stringResource(R.string.close),

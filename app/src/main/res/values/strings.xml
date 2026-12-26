@@ -619,6 +619,9 @@
     <string name="tier_lunch">🥪 Dev Lunch Supporter</string>
     <string name="tier_server">🚀 Server Supporter</string>
     <string name="iap_1tap_google_pay">Native 1-Tap Google Pay • Permanent Supporter</string>
+    <string name="iap_coming_soon_badge">Coming Soon</string>
+    <string name="iap_coming_soon_desc">Google Play In-App Billing is currently pending Play Console SKU activation. You can support NeoTune right now via PayPal QR or Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Use PayPal or Ko-fi instead</string>
     <string name="supporter_thank_you_toast">Thank you for your %1$s contribution! Active Supporter badge activated!</string>
     <string name="paypal_section_desc">Donate via PayPal deep link or scan the live QR code:</string>
     <string name="custom_amount_usd">Custom Amount (USD)</string>
@@ -657,5 +660,19 @@
     <string name="voice_tuning_executed">Voice command: %1$s</string>
     <string name="voice_tuning_listening">Listening for station or command…</string>
     <string name="voice_tuning_not_available">Voice recognition is not available on this device</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Custom</string>
+    <string name="eq_bands_title">5-Band Precision Sliders</string>
+    <string name="eq_reset">Reset</string>
+    <string name="sleep_fade_out_title">Gentle Fade-Out</string>
+    <string name="sleep_fade_off">Off</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Cancel Timer</string>
+    <string name="backup_save_file">Save File</string>
+    <string name="backup_open_file">Open File</string>
+    <string name="backup_saved_file_success">Backup saved to file!</string>
+    <string name="backup_loaded_file_success">Backup file loaded. Tap Restore to apply.</string>
+    <string name="backup_stats_format">%1$d favorites • %2$d listen later</string>
 </resources>
 

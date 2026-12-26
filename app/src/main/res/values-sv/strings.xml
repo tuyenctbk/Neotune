@@ -581,4 +581,21 @@
     <string name="post_op_recording_saved_card">Stream recorded successfully! Buy dev a coffee if this saved your day ☕</string>
     <string name="support_dev">Support</string>
     <string name="settings_support_dev_desc">Help keep NeoTune 100% free, open-source and ad-free</string>
+    <string name="iap_coming_soon_badge">Kommer snart</string>
+    <string name="iap_coming_soon_desc">Google Play-fakturering i appen väntar på aktivering i Play Console. Du kan stötta NeoTune nu direkt via PayPal QR eller Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Använd PayPal eller Ko-fi istället</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Anpassad</string>
+    <string name="eq_bands_title">5-bands precisionsreglage</string>
+    <string name="eq_reset">Återställ</string>
+    <string name="sleep_fade_out_title">Mjuk uttoning</string>
+    <string name="sleep_fade_off">Av</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Avbryt timer</string>
+    <string name="backup_save_file">Spara fil</string>
+    <string name="backup_open_file">Öppna fil</string>
+    <string name="backup_saved_file_success">Säkerhetskopia sparad i fil!</string>
+    <string name="backup_loaded_file_success">Säkerhetskopia inläst. Tryck på Återställ för att använda.</string>
+    <string name="backup_stats_format">%1$d favoriter • %2$d lyssna senare</string>
 </resources>

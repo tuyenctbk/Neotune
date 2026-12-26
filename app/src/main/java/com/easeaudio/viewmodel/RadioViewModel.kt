@@ -79,6 +79,7 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     val waveAmplitudes: StateFlow<List<Float>> = playerManager.waveAmplitudes
     val volume: StateFlow<Float> = playerManager.volume
     val sleepTimerRemaining: StateFlow<Int?> = playerManager.sleepTimerMinutesRemaining
+    val sleepFadeOutSeconds: StateFlow<Int> = playerManager.sleepFadeOutSeconds
     val currentPlaybackPosition: StateFlow<Long> = playerManager.currentPosition
     val totalPlaybackDuration: StateFlow<Long> = playerManager.totalDuration
     val playbackSpeed: StateFlow<Float> = playerManager.playbackSpeed
@@ -481,8 +482,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }.flowOn(kotlinx.coroutines.Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Equalizer state
-    private val _activeEqPreset = MutableStateFlow("Balanced")
-    val activeEqPreset: StateFlow<String> = _activeEqPreset.asStateFlow()
+    val activeEqPreset: StateFlow<String> = playerManager.activeEqPresetState
+    val eqBandGains: StateFlow<List<Float>> = playerManager.eqBandGains
 
     val eqPresets = listOf(
         EqPresetDisplay("Balanced", R.string.balanced),
@@ -773,7 +774,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         val playbackSpeed: Float,
         val playbackErrorDetails: com.easeaudio.service.PlaybackErrorDetails?,
         val sleepTimerRemaining: Int?,
-        val activeEqPreset: String
+        val sleepFadeOutSeconds: Int,
+        val activeEqPreset: String,
+        val eqBandGains: List<Float>
     )
 
     private data class PlaybackDetailBasic(
@@ -787,7 +790,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     private data class PlaybackDetailExtra(
         val playbackErrorDetails: com.easeaudio.service.PlaybackErrorDetails?,
         val sleepTimerRemaining: Int?,
-        val activeEqPreset: String
+        val sleepFadeOutSeconds: Int,
+        val activeEqPreset: String,
+        val eqBandGains: List<Float>
     )
 
     private val playbackDetail: Flow<PlaybackDetail> = combine(
@@ -797,8 +802,8 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
         combine(volume, currentPlaybackPosition, totalPlaybackDuration, playbackSpeed) {
             vol, pos, dur, spd -> PlaybackDetailBasic(emptyList(), vol, pos, dur, spd)
         },
-        combine(playbackErrorDetails, sleepTimerRemaining, activeEqPreset) {
-            errDtl, sleep, eq -> PlaybackDetailExtra(errDtl, sleep, eq)
+        combine(playbackErrorDetails, sleepTimerRemaining, sleepFadeOutSeconds, activeEqPreset, eqBandGains) {
+            errDtl, sleep, fadeSec, eq, bands -> PlaybackDetailExtra(errDtl, sleep, fadeSec, eq, bands)
         }
     ) { basic, extra ->
         PlaybackDetail(
@@ -809,7 +814,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             playbackSpeed           = basic.playbackSpeed,
             playbackErrorDetails    = extra.playbackErrorDetails,
             sleepTimerRemaining     = extra.sleepTimerRemaining,
-            activeEqPreset          = extra.activeEqPreset
+            sleepFadeOutSeconds     = extra.sleepFadeOutSeconds,
+            activeEqPreset          = extra.activeEqPreset,
+            eqBandGains             = extra.eqBandGains
         )
     }
 
@@ -1054,7 +1061,9 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
             playbackSpeed             = pd.playbackSpeed,
             playbackErrorDetails      = pd.playbackErrorDetails,
             sleepTimerRemaining       = pd.sleepTimerRemaining,
+            sleepFadeOutSeconds       = pd.sleepFadeOutSeconds,
             activeEqPreset            = pd.activeEqPreset,
+            eqBandGains               = pd.eqBandGains,
             // Dialog state (from typed DialogState)
             showSleepTimerDialog      = ds.showSleepTimerDialog,
             showEqualizerDialog       = ds.showEqualizerDialog,
@@ -1426,8 +1435,19 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun setEqPreset(preset: String) {
-        _activeEqPreset.value = preset
         playerManager.setEqPreset(preset)
+    }
+
+    fun setEqBandGain(bandIndex: Int, gainDb: Float) {
+        playerManager.setEqBandGain(bandIndex, gainDb)
+    }
+
+    fun setCustomEqBands(gainsDb: List<Float>) {
+        playerManager.setCustomEqBands(gainsDb)
+    }
+
+    fun resetEqBands() {
+        playerManager.resetCustomEq()
     }
 
     fun setPlaybackSpeed(speed: Float) {
@@ -1437,6 +1457,10 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     fun setSleepTimer(minutes: Int) {
         playerManager.startSleepTimer(minutes)
         _showSleepTimerDialog.value = false
+    }
+
+    fun setSleepFadeOutSeconds(seconds: Int) {
+        playerManager.setSleepFadeOutSeconds(seconds)
     }
 
     fun cancelSleepTimer() {
@@ -1464,18 +1488,43 @@ class RadioViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun importStations(stations: List<RadioStation>) {
+        restoreBackup(stations = stations)
+    }
+
+    fun restoreBackup(
+        stations: List<RadioStation>,
+        listenLater: List<RadioStation> = emptyList(),
+        eqPreset: String? = null,
+        eqBands: List<Float>? = null,
+        sleepFadeSeconds: Int? = null
+    ) {
         viewModelScope.launch {
+            val currentFavIds = repository.getFavoriteStations().first().map { it.id }.toMutableSet()
             stations.forEach { station ->
                 repository.addCustomStation(station)
-                if (station.isFavorite) {
-                    val currentFavs = favoriteStations.value
-                    if (currentFavs.none { it.id == station.id }) {
-                        repository.toggleFavorite(station.copy(isFavorite = false))
-                    }
+                if (station.isFavorite && station.id !in currentFavIds) {
+                    repository.toggleFavorite(station.copy(isFavorite = false))
+                    currentFavIds.add(station.id)
                 }
             }
+            val currentLaterIds = repository.getListenLaterItems().first().map { it.id }.toMutableSet()
+            listenLater.forEach { item ->
+                if (item.id !in currentLaterIds) {
+                    repository.toggleListenLater(item)
+                    currentLaterIds.add(item.id)
+                }
+            }
+            if (eqPreset == "Custom" && !eqBands.isNullOrEmpty()) {
+                playerManager.setCustomEqBands(eqBands)
+            } else if (!eqPreset.isNullOrBlank()) {
+                playerManager.setEqPreset(eqPreset)
+            }
+            if (sleepFadeSeconds != null && sleepFadeSeconds in 0..60) {
+                playerManager.setSleepFadeOutSeconds(sleepFadeSeconds)
+            }
             refreshStations()
-            snackbarMessage.emit(getApplication<Application>().getString(R.string.imported_stations_format, stations.size))
+            val totalRestored = stations.size + listenLater.size
+            snackbarMessage.emit(getApplication<Application>().getString(R.string.imported_stations_format, totalRestored))
         }
     }
 

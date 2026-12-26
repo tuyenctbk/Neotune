@@ -583,4 +583,21 @@
     <string name="post_op_recording_saved_card">Stream recorded successfully! Buy dev a coffee if this saved your day ☕</string>
     <string name="support_dev">Support</string>
     <string name="settings_support_dev_desc">Help keep NeoTune 100% free, open-source and ad-free</string>
+    <string name="iap_coming_soon_badge">ટૂંક સમયમાં આવે છે</string>
+    <string name="iap_coming_soon_desc">Google Play ઇન-એપ બિલિંગ હાલમાં Play Console સક્રિયકરણની રાહ જોઈ રહ્યું છે. તમે હમણાં જ PayPal QR અથવા Ko-fi દ્વારા NeoTune ને સમર્થન આપી શકો છો.</string>
+    <string name="iap_switch_to_paypal_kofi">તેના બદલે PayPal અથવા Ko-fi વાપરો</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">કસ્ટમ</string>
+    <string name="eq_bands_title">5-બેન્ડ ચોક્કસ સ્લાઇડર્સ</string>
+    <string name="eq_reset">રીસેટ</string>
+    <string name="sleep_fade_out_title">હળવું ફેડ-આઉટ</string>
+    <string name="sleep_fade_off">બંધ</string>
+    <string name="sleep_fade_seconds_abbr">%1$dસે</string>
+    <string name="sleep_timer_cancel">ટાઇમર રદ કરો</string>
+    <string name="backup_save_file">ફાઇલ સાચવો</string>
+    <string name="backup_open_file">ફાઇલ ખોલો</string>
+    <string name="backup_saved_file_success">બેકઅપ ફાઇલમાં સાચવ્યો!</string>
+    <string name="backup_loaded_file_success">બેકઅપ ફાઇલ લોડ થઈ. લાગુ કરવા માટે પુનઃસ્થાપિત કરો પર ટૅપ કરો.</string>
+    <string name="backup_stats_format">%1$d મનપસંદ • %2$d પછીથી સાંભળો</string>
 </resources>

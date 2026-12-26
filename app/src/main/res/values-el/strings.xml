@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Φωνητική εντολή: %1$s</string>
     <string name="voice_tuning_listening">Ακρόαση σταθμού ή εντολής…</string>
     <string name="voice_tuning_not_available">Η αναγνώριση φωνής δεν είναι διαθέσιμη σε αυτή τη συσκευή</string>
+    <string name="iap_coming_soon_badge">Σύντομα</string>
+    <string name="iap_coming_soon_desc">Η χρέωση εντός εφαρμογής Google Play αναμένει ενεργοποίηση στο Play Console. Μπορείτε να υποστηρίξετε το NeoTune τώρα μέσω PayPal QR ή Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Χρησιμοποιήστε PayPal ή Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Προσαρμοσμένο</string>
+    <string name="eq_bands_title">Ρυθμιστικά ακριβείας 5 ζωνών</string>
+    <string name="eq_reset">Επαναφορά</string>
+    <string name="sleep_fade_out_title">Απαλή σίγαση</string>
+    <string name="sleep_fade_off">Ανενεργό</string>
+    <string name="sleep_fade_seconds_abbr">%1$dδ</string>
+    <string name="sleep_timer_cancel">Ακύρωση χρονοδιακόπτη</string>
+    <string name="backup_save_file">Αποθήκευση αρχείου</string>
+    <string name="backup_open_file">Άνοιγμα αρχείου</string>
+    <string name="backup_saved_file_success">Το αντίγραφο ασφαλείας αποθηκεύτηκε σε αρχείο!</string>
+    <string name="backup_loaded_file_success">Το αρχείο αντιγράφου φορτώθηκε. Πατήστε Επαναφορά για εφαρμογή.</string>
+    <string name="backup_stats_format">%1$d αγαπημένα • %2$d για αργότερα</string>
 </resources>

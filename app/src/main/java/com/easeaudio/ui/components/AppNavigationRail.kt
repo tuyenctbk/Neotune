@@ -126,13 +126,11 @@ fun AppNavigationRail(
                                     false
                                 }
                             }
-                            .clickable(
-                                interactionSource = remember { MutableInteractionSource() },
-                                indication = null
-                            ) {
+                            .clickable {
                                 haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                                 onNavigate(item.route)
                             }
+                            .minimumInteractiveComponentSize()
                             .padding(vertical = 10.dp, horizontal = 4.dp)
                             .testTag("nav_rail_item_${item.route}"),
                         horizontalAlignment = Alignment.CenterHorizontally,

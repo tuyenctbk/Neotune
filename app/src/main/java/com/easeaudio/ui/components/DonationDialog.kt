@@ -58,7 +58,7 @@ fun DonationDialog(
     val engagementManager = remember { SmartEngagementManager.getInstance(context) }
     val isSupporter by engagementManager.isSupporter.collectAsState()
 
-    var selectedTab by remember { mutableStateOf(0) } // 0: Google Play IAP, 1: PayPal, 2: Ko-fi
+    var selectedTab by remember { mutableStateOf(1) } // 0: Google Play IAP (Coming Soon), 1: PayPal, 2: Ko-fi
     var customPaypalAmount by remember { mutableStateOf("5") }
 
     Dialog(
@@ -128,18 +128,22 @@ fun DonationDialog(
 
                     IconButton(
                         onClick = onDismiss,
-                        modifier = Modifier
-                            .size(34.dp)
-                            .clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.surfaceVariant)
-                            .testTag("btn_close_donation")
+                        modifier = Modifier.testTag("btn_close_donation")
                     ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = stringResource(R.string.close),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = Modifier.size(18.dp)
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(34.dp)
+                                .clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.surfaceVariant),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Filled.Close,
+                                contentDescription = stringResource(R.string.close),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
                     }
                 }
 
@@ -216,12 +220,38 @@ fun DonationDialog(
                 ) {
                     when (selectedTab) {
                         0 -> {
-                            // Google Play In-App Purchase Tiers
-                            Text(
-                                text = stringResource(R.string.iap_section_desc),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                            // Google Play In-App Purchase (Pending Play Console Billing Setup)
+                            Surface(
+                                modifier = Modifier.fillMaxWidth(),
+                                shape = RoundedCornerShape(16.dp),
+                                color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f),
+                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.secondary.copy(alpha = 0.4f))
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(14.dp),
+                                    verticalAlignment = Alignment.Top,
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Filled.Info,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.secondary,
+                                        modifier = Modifier.size(20.dp)
+                                    )
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Text(
+                                            text = stringResource(R.string.iap_coming_soon_badge),
+                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer
+                                        )
+                                        Text(
+                                            text = stringResource(R.string.iap_coming_soon_desc),
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.85f)
+                                        )
+                                    }
+                                }
+                            }
 
                             val iapTiers = listOf(
                                 Triple(stringResource(R.string.tier_espresso), "$1.99", "tier1_espresso"),
@@ -234,17 +264,9 @@ fun DonationDialog(
                                     modifier = Modifier
                                         .fillMaxWidth()
                                         .clip(RoundedCornerShape(16.dp))
-                                        .clickable {
-                                            engagementManager.setSupporterStatus(true)
-                                            Toast.makeText(
-                                                context,
-                                                context.getString(R.string.supporter_thank_you_toast, title),
-                                                Toast.LENGTH_LONG
-                                            ).show()
-                                        }
-                                        .testTag("btn_iap_$tag"),
-                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f),
-                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.2f))
+                                        .testTag("card_iap_preview_$tag"),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f))
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -257,30 +279,48 @@ fun DonationDialog(
                                             Text(
                                                 text = title,
                                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f)
                                             )
                                             Text(
-                                                text = stringResource(R.string.iap_1tap_google_pay),
+                                                text = "$price • ${stringResource(R.string.iap_1tap_google_pay)}",
                                                 style = MaterialTheme.typography.bodySmall,
                                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                                             )
                                         }
 
-                                        Button(
-                                            onClick = {
-                                                engagementManager.setSupporterStatus(true)
-                                                Toast.makeText(
-                                                    context,
-                                                    context.getString(R.string.supporter_thank_you_toast, title),
-                                                    Toast.LENGTH_LONG
-                                                ).show()
-                                            },
-                                            shape = RoundedCornerShape(12.dp)
+                                        Surface(
+                                            shape = RoundedCornerShape(10.dp),
+                                            color = MaterialTheme.colorScheme.surfaceVariant
                                         ) {
-                                            Text(price, fontWeight = FontWeight.Bold)
+                                            Text(
+                                                text = stringResource(R.string.iap_coming_soon_badge),
+                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
+                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
+                                            )
                                         }
                                     }
                                 }
+                            }
+
+                            Button(
+                                onClick = { selectedTab = 1 },
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .heightIn(min = 48.dp)
+                                    .testTag("btn_switch_to_paypal_kofi"),
+                                shape = RoundedCornerShape(14.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.QrCode,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Spacer(modifier = Modifier.width(8.dp))
+                                Text(
+                                    text = stringResource(R.string.iap_switch_to_paypal_kofi),
+                                    fontWeight = FontWeight.Bold
+                                )
                             }
                         }
 

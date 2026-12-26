@@ -578,4 +578,21 @@
     <string name="voice_tuning_executed">Voice command: %1$s</string>
     <string name="voice_tuning_listening">Listening for station or command…</string>
     <string name="voice_tuning_not_available">Voice recognition is not available on this device</string>
+    <string name="iap_coming_soon_badge">جلد آرہا ہے</string>
+    <string name="iap_coming_soon_desc">Google Play ان ایپ بلنگ فی الحال Play Console ایکٹیویشن کے انتظار میں ہے۔ آپ ابھی PayPal QR یا Ko-fi کے ذریعے NeoTune کی مدد کر سکتے ہیں۔</string>
+    <string name="iap_switch_to_paypal_kofi">اس کے بجائے PayPal یا Ko-fi استعمال کریں</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">کسٹم</string>
+    <string name="eq_bands_title">5-بینڈ درست سلائیڈرز</string>
+    <string name="eq_reset">ری سیٹ</string>
+    <string name="sleep_fade_out_title">نرم مدہم آواز</string>
+    <string name="sleep_fade_off">آف</string>
+    <string name="sleep_fade_seconds_abbr">%1$dس</string>
+    <string name="sleep_timer_cancel">ٹائمر منسوخ کریں</string>
+    <string name="backup_save_file">فائل محفوظ کریں</string>
+    <string name="backup_open_file">فائل کھولیں</string>
+    <string name="backup_saved_file_success">بیک اپ فائل میں محفوظ ہو گیا!</string>
+    <string name="backup_loaded_file_success">بیک اپ فائل لوڈ ہو گئی۔ لاگو کرنے کے لیے بحال کریں پر ٹیپ کریں۔</string>
+    <string name="backup_stats_format">%1$d پسندیدہ • %2$d بعد میں سنیں</string>
 </resources>

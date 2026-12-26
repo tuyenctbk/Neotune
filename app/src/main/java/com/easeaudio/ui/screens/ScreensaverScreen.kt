@@ -653,7 +653,7 @@ fun ScreensaverScreen(
                                         color = if (isTimerFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
                                         shape = CircleShape
                                     )
-                                    .size(46.dp)
+                                    .size(48.dp)
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Bedtime,
@@ -734,7 +734,7 @@ fun ScreensaverScreen(
                                             color = if (isFavFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
                                             shape = CircleShape
                                         )
-                                        .size(46.dp)
+                                        .size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = if (currentStation.isFavorite) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,

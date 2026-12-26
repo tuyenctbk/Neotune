@@ -4,6 +4,7 @@ import android.os.Bundle
 import android.os.Build
 import android.util.Log
 import android.Manifest
+import androidx.activity.SystemBarStyle
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -12,14 +13,21 @@ import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.animation.AnimatedContentTransitionScope
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
 import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -130,7 +138,10 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         AppThemeState.loadTheme(applicationContext)
-        enableEdgeToEdge()
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT)
+        )
 
         // Safe Firebase Initializer
         FirebaseManager.initialize(applicationContext)
@@ -197,6 +208,7 @@ class MainActivity : ComponentActivity() {
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun MainAppContent(
     viewModel: RadioViewModel,
@@ -401,12 +413,13 @@ fun MainAppContent(
     val showBottomBar = isCompactWidth && isNavEligibleRoute
     val showNavigationRail = !isCompactWidth && isNavEligibleRoute
 
-    Box(
+    SharedTransitionLayout(
         modifier = Modifier
             .fillMaxSize()
             .themeAmbientBackground()
     ) {
-        Row(modifier = Modifier.fillMaxSize()) {
+        Box(modifier = Modifier.fillMaxSize()) {
+            Row(modifier = Modifier.fillMaxSize()) {
             AnimatedVisibility(
                 visible = showNavigationRail,
                 enter = expandHorizontally(
@@ -488,19 +501,17 @@ fun MainAppContent(
                             startDestination = startDestination,
                             enterTransition = {
                                 fadeIn(animationSpec = tween(220, easing = FastOutSlowInEasing)) +
-                                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.Start, animationSpec = tween(220, easing = FastOutSlowInEasing))
+                                    scaleIn(initialScale = 0.98f, animationSpec = tween(220, easing = FastOutSlowInEasing))
                             },
                             exitTransition = {
-                                fadeOut(animationSpec = tween(180, easing = FastOutSlowInEasing)) +
-                                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.Start, animationSpec = tween(180, easing = FastOutSlowInEasing))
+                                fadeOut(animationSpec = tween(170, easing = FastOutSlowInEasing))
                             },
                             popEnterTransition = {
                                 fadeIn(animationSpec = tween(220, easing = FastOutSlowInEasing)) +
-                                    slideIntoContainer(AnimatedContentTransitionScope.SlideDirection.End, animationSpec = tween(220, easing = FastOutSlowInEasing))
+                                    scaleIn(initialScale = 0.98f, animationSpec = tween(220, easing = FastOutSlowInEasing))
                             },
                             popExitTransition = {
-                                fadeOut(animationSpec = tween(180, easing = FastOutSlowInEasing)) +
-                                    slideOutOfContainer(AnimatedContentTransitionScope.SlideDirection.End, animationSpec = tween(180, easing = FastOutSlowInEasing))
+                                fadeOut(animationSpec = tween(170, easing = FastOutSlowInEasing))
                             }
                         ) {
                         composable(NavRoute.Onboarding.route) {
@@ -538,6 +549,9 @@ fun MainAppContent(
                                 },
                                 onToggleListenLater = { station ->
                                     viewModel.toggleListenLater(station)
+                                },
+                                onSetSleepTimer = { mins ->
+                                    viewModel.setSleepTimer(mins)
                                 },
                                 onBlockStation = { station -> viewModel.blockStation(station.id) },
                                 onDemoteStation = { station -> viewModel.demoteStation(station.id) },
@@ -586,6 +600,9 @@ fun MainAppContent(
                                 onToggleListenLater = { station ->
                                     viewModel.toggleListenLater(station)
                                 },
+                                onSetSleepTimer = { mins ->
+                                    viewModel.setSleepTimer(mins)
+                                },
                                 onBlockStation = { station -> viewModel.blockStation(station.id) },
                                 onDemoteStation = { station -> viewModel.demoteStation(station.id) },
                                 onUndemoteStation = { station -> viewModel.undemoteStation(station.id) },
@@ -630,6 +647,10 @@ fun MainAppContent(
 
                             com.easeaudio.ui.screens.SettingsScreen(
                                 sleepTimerRemaining = uiState.sleepTimerRemaining,
+                                sleepFadeOutSeconds = uiState.sleepFadeOutSeconds,
+                                activeEqPreset = uiState.activeEqPreset,
+                                favoritesCount = uiState.favoriteStations.size,
+                                listenLaterCount = uiState.listenLaterItems.size,
                                 selectedCountry = uiState.selectedCountry,
                                 isBatterySaverEnabled = uiState.isBatterySaverEnabled,
                                 onToggleBatterySaver = { viewModel.toggleBatterySaver() },
@@ -718,10 +739,13 @@ fun MainAppContent(
                             currentRoute != NavRoute.Onboarding.route &&
                             isPlayerActive
 
-                    if (shouldShowMiniPlayer) {
-                        Column(
-                            modifier = Modifier.align(Alignment.BottomCenter)
-                        ) {
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = shouldShowMiniPlayer,
+                        enter = slideInVertically(tween(260, easing = FastOutSlowInEasing)) { it / 2 } + fadeIn(tween(240)),
+                        exit = slideOutVertically(tween(200, easing = FastOutSlowInEasing)) { it / 2 } + fadeOut(tween(180)),
+                        modifier = Modifier.align(Alignment.BottomCenter)
+                    ) {
+                        Column(modifier = Modifier.fillMaxWidth()) {
                             com.easeaudio.ui.components.NotificationPermissionReminder(
                                 visible = (uiState.currentStation != null && (uiState.isPlaying || uiState.isLoading) && !hasNotificationPermission && !isPlaytimePermissionDismissed && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU),
                                 onRequestPermission = onRequestNotificationPermission,
@@ -740,7 +764,9 @@ fun MainAppContent(
                                 onTogglePlay = { viewModel.togglePlayPause() },
                                 onToggleFavorite = { syncedCurrentStation?.let { viewModel.toggleFavorite(it) } },
                                 onOpenFullPlayer = { isFullPlayerVisible = true },
-                                onOpenTrackOptions = { showTrackActionSheet = true }
+                                onOpenTrackOptions = { showTrackActionSheet = true },
+                                sharedTransitionScope = this@SharedTransitionLayout,
+                                animatedVisibilityScope = this@AnimatedVisibility
                             )
                         }
                     }
@@ -785,14 +811,32 @@ fun MainAppContent(
         }
         }
 
-        // Full Player Modal with Window-Level Focus Isolation
-        if (isFullPlayerVisible) {
-            androidx.compose.ui.window.Dialog(
-                onDismissRequest = { isFullPlayerVisible = false },
-                properties = androidx.compose.ui.window.DialogProperties(
-                    usePlatformDefaultWidth = false,
-                    decorFitsSystemWindows = false
-                )
+        // Full Player Overlay with Shared Element Hero Transition
+        AnimatedVisibility(
+            visible = isFullPlayerVisible,
+            enter = slideInVertically(
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioNoBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                initialOffsetY = { it / 3 }
+            ) + fadeIn(tween(260, easing = FastOutSlowInEasing)),
+            exit = slideOutVertically(
+                animationSpec = tween(220, easing = FastOutSlowInEasing),
+                targetOffsetY = { it / 3 }
+            ) + fadeOut(tween(180)),
+            modifier = Modifier
+                .fillMaxSize()
+                .zIndex(20f)
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = {}
+                    )
             ) {
                 PlayerScreen(
                     station = syncedCurrentStation,
@@ -838,6 +882,8 @@ fun MainAppContent(
                     onPlayPreviousStation = { viewModel.playPreviousStation() },
                     onSeekRelative = { offsetMs -> viewModel.playerManager.seekRelative(offsetMs) },
                     onSeek = { posMs -> viewModel.playerManager.seekTo(posMs) },
+                    sharedTransitionScope = this@SharedTransitionLayout,
+                    animatedVisibilityScope = this@AnimatedVisibility,
                     onBack = { isFullPlayerVisible = false }
                 )
             }
@@ -850,7 +896,9 @@ fun MainAppContent(
         if (uiState.showSleepTimerDialog) {
             SleepTimerDialog(
                 activeTimerMinutes = uiState.sleepTimerRemaining,
+                fadeOutSeconds = uiState.sleepFadeOutSeconds,
                 onSelectMinutes = { mins -> viewModel.setSleepTimer(mins) },
+                onSelectFadeOutSeconds = { secs -> viewModel.setSleepFadeOutSeconds(secs) },
                 onCancelTimer = { viewModel.cancelSleepTimer() },
                 onDismiss = { viewModel.setShowSleepTimerDialog(false) }
             )
@@ -860,9 +908,12 @@ fun MainAppContent(
             EqualizerDialog(
                 activePreset = uiState.activeEqPreset,
                 presets = viewModel.eqPresets,
+                eqBandGains = uiState.eqBandGains,
                 isAudioBoosterEnabled = uiState.isAudioBoosterEnabled,
                 onToggleAudioBooster = { enabled -> viewModel.setAudioBoosterEnabled(enabled) },
                 onSelectPreset = { preset -> viewModel.setEqPreset(preset) },
+                onEqBandChange = { idx, gain -> viewModel.setEqBandGain(idx, gain) },
+                onResetEq = { viewModel.resetEqBands() },
                 onDismiss = { viewModel.setShowEqualizerDialog(false) }
             )
         }
@@ -929,8 +980,11 @@ fun MainAppContent(
             com.easeaudio.ui.components.LibraryBackupDialog(
                 favorites = uiState.favoriteStations,
                 listenLater = uiState.listenLaterItems,
-                onImportStations = { stations ->
-                    viewModel.importStations(stations)
+                activeEqPreset = uiState.activeEqPreset,
+                eqBandGains = uiState.eqBandGains,
+                sleepFadeOutSeconds = uiState.sleepFadeOutSeconds,
+                onRestoreBackup = { stations, later, eqPreset, eqBands, fadeSec ->
+                    viewModel.restoreBackup(stations, later, eqPreset, eqBands, fadeSec)
                 },
                 onDismiss = { showBackupDialog = false }
             )
@@ -996,6 +1050,7 @@ fun MainAppContent(
                 }
                 com.easeaudio.engagement.EngagementPromptType.NONE -> {}
             }
+        }
         }
     }
 }

@@ -581,4 +581,21 @@
     <string name="post_op_recording_saved_card">Stream recorded successfully! Buy dev a coffee if this saved your day ☕</string>
     <string name="support_dev">Support</string>
     <string name="settings_support_dev_desc">Help keep NeoTune 100% free, open-source and ad-free</string>
+    <string name="iap_coming_soon_badge">Inakuja Hivi Karibuni</string>
+    <string name="iap_coming_soon_desc">Malipo ya ndani ya programu ya Google Play yanasubiri uanzishaji wa Play Console. Unaweza kusaidia NeoTune sasa kupitia PayPal QR au Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Tumia PayPal au Ko-fi badala yake</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Maalum</string>
+    <string name="eq_bands_title">Vitelezi Sahihi vya Bendi-5</string>
+    <string name="eq_reset">Weka Upya</string>
+    <string name="sleep_fade_out_title">Ufifiaji Mpole</string>
+    <string name="sleep_fade_off">Zima</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Ghairi Kipima Muda</string>
+    <string name="backup_save_file">Hifadhi Faili</string>
+    <string name="backup_open_file">Fungua Faili</string>
+    <string name="backup_saved_file_success">Nakala rudufu imehifadhiwa kwenye faili!</string>
+    <string name="backup_loaded_file_success">Faili ya nakala rudufu imepakiwa. Gusa Rejesha ili kutumia.</string>
+    <string name="backup_stats_format">Vipendwa %1$d • Sikiliza baadaye %2$d</string>
 </resources>

@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Гласова команда: %1$s</string>
     <string name="voice_tuning_listening">Слуша се станция или команда…</string>
     <string name="voice_tuning_not_available">Гласовото разпознаване не е налично на това устройство</string>
+    <string name="iap_coming_soon_badge">Очаквайте скоро</string>
+    <string name="iap_coming_soon_desc">Плащането в Google Play в момента очаква активиране в Play Console. Можете да подкрепите NeoTune още сега чрез PayPal QR или Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Използвайте PayPal или Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">По избор</string>
+    <string name="eq_bands_title">5-лентови прецизни плъзгачи</string>
+    <string name="eq_reset">Нулиране</string>
+    <string name="sleep_fade_out_title">Плавно затихване</string>
+    <string name="sleep_fade_off">Изкл.</string>
+    <string name="sleep_fade_seconds_abbr">%1$dс</string>
+    <string name="sleep_timer_cancel">Отказ на таймера</string>
+    <string name="backup_save_file">Запази файл</string>
+    <string name="backup_open_file">Отвори файл</string>
+    <string name="backup_saved_file_success">Резервното копие е запазено във файл!</string>
+    <string name="backup_loaded_file_success">Файлът с резервно копие е зареден. Докоснете Възстановяване, за да приложите.</string>
+    <string name="backup_stats_format">%1$d любими • %2$d за по-късно</string>
 </resources>

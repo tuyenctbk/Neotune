@@ -1,6 +1,15 @@
 package com.easeaudio.ui.screens
 
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -75,11 +84,8 @@ fun FavoritesScreen(
     var selectedFilter by remember { mutableStateOf(LibraryFilter.ALL) }
     val keyboardController = LocalSoftwareKeyboardController.current
 
-    // Determine grid column count reactively across all screen sizes & orientations
-    val configuration = androidx.compose.ui.platform.LocalConfiguration.current
-    val favColumns = remember(configuration.screenWidthDp) {
-        if (configuration.screenWidthDp >= 840) 2 else 1
-    }
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val favColumns = if (maxWidth >= 840.dp) 2 else 1
 
     val listenLaterAsStations = remember(listenLaterItems) {
         listenLaterItems.map { item ->
@@ -118,7 +124,7 @@ fun FavoritesScreen(
     }
 
     Scaffold(
-        modifier = modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize(),
         containerColor = Color.Transparent
     ) { innerPadding ->
         Box(
@@ -150,6 +156,11 @@ fun FavoritesScreen(
                             // Favorites Tab
                             val isFavSelected = selectedTab == LibraryTab.FAVORITES
                             var isFavFocused by remember { mutableStateOf(false) }
+                            val favScale by animateFloatAsState(
+                                targetValue = if (isFavFocused) 1.05f else 1.0f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                                label = "favTabScale"
+                            )
                             Button(
                                 onClick = { selectedTab = LibraryTab.FAVORITES },
                                 colors = ButtonDefaults.buttonColors(
@@ -157,11 +168,11 @@ fun FavoritesScreen(
                                     contentColor = if (isFavSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 ),
                                 shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                                 modifier = Modifier
-                                    .height(38.dp)
+                                    .heightIn(min = 48.dp)
                                     .onFocusChanged { isFavFocused = it.isFocused }
-                                    .scale(if (isFavFocused) 1.05f else 1.0f)
+                                    .scale(favScale)
                                     .border(
                                         width = if (isFavFocused) 2.dp else 0.dp,
                                         color = if (isFavFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
@@ -188,6 +199,11 @@ fun FavoritesScreen(
                             // Listen Later Tab
                             val isLaterSelected = selectedTab == LibraryTab.LISTEN_LATER
                             var isLaterFocused by remember { mutableStateOf(false) }
+                            val laterScale by animateFloatAsState(
+                                targetValue = if (isLaterFocused) 1.05f else 1.0f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                                label = "laterTabScale"
+                            )
                             Button(
                                 onClick = { selectedTab = LibraryTab.LISTEN_LATER },
                                 colors = ButtonDefaults.buttonColors(
@@ -195,11 +211,11 @@ fun FavoritesScreen(
                                     contentColor = if (isLaterSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
                                 ),
                                 shape = RoundedCornerShape(12.dp),
-                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+                                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 10.dp),
                                 modifier = Modifier
-                                    .height(38.dp)
+                                    .heightIn(min = 48.dp)
                                     .onFocusChanged { isLaterFocused = it.isFocused }
-                                    .scale(if (isLaterFocused) 1.05f else 1.0f)
+                                    .scale(laterScale)
                                     .border(
                                         width = if (isLaterFocused) 2.dp else 0.dp,
                                         color = if (isLaterFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
@@ -226,18 +242,22 @@ fun FavoritesScreen(
                     if (selectedTab == LibraryTab.LISTEN_LATER && listenLaterItems.isNotEmpty()) {
                         IconButton(
                             onClick = onClearListenLater,
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(MaterialTheme.colorScheme.surfaceVariant)
-                                .testTag("btn_clear_listen_later")
+                            modifier = Modifier.testTag("btn_clear_listen_later")
                         ) {
-                            Icon(
-                                imageVector = Icons.Filled.DeleteSweep,
-                                contentDescription = stringResource(R.string.clear_listen_later),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(20.dp)
-                            )
+                            Box(
+                                modifier = Modifier
+                                    .size(36.dp)
+                                    .clip(CircleShape)
+                                    .background(MaterialTheme.colorScheme.surfaceVariant),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Filled.DeleteSweep,
+                                    contentDescription = stringResource(R.string.clear_listen_later),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
                         }
                     }
                 }
@@ -299,15 +319,20 @@ fun FavoritesScreen(
                                 containerColor = if (isSelected) MaterialTheme.colorScheme.primary else if (isPillFocused) MaterialTheme.colorScheme.surfaceVariant else MaterialTheme.colorScheme.surface,
                                 contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else if (isPillFocused) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
                             )
+                            val pillScale by animateFloatAsState(
+                                targetValue = if (isPillFocused) 1.06f else 1.0f,
+                                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                                label = "libPillScale"
+                            )
                             Button(
                                 onClick = { selectedFilter = filter },
                                 colors = bgColors,
                                 shape = RoundedCornerShape(100.dp),
-                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 10.dp),
                                 modifier = Modifier
-                                    .height(34.dp)
+                                    .heightIn(min = 48.dp)
                                     .onFocusChanged { isPillFocused = it.isFocused }
-                                    .scale(if (isPillFocused) 1.08f else 1.0f)
+                                    .scale(pillScale)
                                     .border(
                                         width = if (isPillFocused) 2.dp else 0.dp,
                                         color = if (isPillFocused) MaterialTheme.colorScheme.primary else Color.Transparent,
@@ -321,95 +346,107 @@ fun FavoritesScreen(
                     }
                 }
 
-                if (activeStationList.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = if (selectedTab == LibraryTab.FAVORITES) Icons.Outlined.FavoriteBorder else Icons.Filled.BookmarkBorder,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(64.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = if (selectedTab == LibraryTab.FAVORITES) stringResource(R.string.no_saved_favorites) else stringResource(R.string.listen_later_empty_title),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-                            if (selectedTab == LibraryTab.LISTEN_LATER) {
-                                Spacer(modifier = Modifier.height(8.dp))
+                AnimatedContent(
+                    targetState = selectedTab,
+                    transitionSpec = {
+                        (fadeIn(tween(220)) + scaleIn(initialScale = 0.98f, animationSpec = tween(220))) togetherWith
+                            fadeOut(tween(150))
+                    },
+                    label = "LibraryTabContentTransition",
+                    modifier = Modifier.weight(1f)
+                ) { tab ->
+                    val tabEmpty = if (tab == LibraryTab.FAVORITES) favoriteStations.isEmpty() else listenLaterAsStations.isEmpty()
+                    if (tabEmpty) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    imageVector = if (tab == LibraryTab.FAVORITES) Icons.Outlined.FavoriteBorder else Icons.Filled.BookmarkBorder,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(64.dp)
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
                                 Text(
-                                    text = stringResource(R.string.listen_later_empty_desc),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
-                                    textAlign = TextAlign.Center,
-                                    modifier = Modifier.padding(horizontal = 24.dp)
+                                    text = if (tab == LibraryTab.FAVORITES) stringResource(R.string.no_saved_favorites) else stringResource(R.string.listen_later_empty_title),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
+                                )
+                                if (tab == LibraryTab.LISTEN_LATER) {
+                                    Spacer(modifier = Modifier.height(8.dp))
+                                    Text(
+                                        text = stringResource(R.string.listen_later_empty_desc),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+                                        textAlign = TextAlign.Center,
+                                        modifier = Modifier.padding(horizontal = 24.dp)
+                                    )
+                                }
+                            }
+                        }
+                    } else if (filteredList.isEmpty()) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .padding(32.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                Icon(
+                                    imageVector = Icons.Filled.Search,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
+                                    modifier = Modifier.size(64.dp)
+                                )
+                                Spacer(modifier = Modifier.height(16.dp))
+                                Text(
+                                    text = stringResource(R.string.no_matching_favorites),
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    fontWeight = FontWeight.Bold,
+                                    textAlign = TextAlign.Center
                                 )
                             }
                         }
-                    }
-                } else if (filteredList.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(32.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(
-                                imageVector = Icons.Filled.Search,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
-                                modifier = Modifier.size(64.dp)
-                            )
-                            Spacer(modifier = Modifier.height(16.dp))
-                            Text(
-                                text = stringResource(R.string.no_matching_favorites),
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.Bold,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                } else {
-                    LazyVerticalGrid(
-                        columns = GridCells.Fixed(favColumns),
-                        modifier = Modifier.fillMaxSize(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp),
-                        contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 108.dp)
-                    ) {
-                        items(filteredList, key = { it.id }) { station ->
-                            val isSelected = currentStation?.id == station.id
-                            val isUnreachable = failedStationIds.contains(station.id)
-                            val isSavedToLater = listenLaterItems.any { it.id == station.id }
-                            StationCard(
-                                station = station,
-                                isSelected = isSelected,
-                                isPlaying = isSelected && isPlaying,
-                                isDemoted = demotedStationIds.contains(station.id),
-                                isLoading = isSelected && isLoading,
-                                isUnreachable = isUnreachable,
-                                isListenLater = isSavedToLater,
-                                onSelect = { onStationSelect(station) },
-                                onToggleFavorite = { onToggleFavorite(station) },
-                                onToggleListenLater = { onToggleListenLater(station) },
-                                onBlockStation = { onBlockStation(station) },
-                                onDemoteStation = { onDemoteStation(station) },
-                                onUndemoteStation = { onUndemoteStation(station) }
-                            )
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(favColumns),
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            contentPadding = PaddingValues(start = 20.dp, top = 8.dp, end = 20.dp, bottom = 108.dp)
+                        ) {
+                            items(filteredList, key = { it.id }) { station ->
+                                val isSelected = currentStation?.id == station.id
+                                val isUnreachable = failedStationIds.contains(station.id)
+                                val isSavedToLater = listenLaterItems.any { it.id == station.id }
+                                StationCard(
+                                    station = station,
+                                    isSelected = isSelected,
+                                    isPlaying = isSelected && isPlaying,
+                                    isDemoted = demotedStationIds.contains(station.id),
+                                    isLoading = isSelected && isLoading,
+                                    isUnreachable = isUnreachable,
+                                    isListenLater = isSavedToLater,
+                                    onSelect = { onStationSelect(station) },
+                                    onToggleFavorite = { onToggleFavorite(station) },
+                                    onToggleListenLater = { onToggleListenLater(station) },
+                                    onBlockStation = { onBlockStation(station) },
+                                    onDemoteStation = { onDemoteStation(station) },
+                                    onUndemoteStation = { onUndemoteStation(station) }
+                                )
+                            }
                         }
                     }
                 }
             }
         }
+    }
     }
 }

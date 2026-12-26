@@ -585,4 +585,21 @@
     <string name="post_op_recording_saved_card">녹음이 성공적으로 저장되었습니다! 개발자에게 커피 한 잔 선물해 보세요 ☕</string>
     <string name="support_dev">후원</string>
     <string name="settings_support_dev_desc">NeoTune을 완전 무료, 오픈 소스, 광고 없이 유지할 수 있도록 도와주세요</string>
+    <string name="iap_coming_soon_badge">출시 예정</string>
+    <string name="iap_coming_soon_desc">Google Play 인앱 결제는 현재 Play Console 활성화를 기다리고 있습니다. 지금 바로 PayPal QR 또는 Ko-fi로 NeoTune을 후원하실 수 있습니다.</string>
+    <string name="iap_switch_to_paypal_kofi">대신 PayPal 또는 Ko-fi 사용하기</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">사용자 지정</string>
+    <string name="eq_bands_title">5밴드 정밀 슬라이더</string>
+    <string name="eq_reset">초기화</string>
+    <string name="sleep_fade_out_title">부드러운 페이드아웃</string>
+    <string name="sleep_fade_off">끄기</string>
+    <string name="sleep_fade_seconds_abbr">%1$d초</string>
+    <string name="sleep_timer_cancel">타이머 취소</string>
+    <string name="backup_save_file">파일 저장</string>
+    <string name="backup_open_file">파일 열기</string>
+    <string name="backup_saved_file_success">백업이 파일에 저장되었습니다!</string>
+    <string name="backup_loaded_file_success">백업 파일을 불러왔습니다. 적용하려면 복원을 누르세요.</string>
+    <string name="backup_stats_format">즐겨찾기 %1$d개 • 나중에 듣기 %2$d개</string>
 </resources>

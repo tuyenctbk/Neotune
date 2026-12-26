@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Ahots komandoa: %1$s</string>
     <string name="voice_tuning_listening">Katea edo komandoa entzuten…</string>
     <string name="voice_tuning_not_available">Ahotsaren ezagutza ez dago erabilgarri gailu honetan</string>
+    <string name="iap_coming_soon_badge">Laster</string>
+    <string name="iap_coming_soon_desc">Google Play aplikazio barneko ordainketa Play Console-ko aktibazioaren zain dago. NeoTune oraintxe babes dezakezu PayPal QR edo Ko-fi bidez.</string>
+    <string name="iap_switch_to_paypal_kofi">Erabili PayPal edo Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Pertsonalizatua</string>
+    <string name="eq_bands_title">5 bandako doitasun-irristailuak</string>
+    <string name="eq_reset">Berrezarri</string>
+    <string name="sleep_fade_out_title">Itzaltze leuna</string>
+    <string name="sleep_fade_off">Itzalita</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Utzi tenporizadorea</string>
+    <string name="backup_save_file">Gorde fitxategia</string>
+    <string name="backup_open_file">Ireki fitxategia</string>
+    <string name="backup_saved_file_success">Babeskopia fitxategian gordeta!</string>
+    <string name="backup_loaded_file_success">Babeskopia-fitxategia kargatu da. Sakatu Leheneratu aplikatzeko.</string>
+    <string name="backup_stats_format">%1$d gogoko • %2$d gero entzuteko</string>
 </resources>

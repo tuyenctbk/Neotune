@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Stemopdrag: %1$s</string>
     <string name="voice_tuning_listening">Luister tans na stasie of opdrag…</string>
     <string name="voice_tuning_not_available">Stemherkenning is nie op hierdie toestel beskikbaar nie</string>
+    <string name="iap_coming_soon_badge">Binnekort beskikbaar</string>
+    <string name="iap_coming_soon_desc">Google Play-inappfakturering wag tans op Play Console-aktivering. Jy kan NeoTune nou ondersteun via PayPal QR of Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Gebruik PayPal of Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Pasgemaak</string>
+    <string name="eq_bands_title">5-Band-presisieskuifbalke</string>
+    <string name="eq_reset">Herstel</string>
+    <string name="sleep_fade_out_title">Sagte uitdowwing</string>
+    <string name="sleep_fade_off">Af</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Kanselleer tydteller</string>
+    <string name="backup_save_file">Stoor lêer</string>
+    <string name="backup_open_file">Maak lêer oop</string>
+    <string name="backup_saved_file_success">Rugsteun na lêer gestoor!</string>
+    <string name="backup_loaded_file_success">Rugsteunlêer gelaai. Tik Herstel om toe te pas.</string>
+    <string name="backup_stats_format">%1$d gunstelinge • %2$d later luister</string>
 </resources>

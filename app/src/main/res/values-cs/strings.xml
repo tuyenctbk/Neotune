@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Hlasový příkaz: %1$s</string>
     <string name="voice_tuning_listening">Poslouchám stanici nebo příkaz…</string>
     <string name="voice_tuning_not_available">Rozpoznávání hlasu není na tomto zařízení k dispozici</string>
+    <string name="iap_coming_soon_badge">Již brzy</string>
+    <string name="iap_coming_soon_desc">Nákupy v aplikaci Google Play momentálně čekají na aktivaci v Play Console. NeoTune můžete ihned podpořit přes PayPal QR nebo Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Použít raději PayPal nebo Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Vlastní</string>
+    <string name="eq_bands_title">5pásmové přesné posuvníky</string>
+    <string name="eq_reset">Obnovit</string>
+    <string name="sleep_fade_out_title">Jemné zeslabení</string>
+    <string name="sleep_fade_off">Vyp.</string>
+    <string name="sleep_fade_seconds_abbr">%1$d s</string>
+    <string name="sleep_timer_cancel">Zrušit časovač</string>
+    <string name="backup_save_file">Uložit soubor</string>
+    <string name="backup_open_file">Otevřít soubor</string>
+    <string name="backup_saved_file_success">Záloha uložena do souboru!</string>
+    <string name="backup_loaded_file_success">Záložní soubor načten. Klepnutím na Obnovit použijete.</string>
+    <string name="backup_stats_format">%1$d oblíbených • %2$d na později</string>
 </resources>

@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Stammekommando: %1$s</string>
     <string name="voice_tuning_listening">Lytter efter station eller kommando…</string>
     <string name="voice_tuning_not_available">Stemmegenkendelse er ikke tilgængelig på denne enhed</string>
+    <string name="iap_coming_soon_badge">Kommer snart</string>
+    <string name="iap_coming_soon_desc">Google Play-fakturering i appen afventer i øjeblikket aktivering i Play Console. Du kan støtte NeoTune nu via PayPal QR eller Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Brug PayPal eller Ko-fi i stedet</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Brugerdefineret</string>
+    <string name="eq_bands_title">5-bånds præcisionsskydere</string>
+    <string name="eq_reset">Nulstil</string>
+    <string name="sleep_fade_out_title">Blid udtoning</string>
+    <string name="sleep_fade_off">Fra</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Annuller timer</string>
+    <string name="backup_save_file">Gem fil</string>
+    <string name="backup_open_file">Åbn fil</string>
+    <string name="backup_saved_file_success">Sikkerhedskopi gemt til fil!</string>
+    <string name="backup_loaded_file_success">Sikkerhedskopifil indlæst. Tryk på Gendan for at anvende.</string>
+    <string name="backup_stats_format">%1$d favoritter • %2$d lyt senere</string>
 </resources>

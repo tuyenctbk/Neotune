@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">Səsli əmr: %1$s</string>
     <string name="voice_tuning_listening">Stansiya və ya əmr dinlənilir…</string>
     <string name="voice_tuning_not_available">Bu cihazda səs tanıma dəstəklənmir</string>
+    <string name="iap_coming_soon_badge">Tezliklə</string>
+    <string name="iap_coming_soon_desc">Google Play tətbiqdaxili ödəniş hazırda Play Console aktivasiyasını gözləyir. NeoTune-u indi PayPal QR və ya Ko-fi ilə dəstəkləyə bilərsiniz.</string>
+    <string name="iap_switch_to_paypal_kofi">PayPal və ya Ko-fi istifadə edin</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Fərdi</string>
+    <string name="eq_bands_title">5 zolaqlı dəqiq sürüşdürücülər</string>
+    <string name="eq_reset">Sıfırla</string>
+    <string name="sleep_fade_out_title">Yumşaq sönmə</string>
+    <string name="sleep_fade_off">Bağlı</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Taymeri ləğv et</string>
+    <string name="backup_save_file">Faylı saxla</string>
+    <string name="backup_open_file">Faylı aç</string>
+    <string name="backup_saved_file_success">Ehtiyat nüsxə fayla saxlanıldı!</string>
+    <string name="backup_loaded_file_success">Ehtiyat nüsxə faylı yükləndi. Tətbiq etmək üçün Bərpa et düyməsinə toxunun.</string>
+    <string name="backup_stats_format">%1$d sevimli • %2$d sonra dinlə</string>
 </resources>

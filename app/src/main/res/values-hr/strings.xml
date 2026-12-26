@@ -583,4 +583,21 @@
     <string name="post_op_recording_saved_card">Stream recorded successfully! Buy dev a coffee if this saved your day ☕</string>
     <string name="support_dev">Support</string>
     <string name="settings_support_dev_desc">Help keep NeoTune 100% free, open-source and ad-free</string>
+    <string name="iap_coming_soon_badge">Uskoro</string>
+    <string name="iap_coming_soon_desc">Naplata putem Google Playa trenutačno čeka aktivaciju u Play Consoleu. NeoTune možete podržati odmah putem PayPal QR-a ili Ko-fija.</string>
+    <string name="iap_switch_to_paypal_kofi">Koristi PayPal ili Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Prilagođeno</string>
+    <string name="eq_bands_title">5-pojasni precizni klizači</string>
+    <string name="eq_reset">Ponovno postavi</string>
+    <string name="sleep_fade_out_title">Blago utišavanje</string>
+    <string name="sleep_fade_off">Isklj.</string>
+    <string name="sleep_fade_seconds_abbr">%1$ds</string>
+    <string name="sleep_timer_cancel">Otkaži mjerač</string>
+    <string name="backup_save_file">Spremi datoteku</string>
+    <string name="backup_open_file">Otvori datoteku</string>
+    <string name="backup_saved_file_success">Sigurnosna kopija spremljena u datoteku!</string>
+    <string name="backup_loaded_file_success">Datoteka sigurnosne kopije učitana. Dodirnite Vrati za primjenu.</string>
+    <string name="backup_stats_format">%1$d favorita • %2$d poslušaj kasnije</string>
 </resources>

@@ -586,4 +586,21 @@
     <string name="post_op_recording_saved_card">Enregistrement sauvegardé ! Offrez un café au développeur ☕</string>
     <string name="support_dev">Soutenir</string>
     <string name="settings_support_dev_desc">Aidez à garder NeoTune 100% gratuit, open source et sans publicité</string>
+    <string name="iap_coming_soon_badge">Bientôt disponible</string>
+    <string name="iap_coming_soon_desc">La facturation Google Play est actuellement en attente d\'activation dans la Play Console. Vous pouvez soutenir NeoTune dès maintenant via PayPal QR ou Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Utiliser PayPal ou Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Personnalisé</string>
+    <string name="eq_bands_title">Curseurs de précision 5 bandes</string>
+    <string name="eq_reset">Réinitialiser</string>
+    <string name="sleep_fade_out_title">Fondu en douceur</string>
+    <string name="sleep_fade_off">Désactivé</string>
+    <string name="sleep_fade_seconds_abbr">%1$d s</string>
+    <string name="sleep_timer_cancel">Annuler le minuteur</string>
+    <string name="backup_save_file">Enregistrer le fichier</string>
+    <string name="backup_open_file">Ouvrir un fichier</string>
+    <string name="backup_saved_file_success">Sauvegarde enregistrée dans le fichier !</string>
+    <string name="backup_loaded_file_success">Fichier chargé. Appuyez sur Restaurer pour appliquer.</string>
+    <string name="backup_stats_format">%1$d favoris • %2$d écouter plus tard</string>
 </resources>

@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">دستور صوتی: %1$s</string>
     <string name="voice_tuning_listening">در حال گوش دادن به ایستگاه یا دستور…</string>
     <string name="voice_tuning_not_available">تشخیص صدا در این دستگاه در دسترس نیست</string>
+    <string name="iap_coming_soon_badge">به‌زودی</string>
+    <string name="iap_coming_soon_desc">پرداخت درون‌برنامه‌ای Google Play در حال حاضر در انتظار فعال‌سازی در Play Console است. اکنون می‌توانید از طریق PayPal QR یا Ko-fi از NeoTune حمایت کنید.</string>
+    <string name="iap_switch_to_paypal_kofi">به جای آن از PayPal یا Ko-fi استفاده کنید</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">سفارشی</string>
+    <string name="eq_bands_title">لغزنده‌های دقیق ۵ بانده</string>
+    <string name="eq_reset">بازنشانی</string>
+    <string name="sleep_fade_out_title">محو تدریجی ملایم</string>
+    <string name="sleep_fade_off">خاموش</string>
+    <string name="sleep_fade_seconds_abbr">%1$dث</string>
+    <string name="sleep_timer_cancel">لغو زمان‌سنج</string>
+    <string name="backup_save_file">ذخیره فایل</string>
+    <string name="backup_open_file">باز کردن فایل</string>
+    <string name="backup_saved_file_success">نسخه پشتیبان در فایل ذخیره شد!</string>
+    <string name="backup_loaded_file_success">فایل پشتیبان بارگیری شد. برای اعمال، بازیابی را بزنید.</string>
+    <string name="backup_stats_format">%1$d مورد دلخواه • %2$d شنیدن بعدی</string>
 </resources>

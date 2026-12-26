@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">ভয়েস কমান্ড: %1$s</string>
     <string name="voice_tuning_listening">স্টেশন বা কমান্ড শোনার চেষ্টা করা হচ্ছে…</string>
     <string name="voice_tuning_not_available">এই ডিভাইসে ভয়েস রিকগনিশন সমর্থিত নয়</string>
+    <string name="iap_coming_soon_badge">শীঘ্রই আসছে</string>
+    <string name="iap_coming_soon_desc">Google Play ইন-অ্যাপ বিলিং বর্তমানে Play Console সক্রিয়করণের অপেক্ষায় রয়েছে। আপনি এখনই PayPal QR বা Ko-fi-এর মাধ্যমে NeoTune-কে সমর্থন করতে পারেন।</string>
+    <string name="iap_switch_to_paypal_kofi">পরিবর্তে PayPal বা Ko-fi ব্যবহার করুন</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">কাস্টম</string>
+    <string name="eq_bands_title">৫-ব্যান্ড নির্ভুল স্লাইডার</string>
+    <string name="eq_reset">রিসেট করুন</string>
+    <string name="sleep_fade_out_title">মৃদু ফেড-আউট</string>
+    <string name="sleep_fade_off">বন্ধ</string>
+    <string name="sleep_fade_seconds_abbr">%1$dসে</string>
+    <string name="sleep_timer_cancel">টাইমার বাতিল করুন</string>
+    <string name="backup_save_file">ফাইল সেভ করুন</string>
+    <string name="backup_open_file">ফাইল খুলুন</string>
+    <string name="backup_saved_file_success">ব্যাকআপ ফাইলে সেভ হয়েছে!</string>
+    <string name="backup_loaded_file_success">ব্যাকআপ ফাইল লোড হয়েছে। প্রয়োগ করতে রিস্টোর-এ ট্যাপ করুন।</string>
+    <string name="backup_stats_format">%1$dটি পছন্দসই • %2$dটি পরে শুনুন</string>
 </resources>

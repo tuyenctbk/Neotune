@@ -587,4 +587,21 @@
     <string name="post_op_recording_saved_card">Stream recorded successfully! Buy dev a coffee if this saved your day ☕</string>
     <string name="support_dev">Support</string>
     <string name="settings_support_dev_desc">Help keep NeoTune 100% free, open-source and ad-free</string>
+    <string name="iap_coming_soon_badge">בקרוב</string>
+    <string name="iap_coming_soon_desc">חיוב בתוך האפליקציה של Google Play ממתין כעת להפעלה ב-Play Console. ניתן לתמוך ב-NeoTune כבר עכשיו באמצעות PayPal QR או Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">השתמש ב-PayPal או ב-Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">מותאם אישית</string>
+    <string name="eq_bands_title">מחוונים מדויקים של 5 תחומים</string>
+    <string name="eq_reset">איפוס</string>
+    <string name="sleep_fade_out_title">דעיכה עדינה</string>
+    <string name="sleep_fade_off">כבוי</string>
+    <string name="sleep_fade_seconds_abbr">%1$d שנ׳</string>
+    <string name="sleep_timer_cancel">בטל טיימר</string>
+    <string name="backup_save_file">שמור קובץ</string>
+    <string name="backup_open_file">פתח קובץ</string>
+    <string name="backup_saved_file_success">הגיבוי נשמר לקובץ!</string>
+    <string name="backup_loaded_file_success">קובץ הגיבוי נטען. הקש על שחזור להחלה.</string>
+    <string name="backup_stats_format">%1$d מועדפים • %2$d להאזנה מאוחר יותר</string>
 </resources>

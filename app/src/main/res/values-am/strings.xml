@@ -582,4 +582,21 @@
     <string name="voice_tuning_executed">የድምጽ ትዕዛዝ: %1$s</string>
     <string name="voice_tuning_listening">ጣቢያ ወይም ትዕዛዝ በማዳመጥ ላይ…</string>
     <string name="voice_tuning_not_available">በዚህ መሳሪያ ላይ የድምጽ ማወቂያ አይገኝም</string>
+    <string name="iap_coming_soon_badge">በቅርቡ ይመጣል</string>
+    <string name="iap_coming_soon_desc">የGoogle Play ክፍያ በአሁኑ ጊዜ የPlay Console ዝግጅት ላይ ነው። NeoTune ን አሁን በPayPal QR ወይም Ko-fi መደገፍ ይችላሉ።</string>
+    <string name="iap_switch_to_paypal_kofi">PayPal ወይም Ko-fi ይጠቀሙ</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">ብጁ</string>
+    <string name="eq_bands_title">ባለ 5-ባንድ ትክክለኛ ተንሸራታቾች</string>
+    <string name="eq_reset">ዳግም አስጀምር</string>
+    <string name="sleep_fade_out_title">ለስላሳ ድምፅ መጥፋት</string>
+    <string name="sleep_fade_off">ጠፍቷል</string>
+    <string name="sleep_fade_seconds_abbr">%1$dሰ</string>
+    <string name="sleep_timer_cancel">ሰዓት ቆጣሪን ሰርዝ</string>
+    <string name="backup_save_file">ፋይል አስቀምጥ</string>
+    <string name="backup_open_file">ፋይል ክፈት</string>
+    <string name="backup_saved_file_success">ምትኬ ወደ ፋይል ተቀምጧል!</string>
+    <string name="backup_loaded_file_success">የምትኬ ፋይል ተጭኗል። ለመተግበር እነበረበት መልስ የሚለውን ይንኩ።</string>
+    <string name="backup_stats_format">%1$d ተወዳጆች • %2$d በኋላ አዳምጥ</string>
 </resources>

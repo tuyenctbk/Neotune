@@ -13,8 +13,8 @@ class SmartEngagementManagerLogicTest {
             rateDismissCount = 0,
             daysSinceLastRate = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 10,
-            sessionCount = 10,
+            daysSinceFirstLaunch = 15,
+            sessionCount = 12,
             listeningTimeMinutes = 120,
             favoritesCount = 5
         )
@@ -22,18 +22,18 @@ class SmartEngagementManagerLogicTest {
     }
 
     @Test
-    fun testRatingNotPromptedIfDismissedTwice() {
+    fun testRatingNotPromptedOnceDismissed() {
         val shouldPrompt = EngagementPolicy.shouldPromptRating(
             hasRatedApp = false,
-            rateDismissCount = 2,
-            daysSinceLastRate = 30,
-            daysSinceAnyPrompt = 30,
-            daysSinceFirstLaunch = 10,
-            sessionCount = 10,
-            listeningTimeMinutes = 120,
-            favoritesCount = 5
+            rateDismissCount = 1,
+            daysSinceLastRate = 90,
+            daysSinceAnyPrompt = 90,
+            daysSinceFirstLaunch = 100,
+            sessionCount = 30,
+            listeningTimeMinutes = 300,
+            favoritesCount = 10
         )
-        assertFalse("Should never prompt rating if user dismissed 2 times", shouldPrompt)
+        assertFalse("Should never prompt rating once user dismissed it", shouldPrompt)
     }
 
     @Test
@@ -42,70 +42,67 @@ class SmartEngagementManagerLogicTest {
             hasRatedApp = false,
             rateDismissCount = 0,
             daysSinceLastRate = null,
-            daysSinceAnyPrompt = 3, // only 3 days since another prompt
-            daysSinceFirstLaunch = 10,
-            sessionCount = 10,
+            daysSinceAnyPrompt = 10, // less than 21-day global cooldown
+            daysSinceFirstLaunch = 20,
+            sessionCount = 12,
             listeningTimeMinutes = 120,
             favoritesCount = 5
         )
-        assertFalse("Should not prompt rating within 7-day global cooldown", shouldPrompt)
+        assertFalse("Should not prompt rating within 21-day global cooldown", shouldPrompt)
     }
 
     @Test
     fun testRatingNotPromptedWithinRateCooldown() {
         val shouldPrompt = EngagementPolicy.shouldPromptRating(
             hasRatedApp = false,
-            rateDismissCount = 1,
-            daysSinceLastRate = 14, // only 14 days, needs 21
-            daysSinceAnyPrompt = 14,
-            daysSinceFirstLaunch = 20,
+            rateDismissCount = 0,
+            daysSinceLastRate = 30, // only 30 days, needs 45
+            daysSinceAnyPrompt = 30,
+            daysSinceFirstLaunch = 40,
             sessionCount = 15,
             listeningTimeMinutes = 120,
             favoritesCount = 5
         )
-        assertFalse("Should not prompt rating within 21-day rate cooldown", shouldPrompt)
+        assertFalse("Should not prompt rating within 45-day rate cooldown", shouldPrompt)
     }
 
     @Test
     fun testRatingNotPromptedIfInsufficientExperience() {
-        // Less than 3 days
         val tooEarlyDays = EngagementPolicy.shouldPromptRating(
             hasRatedApp = false,
             rateDismissCount = 0,
             daysSinceLastRate = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 1, // only 1 day
-            sessionCount = 5,
-            listeningTimeMinutes = 45,
-            favoritesCount = 2
+            daysSinceFirstLaunch = 4, // needs 7
+            sessionCount = 10,
+            listeningTimeMinutes = 90,
+            favoritesCount = 4
         )
-        assertFalse("Should not prompt if installed for less than 3 days", tooEarlyDays)
+        assertFalse("Should not prompt if installed for less than 7 days", tooEarlyDays)
 
-        // Less than 4 sessions
         val tooFewSessions = EngagementPolicy.shouldPromptRating(
             hasRatedApp = false,
             rateDismissCount = 0,
             daysSinceLastRate = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 5,
-            sessionCount = 2, // only 2 sessions
-            listeningTimeMinutes = 45,
-            favoritesCount = 2
+            daysSinceFirstLaunch = 10,
+            sessionCount = 5, // needs 8
+            listeningTimeMinutes = 90,
+            favoritesCount = 4
         )
-        assertFalse("Should not prompt if fewer than 4 sessions", tooFewSessions)
+        assertFalse("Should not prompt if fewer than 8 sessions", tooFewSessions)
 
-        // Insufficient listening or favorites
         val lowEngagement = EngagementPolicy.shouldPromptRating(
             hasRatedApp = false,
             rateDismissCount = 0,
             daysSinceLastRate = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 5,
-            sessionCount = 5,
-            listeningTimeMinutes = 5, // only 5 min
-            favoritesCount = 0 // 0 favorites
+            daysSinceFirstLaunch = 10,
+            sessionCount = 10,
+            listeningTimeMinutes = 20, // needs 60
+            favoritesCount = 1 // needs 3
         )
-        assertFalse("Should not prompt if listening < 30min and favorites < 2", lowEngagement)
+        assertFalse("Should not prompt if listening < 60min and favorites < 3", lowEngagement)
     }
 
     @Test
@@ -115,24 +112,24 @@ class SmartEngagementManagerLogicTest {
             rateDismissCount = 0,
             daysSinceLastRate = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 4,
-            sessionCount = 5,
-            listeningTimeMinutes = 35,
+            daysSinceFirstLaunch = 8,
+            sessionCount = 9,
+            listeningTimeMinutes = 75,
             favoritesCount = 0
         )
-        assertTrue("Should prompt rating when user listened >= 30 min and days/sessions met", shouldPromptWithListening)
+        assertTrue("Should prompt rating when user listened >= 60 min and days/sessions met", shouldPromptWithListening)
 
         val shouldPromptWithFavorites = EngagementPolicy.shouldPromptRating(
             hasRatedApp = false,
-            rateDismissCount = 1,
-            daysSinceLastRate = 25, // passed 21 days
-            daysSinceAnyPrompt = 25, // passed 7 days
-            daysSinceFirstLaunch = 7,
-            sessionCount = 6,
-            listeningTimeMinutes = 10,
-            favoritesCount = 2
+            rateDismissCount = 0,
+            daysSinceLastRate = 50,
+            daysSinceAnyPrompt = 50,
+            daysSinceFirstLaunch = 60,
+            sessionCount = 10,
+            listeningTimeMinutes = 15,
+            favoritesCount = 3
         )
-        assertTrue("Should prompt rating when user added >= 2 favorites and days/sessions met", shouldPromptWithFavorites)
+        assertTrue("Should prompt rating when user added >= 3 favorites and days/sessions met", shouldPromptWithFavorites)
     }
 
     @Test
@@ -142,69 +139,66 @@ class SmartEngagementManagerLogicTest {
             shareDismissCount = 0,
             daysSinceLastShare = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 10,
-            sessionCount = 10,
-            listeningTimeMinutes = 120,
-            favoritesCount = 5
+            daysSinceFirstLaunch = 20,
+            sessionCount = 15,
+            listeningTimeMinutes = 180,
+            favoritesCount = 6
         )
         assertFalse("Should never prompt share if user already shared", shouldPrompt)
     }
 
     @Test
-    fun testShareNotPromptedIfDismissedTwice() {
+    fun testShareNotPromptedOnceDismissed() {
         val shouldPrompt = EngagementPolicy.shouldPromptShare(
             hasSharedApp = false,
-            shareDismissCount = 2,
-            daysSinceLastShare = 30,
-            daysSinceAnyPrompt = 30,
-            daysSinceFirstLaunch = 10,
-            sessionCount = 10,
-            listeningTimeMinutes = 120,
-            favoritesCount = 5
+            shareDismissCount = 1,
+            daysSinceLastShare = 90,
+            daysSinceAnyPrompt = 90,
+            daysSinceFirstLaunch = 100,
+            sessionCount = 30,
+            listeningTimeMinutes = 300,
+            favoritesCount = 10
         )
-        assertFalse("Should never prompt share if user dismissed 2 times", shouldPrompt)
+        assertFalse("Should never prompt share once user dismissed it", shouldPrompt)
     }
 
     @Test
     fun testShareRequiresHigherLoyalty() {
-        // Only 3 days installed (needs 5)
         val notEnoughDays = EngagementPolicy.shouldPromptShare(
             hasSharedApp = false,
             shareDismissCount = 0,
             daysSinceLastShare = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 3,
-            sessionCount = 8,
-            listeningTimeMinutes = 80,
-            favoritesCount = 4
+            daysSinceFirstLaunch = 10, // needs 14
+            sessionCount = 15,
+            listeningTimeMinutes = 150,
+            favoritesCount = 6
         )
-        assertFalse("Should not prompt share with < 5 days installed", notEnoughDays)
+        assertFalse("Should not prompt share with < 14 days installed", notEnoughDays)
 
-        // Only 4 sessions (needs 6)
         val notEnoughSessions = EngagementPolicy.shouldPromptShare(
             hasSharedApp = false,
             shareDismissCount = 0,
             daysSinceLastShare = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 7,
-            sessionCount = 4,
-            listeningTimeMinutes = 80,
-            favoritesCount = 4
+            daysSinceFirstLaunch = 20,
+            sessionCount = 8, // needs 12
+            listeningTimeMinutes = 150,
+            favoritesCount = 6
         )
-        assertFalse("Should not prompt share with < 6 sessions", notEnoughSessions)
+        assertFalse("Should not prompt share with < 12 sessions", notEnoughSessions)
 
-        // Eligible user
         val eligible = EngagementPolicy.shouldPromptShare(
             hasSharedApp = false,
             shareDismissCount = 0,
             daysSinceLastShare = null,
             daysSinceAnyPrompt = null,
-            daysSinceFirstLaunch = 6,
-            sessionCount = 7,
-            listeningTimeMinutes = 65,
-            favoritesCount = 1
+            daysSinceFirstLaunch = 15,
+            sessionCount = 14,
+            listeningTimeMinutes = 130,
+            favoritesCount = 2
         )
-        assertTrue("Should prompt share for loyal user (>= 5 days, >= 6 sessions, >= 60 min)", eligible)
+        assertTrue("Should prompt share for loyal user (>= 14 days, >= 12 sessions, >= 120 min)", eligible)
     }
 
     @Test
@@ -212,7 +206,7 @@ class SmartEngagementManagerLogicTest {
         val shouldPrompt = EngagementPolicy.shouldPromptOptionalUpdate(
             isUpdateAvailable = true,
             isForceUpdate = false,
-            isPromptShownThisSession = true, // already showed a prompt this session
+            isPromptShownThisSession = true,
             targetVersionCode = 200063,
             lastDismissedVersionCode = 0,
             dismissCountForVersion = 0,
@@ -230,29 +224,27 @@ class SmartEngagementManagerLogicTest {
             isPromptShownThisSession = false,
             targetVersionCode = 200063,
             lastDismissedVersionCode = 200063,
-            dismissCountForVersion = 2, // dismissed 2 times
-            daysSinceLastUpdate = 10,
-            daysSinceAnyPrompt = 10
+            dismissCountForVersion = 1,
+            daysSinceLastUpdate = 30,
+            daysSinceAnyPrompt = 30
         )
-        assertFalse("Should not prompt optional update if dismissed 2 times for this version", shouldPromptSameVersion)
+        assertFalse("Should not prompt optional update once dismissed for this version", shouldPromptSameVersion)
 
-        // A brand new version comes out
         val shouldPromptNewVersion = EngagementPolicy.shouldPromptOptionalUpdate(
             isUpdateAvailable = true,
             isForceUpdate = false,
             isPromptShownThisSession = false,
-            targetVersionCode = 200064, // new version!
+            targetVersionCode = 200064,
             lastDismissedVersionCode = 200063,
-            dismissCountForVersion = 2,
-            daysSinceLastUpdate = 10,
-            daysSinceAnyPrompt = 10
+            dismissCountForVersion = 1,
+            daysSinceLastUpdate = 30,
+            daysSinceAnyPrompt = 30
         )
         assertTrue("Should prompt optional update for newly released version", shouldPromptNewVersion)
     }
 
     @Test
     fun testOptionalUpdateCooldowns() {
-        // Within 7-day update cooldown
         val withinUpdateCooldown = EngagementPolicy.shouldPromptOptionalUpdate(
             isUpdateAvailable = true,
             isForceUpdate = false,
@@ -260,12 +252,11 @@ class SmartEngagementManagerLogicTest {
             targetVersionCode = 200063,
             lastDismissedVersionCode = 0,
             dismissCountForVersion = 0,
-            daysSinceLastUpdate = 4, // only 4 days
-            daysSinceAnyPrompt = 4
+            daysSinceLastUpdate = 10, // needs 14
+            daysSinceAnyPrompt = 25
         )
-        assertFalse("Should not prompt optional update within 7 days of last update prompt", withinUpdateCooldown)
+        assertFalse("Should not prompt optional update within 14 days of last update prompt", withinUpdateCooldown)
 
-        // Within 7-day global cooldown
         val withinGlobalCooldown = EngagementPolicy.shouldPromptOptionalUpdate(
             isUpdateAvailable = true,
             isForceUpdate = false,
@@ -274,8 +265,8 @@ class SmartEngagementManagerLogicTest {
             lastDismissedVersionCode = 0,
             dismissCountForVersion = 0,
             daysSinceLastUpdate = null,
-            daysSinceAnyPrompt = 2 // e.g. rated 2 days ago
+            daysSinceAnyPrompt = 10 // needs 21
         )
-        assertFalse("Should not prompt optional update within 7 days of any other prompt", withinGlobalCooldown)
+        assertFalse("Should not prompt optional update within 21 days of any other prompt", withinGlobalCooldown)
     }
 }

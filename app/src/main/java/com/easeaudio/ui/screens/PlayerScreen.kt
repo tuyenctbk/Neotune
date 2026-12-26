@@ -77,6 +77,7 @@ import com.easeaudio.ui.components.NotificationPermissionReminder
 import android.os.Build
 import android.Manifest
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun PlayerScreen(
     station: RadioStation?,
@@ -116,6 +117,8 @@ fun PlayerScreen(
     playbackSpeed: Float = 1.0f,
     onPlaybackSpeedChange: ((Float) -> Unit)? = null,
     onOpenEpisodes: (() -> Unit)? = null,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     onBack: () -> Unit
 ) {
     BackHandler(onBack = onBack)
@@ -248,12 +251,25 @@ fun PlayerScreen(
                     val context = LocalContext.current
 
                     var isFavFocused by remember { mutableStateOf(false) }
+                    val favScale by animateFloatAsState(
+                        targetValue = when {
+                            isFavFocused -> 1.18f
+                            station.isFavorite -> 1.08f
+                            else -> 1.0f
+                        },
+                        animationSpec = spring(
+                            dampingRatio = Spring.DampingRatioMediumBouncy,
+                            stiffness = Spring.StiffnessMediumLow
+                        ),
+                        label = "playerFavScale"
+                    )
                     IconButton(
                         onClick = {
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                             onToggleFavorite()
                         },
                         modifier = Modifier
+                            .scale(favScale)
                             .onFocusChanged { isFavFocused = it.isFocused }
                             .clip(CircleShape)
                             .background(if (isFavFocused) FavoriteHeartColor else Color.Transparent)
@@ -450,6 +466,16 @@ fun PlayerScreen(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(if (maxWidth > 700.dp) 32.dp else 16.dp)
                     ) {
+                        val sharedArtModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                            with(sharedTransitionScope) {
+                                Modifier.sharedElement(
+                                    state = rememberSharedContentState(key = "station_art_${station.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope
+                                )
+                            }
+                        } else {
+                            Modifier
+                        }
                         StationArtworkCard(
                             station = station,
                             isPlaying = isPlaying,
@@ -461,6 +487,7 @@ fun PlayerScreen(
                             modifier = Modifier
                                 .weight(1f)
                                 .aspectRatio(1f)
+                                .then(sharedArtModifier)
                         )
 
                         Column(
@@ -499,6 +526,8 @@ fun PlayerScreen(
                                     onFetchLyrics()
                                     showLyricsSheet = true
                                 },
+                                sharedTransitionScope = sharedTransitionScope,
+                                animatedVisibilityScope = animatedVisibilityScope,
                                 isHorizontal = true
                             )
                         }
@@ -527,6 +556,16 @@ fun PlayerScreen(
                             )
                         }
 
+                        val sharedArtModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+                            with(sharedTransitionScope) {
+                                Modifier.sharedElement(
+                                    state = rememberSharedContentState(key = "station_art_${station.id}"),
+                                    animatedVisibilityScope = animatedVisibilityScope
+                                )
+                            }
+                        } else {
+                            Modifier
+                        }
                         StationArtworkCard(
                             station = station,
                             isPlaying = isPlaying,
@@ -535,7 +574,9 @@ fun PlayerScreen(
                             artScale = artScale,
                             cornerRadius = 24.dp,
                             paletteVibrant = artworkPalette.vibrantColor,
-                            modifier = Modifier.size(artSize)
+                            modifier = Modifier
+                                .size(artSize)
+                                .then(sharedArtModifier)
                         )
 
                         Spacer(modifier = Modifier.height(24.dp))
@@ -569,6 +610,8 @@ fun PlayerScreen(
                                 onFetchLyrics()
                                 showLyricsSheet = true
                             },
+                            sharedTransitionScope = sharedTransitionScope,
+                            animatedVisibilityScope = animatedVisibilityScope,
                             isHorizontal = false
                         )
                     }
@@ -578,6 +621,7 @@ fun PlayerScreen(
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun PlayerContent(
     station: RadioStation,
@@ -605,6 +649,8 @@ private fun PlayerContent(
     onOpenSleepTimer: () -> Unit,
     onOpenEqualizer: () -> Unit,
     onOpenLyrics: () -> Unit = {},
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
     isHorizontal: Boolean
 ) {
     val isPodcast = station.isPodcast
@@ -632,6 +678,16 @@ private fun PlayerContent(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = if (isHorizontal) Alignment.Start else Alignment.CenterHorizontally
     ) {
+        val sharedTitleModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedBounds(
+                    sharedContentState = rememberSharedContentState(key = "station_title_${station.id}"),
+                    animatedVisibilityScope = animatedVisibilityScope
+                )
+            }
+        } else {
+            Modifier
+        }
         Row(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = if (isHorizontal) Arrangement.Start else Arrangement.Center,
@@ -644,7 +700,9 @@ private fun PlayerContent(
                 textAlign = if (isHorizontal) TextAlign.Start else TextAlign.Center,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f, fill = false)
+                modifier = Modifier
+                    .weight(1f, fill = false)
+                    .then(sharedTitleModifier)
             )
             Spacer(modifier = Modifier.width(8.dp))
             val detailContext = LocalContext.current
@@ -666,7 +724,6 @@ private fun PlayerContent(
                     detailContext.startActivity(Intent.createChooser(shareIntent, detailContext.getString(R.string.share_station)))
                 },
                 modifier = Modifier
-                    .size(32.dp)
                     .testTag("btn_station_detail_share")
             ) {
                 Icon(
@@ -898,6 +955,11 @@ private fun PlayerContent(
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             var isPrevFocused by remember { mutableStateOf(false) }
+            val prevScale by animateFloatAsState(
+                targetValue = if (isPrevFocused) 1.18f else 1.0f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "prevScale"
+            )
             IconButton(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -905,7 +967,7 @@ private fun PlayerContent(
                 },
                 modifier = Modifier
                     .onFocusChanged { isPrevFocused = it.isFocused }
-                    .scale(if (isPrevFocused) 1.2f else 1.0f)
+                    .scale(prevScale)
                     .background(if (isPrevFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else Color.Transparent, CircleShape)
             ) {
                 Icon(
@@ -928,11 +990,23 @@ private fun PlayerContent(
             }
 
             var isPlayFocused by remember { mutableStateOf(false) }
+            val playButtonScale by animateFloatAsState(
+                targetValue = when {
+                    isPlayFocused -> 1.15f
+                    isPlaying -> 1.04f
+                    else -> 1.0f
+                },
+                animationSpec = spring(
+                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                    stiffness = Spring.StiffnessMediumLow
+                ),
+                label = "playerMainPlayScale"
+            )
             Box(
                 modifier = Modifier
                     .focusRequester(playPauseFocusRequester)
                     .size(72.dp)
-                    .scale(if (isPlayFocused) 1.15f else 1.0f)
+                    .scale(playButtonScale)
                     .onFocusChanged { isPlayFocused = it.isFocused }
                     .border(
                         width = if (isPlayFocused) 3.dp else 0.dp,
@@ -944,15 +1018,39 @@ private fun PlayerContent(
                     .clickable {
                         haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         onTogglePlay()
-                    },
+                    }
+                    .testTag("btn_player_play_pause"),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                    contentDescription = stringResource(if (isPlaying) R.string.pause else R.string.play),
-                    tint = if (isPlayFocused) MaterialTheme.colorScheme.background else PlayButtonContent,
-                    modifier = Modifier.size(40.dp)
-                )
+                val playTint = if (isPlayFocused) MaterialTheme.colorScheme.background else PlayButtonContent
+                AnimatedContent(
+                    targetState = if (isLoading) 0 else if (isPlaying) 1 else 2,
+                    transitionSpec = {
+                        (scaleIn(spring(dampingRatio = Spring.DampingRatioMediumBouncy), initialScale = 0.7f) + fadeIn(tween(160))) togetherWith
+                            (scaleOut(tween(120), targetScale = 0.7f) + fadeOut(tween(120)))
+                    },
+                    label = "playerMainIconAnim"
+                ) { state ->
+                    when (state) {
+                        0 -> CircularProgressIndicator(
+                            modifier = Modifier.size(32.dp),
+                            color = playTint,
+                            strokeWidth = 3.dp
+                        )
+                        1 -> Icon(
+                            imageVector = Icons.Filled.Pause,
+                            contentDescription = stringResource(R.string.pause),
+                            tint = playTint,
+                            modifier = Modifier.size(40.dp)
+                        )
+                        else -> Icon(
+                            imageVector = Icons.Filled.PlayArrow,
+                            contentDescription = stringResource(R.string.play),
+                            tint = playTint,
+                            modifier = Modifier.size(40.dp)
+                        )
+                    }
+                }
             }
 
             if (isPodcast && onSeekRelative != null) {
@@ -967,6 +1065,11 @@ private fun PlayerContent(
             }
 
             var isNextFocused by remember { mutableStateOf(false) }
+            val nextScale by animateFloatAsState(
+                targetValue = if (isNextFocused) 1.18f else 1.0f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "nextScale"
+            )
             IconButton(
                 onClick = {
                     haptic.performHapticFeedback(HapticFeedbackType.LongPress)
@@ -974,7 +1077,7 @@ private fun PlayerContent(
                 },
                 modifier = Modifier
                     .onFocusChanged { isNextFocused = it.isFocused }
-                    .scale(if (isNextFocused) 1.2f else 1.0f)
+                    .scale(nextScale)
                     .background(if (isNextFocused) MaterialTheme.colorScheme.primary.copy(alpha = 0.2f) else Color.Transparent, CircleShape)
             ) {
                 Icon(
@@ -990,11 +1093,16 @@ private fun PlayerContent(
 
         Row(verticalAlignment = Alignment.CenterVertically) {
             var isVolDownFocused by remember { mutableStateOf(false) }
+            val volDownScale by animateFloatAsState(
+                targetValue = if (isVolDownFocused) 1.15f else 1.0f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "volDownScale"
+            )
             IconButton(
                 onClick = { onVolumeChange((volume - 0.1f).coerceIn(0f, 1f)) },
                 modifier = Modifier
                     .onFocusChanged { isVolDownFocused = it.isFocused }
-                    .scale(if (isVolDownFocused) 1.2f else 1.0f)
+                    .scale(volDownScale)
                     .clip(CircleShape)
                     .background(if (isVolDownFocused) MaterialTheme.colorScheme.primary else Color.Transparent)
             ) {
@@ -1012,11 +1120,16 @@ private fun PlayerContent(
                 colors = SliderDefaults.colors(thumbColor = MaterialTheme.colorScheme.primary, activeTrackColor = MaterialTheme.colorScheme.primary)
             )
             var isVolUpFocused by remember { mutableStateOf(false) }
+            val volUpScale by animateFloatAsState(
+                targetValue = if (isVolUpFocused) 1.15f else 1.0f,
+                animationSpec = spring(dampingRatio = Spring.DampingRatioMediumBouncy),
+                label = "volUpScale"
+            )
             IconButton(
                 onClick = { onVolumeChange((volume + 0.1f).coerceIn(0f, 1f)) },
                 modifier = Modifier
                     .onFocusChanged { isVolUpFocused = it.isFocused }
-                    .scale(if (isVolUpFocused) 1.2f else 1.0f)
+                    .scale(volUpScale)
                     .clip(CircleShape)
                     .background(if (isVolUpFocused) MaterialTheme.colorScheme.primary else Color.Transparent)
             ) {

@@ -595,4 +595,21 @@
     <string name="voice_tuning_executed">Voice command: %1$s</string>
     <string name="voice_tuning_listening">Listening for station or command…</string>
     <string name="voice_tuning_not_available">Voice recognition is not available on this device</string>
+    <string name="iap_coming_soon_badge">Sắp ra mắt</string>
+    <string name="iap_coming_soon_desc">Thanh toán trong ứng dụng Google Play hiện đang chờ kích hoạt trên Play Console. Bạn có thể ủng hộ NeoTune ngay qua PayPal QR hoặc Ko-fi.</string>
+    <string name="iap_switch_to_paypal_kofi">Dùng PayPal hoặc Ko-fi</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Tùy chỉnh</string>
+    <string name="eq_bands_title">Thanh trượt chính xác 5 băng tần</string>
+    <string name="eq_reset">Đặt lại</string>
+    <string name="sleep_fade_out_title">Nhỏ dần êm ái</string>
+    <string name="sleep_fade_off">Tắt</string>
+    <string name="sleep_fade_seconds_abbr">%1$d giây</string>
+    <string name="sleep_timer_cancel">Hủy hẹn giờ</string>
+    <string name="backup_save_file">Lưu tệp</string>
+    <string name="backup_open_file">Mở tệp</string>
+    <string name="backup_saved_file_success">Đã lưu bản sao lưu vào tệp!</string>
+    <string name="backup_loaded_file_success">Đã tải tệp sao lưu. Chạm Khôi phục để áp dụng.</string>
+    <string name="backup_stats_format">%1$d yêu thích • %2$d nghe sau</string>
 </resources>

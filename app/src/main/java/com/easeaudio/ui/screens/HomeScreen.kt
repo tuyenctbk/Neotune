@@ -145,6 +145,7 @@ fun HomeScreen(
     onStationSelect: (RadioStation) -> Unit,
     onToggleFavorite: (RadioStation) -> Unit,
     onToggleListenLater: (RadioStation) -> Unit = {},
+    onSetSleepTimer: (Int) -> Unit = {},
     onBlockStation: (RadioStation) -> Unit = {},
     onDemoteStation: (RadioStation) -> Unit = {},
     onUndemoteStation: (RadioStation) -> Unit = {},
@@ -256,7 +257,15 @@ fun HomeScreen(
                         uiState.currentStation?.let { onToggleFavorite(it) }
                     }
                     is VoiceAction.SetSleepTimer -> {
-                        Toast.makeText(context, context.getString(R.string.voice_tuning_executed, "${action.minutes}m timer"), Toast.LENGTH_SHORT).show()
+                        onSetSleepTimer(action.minutes)
+                        Toast.makeText(
+                            context,
+                            context.getString(
+                                R.string.voice_tuning_executed,
+                                context.getString(R.string.mins_abbreviation, action.minutes)
+                            ),
+                            Toast.LENGTH_SHORT
+                        ).show()
                     }
                     is VoiceAction.Unrecognized -> {
                         onSearchQueryChange(action.rawText)
@@ -569,7 +578,8 @@ fun HomeScreen(
                                             )
                                             IconButton(
                                                 onClick = { triggerVoiceSearch() },
-                                                modifier = Modifier.size(28.dp).testTag("btn_voice_search_pill")
+                                                modifier = Modifier
+                                                    .testTag("btn_voice_search_pill")
                                             ) {
                                                 Icon(
                                                     imageVector = Icons.Filled.Mic,
@@ -695,7 +705,8 @@ fun HomeScreen(
                                                 contentDescription = stringResource(R.string.remove_search_suggestion),
                                                 tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
                                                 modifier = Modifier
-                                                    .size(14.dp)
+                                                    .minimumInteractiveComponentSize()
+                                                    .size(16.dp)
                                                     .clickable { onDeleteSearchQuery(query) }
                                             )
                                         }
@@ -733,6 +744,7 @@ fun HomeScreen(
                             var isPillFocused by remember { mutableStateOf(false) }
                             Box(
                                 modifier = Modifier
+                                    .minimumInteractiveComponentSize()
                                     .onFocusChanged { isPillFocused = it.isFocused }
                                     .clip(CircleShape)
                                     .background(
@@ -905,116 +917,129 @@ fun HomeScreen(
                         }
                     }
 
-                    if (activeStreamList.isNotEmpty()) {
-                        val resumeStation = activeStreamList.first()
-                        val otherStations = activeStreamList.drop(1).take(10)
+                    item(span = { GridItemSpan(maxLineSpan) }) {
+                        AnimatedContent(
+                            targetState = continueListeningTab,
+                            transitionSpec = {
+                                (fadeIn(tween(220, easing = FastOutSlowInEasing)) +
+                                    scaleIn(initialScale = 0.98f, animationSpec = tween(220, easing = FastOutSlowInEasing))) togetherWith
+                                    fadeOut(tween(150, easing = FastOutSlowInEasing))
+                            },
+                            label = "continue_listening_tab_content"
+                        ) { activeTab ->
+                            val tabStreamList = when (activeTab) {
+                                ContinueListeningTab.Recent -> displayedRecentList
+                                ContinueListeningTab.MostPlayed -> displayedMostPlayedList
+                                ContinueListeningTab.SmartPicks -> smartPicksList
+                                ContinueListeningTab.Featured -> featuredList
+                            }
+                            if (tabStreamList.isNotEmpty()) {
+                                val resumeStation = tabStreamList.first()
+                                val otherStations = tabStreamList.drop(1).take(10)
 
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            val badgeText = when (continueListeningTab) {
-                                ContinueListeningTab.SmartPicks -> {
-                                    val timeCtx = TimeOfDayContext.current()
-                                    "${stringResource(timeCtx.titleResId)} • ${stringResource(R.string.smart_picks_tab)}"
+                                val badgeText = when (activeTab) {
+                                    ContinueListeningTab.SmartPicks -> {
+                                        val timeCtx = TimeOfDayContext.current()
+                                        "${stringResource(timeCtx.titleResId)} • ${stringResource(R.string.smart_picks_tab)}"
+                                    }
+                                    ContinueListeningTab.Recent -> stringResource(if (uiState.selectedTab == HomeTab.Podcast) R.string.continue_listening_podcast else R.string.continue_listening_radio)
+                                    ContinueListeningTab.MostPlayed -> {
+                                        if (resumeStation.playCount > 0) {
+                                            "${stringResource(R.string.tab_most_played)} • ${resumeStation.playCount}"
+                                        } else {
+                                            stringResource(R.string.tab_most_played)
+                                        }
+                                    }
+                                    ContinueListeningTab.Featured -> stringResource(if (uiState.selectedTab == HomeTab.Podcast) R.string.featured_podcast else R.string.featured_station)
                                 }
-                                ContinueListeningTab.Recent -> stringResource(if (uiState.selectedTab == HomeTab.Podcast) R.string.continue_listening_podcast else R.string.continue_listening_radio)
-                                ContinueListeningTab.MostPlayed -> {
-                                    if (resumeStation.playCount > 0) {
-                                        "${stringResource(R.string.tab_most_played)} • ${resumeStation.playCount}"
-                                    } else {
-                                        stringResource(R.string.tab_most_played)
+
+                                val badgeIcon = when (activeTab) {
+                                    ContinueListeningTab.SmartPicks -> TimeOfDayContext.current().icon
+                                    ContinueListeningTab.Recent -> Icons.Filled.PlayArrow
+                                    ContinueListeningTab.MostPlayed -> Icons.AutoMirrored.Filled.TrendingUp
+                                    ContinueListeningTab.Featured -> Icons.Filled.Star
+                                }
+
+                                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    QuickResumeCard(
+                                        station = resumeStation,
+                                        isPodcast = uiState.selectedTab == HomeTab.Podcast,
+                                        badgeText = badgeText,
+                                        badgeIcon = badgeIcon,
+                                        isExpanded = isExpanded,
+                                        isPlaying = uiState.currentStation?.id == resumeStation.id && uiState.isPlaying,
+                                        isLoading = uiState.currentStation?.id == resumeStation.id && uiState.isLoading,
+                                        isDemoted = uiState.demotedStationIds.contains(resumeStation.id),
+                                        onClick = { onStationSelect(resumeStation) },
+                                        onToggleFavorite = { onToggleFavorite(resumeStation) },
+                                        onDemoteStation = { onDemoteStation(resumeStation) },
+                                        onUndemoteStation = { onUndemoteStation(resumeStation) },
+                                        onBlockStation = { onBlockStation(resumeStation) }
+                                    )
+
+                                    if (otherStations.isNotEmpty()) {
+                                        LazyRow(
+                                            modifier = Modifier.fillMaxWidth(),
+                                            contentPadding = PaddingValues(0.dp),
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        ) {
+                                            items(otherStations) { station ->
+                                                RecentStationCard(
+                                                    station = station,
+                                                    isPlaying = uiState.currentStation?.id == station.id && uiState.isPlaying,
+                                                    isDemoted = uiState.demotedStationIds.contains(station.id),
+                                                    isListenLater = uiState.listenLaterItems.any { it.id == station.id },
+                                                    onClick = { onStationSelect(station) },
+                                                    onToggleFavorite = { onToggleFavorite(station) },
+                                                    onToggleListenLater = { onToggleListenLater(station) },
+                                                    onBlockStation = { onBlockStation(station) },
+                                                    onDemoteStation = { onDemoteStation(station) },
+                                                    onUndemoteStation = { onUndemoteStation(station) }
+                                                )
+                                            }
+                                        }
                                     }
                                 }
-                                ContinueListeningTab.Featured -> stringResource(if (uiState.selectedTab == HomeTab.Podcast) R.string.featured_podcast else R.string.featured_station)
-                            }
-
-                            val badgeIcon = when (continueListeningTab) {
-                                ContinueListeningTab.SmartPicks -> TimeOfDayContext.current().icon
-                                ContinueListeningTab.Recent -> Icons.Filled.PlayArrow
-                                ContinueListeningTab.MostPlayed -> Icons.AutoMirrored.Filled.TrendingUp
-                                ContinueListeningTab.Featured -> Icons.Filled.Star
-                            }
-
-                            QuickResumeCard(
-                                station = resumeStation,
-                                isPodcast = uiState.selectedTab == HomeTab.Podcast,
-                                badgeText = badgeText,
-                                badgeIcon = badgeIcon,
-                                isExpanded = isExpanded,
-                                isPlaying = uiState.currentStation?.id == resumeStation.id && uiState.isPlaying,
-                                isLoading = uiState.currentStation?.id == resumeStation.id && uiState.isLoading,
-                                isDemoted = uiState.demotedStationIds.contains(resumeStation.id),
-                                onClick = { onStationSelect(resumeStation) },
-                                onToggleFavorite = { onToggleFavorite(resumeStation) },
-                                onDemoteStation = { onDemoteStation(resumeStation) },
-                                onUndemoteStation = { onUndemoteStation(resumeStation) },
-                                onBlockStation = { onBlockStation(resumeStation) }
-                            )
-                        }
-
-                        if (otherStations.isNotEmpty()) {
-                            item(span = { GridItemSpan(maxLineSpan) }) {
-                                LazyRow(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    contentPadding = PaddingValues(0.dp),
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                                ) {
-                                    items(otherStations) { station ->
-                                        RecentStationCard(
-                                            station = station,
-                                            isPlaying = uiState.currentStation?.id == station.id && uiState.isPlaying,
-                                            isDemoted = uiState.demotedStationIds.contains(station.id),
-                                            isListenLater = uiState.listenLaterItems.any { it.id == station.id },
-                                            onClick = { onStationSelect(station) },
-                                            onToggleFavorite = { onToggleFavorite(station) },
-                                            onToggleListenLater = { onToggleListenLater(station) },
-                                            onBlockStation = { onBlockStation(station) },
-                                            onDemoteStation = { onDemoteStation(station) },
-                                            onUndemoteStation = { onUndemoteStation(station) }
-                                        )
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        // Empty state for the selected tab
-                        item(span = { GridItemSpan(maxLineSpan) }) {
-                            Surface(
-                                shape = RoundedCornerShape(16.dp),
-                                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
-                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 4.dp)
-                            ) {
-                                Row(
+                            } else {
+                                Surface(
+                                    shape = RoundedCornerShape(16.dp),
+                                    color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.35f),
+                                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.2f)),
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(16.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                        .padding(vertical = 4.dp)
                                 ) {
-                                    Icon(
-                                        imageVector = when (continueListeningTab) {
-                                            ContinueListeningTab.SmartPicks -> TimeOfDayContext.current().icon
-                                            ContinueListeningTab.Recent -> Icons.Outlined.History
-                                            ContinueListeningTab.MostPlayed -> Icons.AutoMirrored.Filled.TrendingUp
-                                            ContinueListeningTab.Featured -> Icons.Filled.Star
-                                        },
-                                        contentDescription = null,
-                                        tint = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Text(
-                                        text = stringResource(
-                                            when (continueListeningTab) {
-                                                ContinueListeningTab.SmartPicks -> R.string.no_featured_yet
-                                                ContinueListeningTab.Recent -> R.string.no_history_yet
-                                                ContinueListeningTab.MostPlayed -> R.string.no_most_played_yet
-                                                ContinueListeningTab.Featured -> R.string.no_featured_yet
-                                            }
-                                        ),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
-                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = when (activeTab) {
+                                                ContinueListeningTab.SmartPicks -> TimeOfDayContext.current().icon
+                                                ContinueListeningTab.Recent -> Icons.Outlined.History
+                                                ContinueListeningTab.MostPlayed -> Icons.AutoMirrored.Filled.TrendingUp
+                                                ContinueListeningTab.Featured -> Icons.Filled.Star
+                                            },
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.primary,
+                                            modifier = Modifier.size(24.dp)
+                                        )
+                                        Text(
+                                            text = stringResource(
+                                                when (activeTab) {
+                                                    ContinueListeningTab.SmartPicks -> R.string.no_featured_yet
+                                                    ContinueListeningTab.Recent -> R.string.no_history_yet
+                                                    ContinueListeningTab.MostPlayed -> R.string.no_most_played_yet
+                                                    ContinueListeningTab.Featured -> R.string.no_featured_yet
+                                                }
+                                            ),
+                                            style = MaterialTheme.typography.bodyMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f)
+                                        )
+                                    }
                                 }
                             }
                         }

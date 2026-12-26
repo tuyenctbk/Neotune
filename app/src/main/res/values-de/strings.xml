@@ -599,4 +599,21 @@
     <string name="voice_tuning_executed">Sprachbefehl: %1$s</string>
     <string name="voice_tuning_listening">Warte auf Sender oder Sprachbefehl…</string>
     <string name="voice_tuning_not_available">Spracherkennung ist auf diesem Gerät nicht verfügbar</string>
+    <string name="iap_coming_soon_badge">Demnächst</string>
+    <string name="iap_coming_soon_desc">Google Play In-App-Käufe warten derzeit auf die Aktivierung in der Play Console. Du kannst NeoTune schon jetzt über PayPal-QR oder Ko-fi unterstützen.</string>
+    <string name="iap_switch_to_paypal_kofi">Stattdessen PayPal oder Ko-fi nutzen</string>
+
+    <!-- Custom 5-Band Equalizer, Sleep Fade-Out & Enhanced Local Backup -->
+    <string name="eq_custom">Benutzerdefiniert</string>
+    <string name="eq_bands_title">5-Band-Präzisionsregler</string>
+    <string name="eq_reset">Zurücksetzen</string>
+    <string name="sleep_fade_out_title">Sanftes Ausblenden</string>
+    <string name="sleep_fade_off">Aus</string>
+    <string name="sleep_fade_seconds_abbr">%1$d s</string>
+    <string name="sleep_timer_cancel">Timer abbrechen</string>
+    <string name="backup_save_file">Datei speichern</string>
+    <string name="backup_open_file">Datei öffnen</string>
+    <string name="backup_saved_file_success">Sicherung in Datei gespeichert!</string>
+    <string name="backup_loaded_file_success">Sicherungsdatei geladen. Zum Anwenden auf Wiederherstellen tippen.</string>
+    <string name="backup_stats_format">%1$d Favoriten • %2$d Später anhören</string>
 </resources>
