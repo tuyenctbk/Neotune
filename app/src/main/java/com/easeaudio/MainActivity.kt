@@ -1,5 +1,10 @@
 package com.easeaudio
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import com.easeaudio.update.InAppUpdateController
+import com.easeaudio.update.InAppUpdateHost
+
 import android.os.Bundle
 import android.os.Build
 import android.util.Log
@@ -88,6 +93,14 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 
 class MainActivity : ComponentActivity() {
+    private lateinit var inAppUpdateController: InAppUpdateController
+
+    private val inAppUpdateLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        inAppUpdateController.handleActivityResult(result.resultCode)
+    }
+
 
     private val viewModel: RadioViewModel by viewModels()
 
@@ -137,6 +150,10 @@ class MainActivity : ComponentActivity() {
             }
         }
         super.onCreate(savedInstanceState)
+        inAppUpdateController = InAppUpdateController(this).also {
+            it.attach(inAppUpdateLauncher)
+        }
+        inAppUpdateController.checkForUpdates(manual = false, autoLaunchFlow = true)
         AppThemeState.loadTheme(applicationContext)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(android.graphics.Color.TRANSPARENT),
@@ -147,6 +164,8 @@ class MainActivity : ComponentActivity() {
         FirebaseManager.initialize(applicationContext)
 
         setContent {
+            InAppUpdateHost(controller = inAppUpdateController) {
+
             val windowSizeClass = calculateWindowSizeClass(this)
             TuneveTheme {
                 MainAppContent(
@@ -158,6 +177,8 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 )
+            }
+        
             }
         }
     }
@@ -205,6 +226,26 @@ class MainActivity : ComponentActivity() {
     override fun onUserInteraction() {
         super.onUserInteraction()
         lastInteractionTimeMs = System.currentTimeMillis()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStart()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.resumeStalledUpdateIfNeeded()
+    }
+
+    override fun onStop() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onStop()
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        if (::inAppUpdateController.isInitialized) inAppUpdateController.onDestroy()
+        super.onDestroy()
     }
 }
 
